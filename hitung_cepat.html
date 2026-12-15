@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Edukasi - Hitung Cepat</title>
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+      --card: #ffffff;
+      --text: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #d1fae5 0%, #e0f2fe 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 22px;
+      box-shadow: 0 12px 30px rgba(5, 150, 105, 0.16);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .back-link {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #ecfdf5;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-bottom: 16px;
+    }
+
+    .level-select {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .lvl-btn {
+      padding: 7px 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    .lvl-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .timer-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--primary);
+      transition: width 0.2s linear, background-color 0.3s;
+    }
+
+    .question-box {
+      background: #f0fdf4;
+      border: 2px dashed #6ee7b7;
+      border-radius: 16px;
+      padding: 26px 16px;
+      margin-bottom: 20px;
+    }
+
+    .question-text {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #064e3b;
+      letter-spacing: 2px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .opt-btn {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .opt-btn.correct {
+      background: #16a34a !important;
+      color: #ffffff !important;
+      border-color: #16a34a !important;
+    }
+
+    .opt-btn.wrong {
+      background: var(--danger) !important;
+      color: #ffffff !important;
+      border-color: var(--danger) !important;
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-start:hover {
+      background: var(--primary-dark);
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="top-nav">
+    <a href="index.html" class="back-link">⬅️ Kembali ke Daftar Game</a>
+  </div>
+
+  <header>
+    <h1>🧮 Hitung Cepat</h1>
+    <p>Jawab sebanyak mungkin sebelum waktu 60 detik habis!</p>
+  </header>
+
+  <div class="level-select">
+    <button class="lvl-btn active" onclick="setLevel('mudah', this)">Mudah (+ / -)</button>
+    <button class="lvl-btn" onclick="setLevel('sedang', this)">Sedang (× / ÷)</button>
+    <button class="lvl-btn" onclick="setLevel('campur', this)">Campuran</button>
+  </div>
+
+  <div class="stats">
+    <span>⏱️ Waktu: <strong id="time-left">60</strong>d</span>
+    <span>⭐ Skor: <strong id="score">0</strong></span>
+    <span>🔥 Benar: <strong id="correct-count">0</strong></span>
+  </div>
+
+  <div class="timer-bar-wrap">
+    <div class="timer-bar" id="timer-bar"></div>
+  </div>
+
+  <div class="question-box">
+    <div class="question-text" id="question-text">Siap?</div>
+  </div>
+
+  <div class="options-grid" id="options-grid"></div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <button class="btn-start" id="btn-start" onclick="startGame()">▶ Mulai Permainan</button>
+</div>
+
+<script>
+  let level = 'mudah';
+  let score = 0;
+  let correctCount = 0;
+  let timeLeft = 60;
+  let timerInterval = null;
+  let currentAnswer = 0;
+  let isPlaying = false;
+
+  function playBeep(freq, dur) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = freq;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      osc.stop(ctx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function setLevel(newLevel, btn) {
+    level = newLevel;
+    document.querySelectorAll('.lvl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (isPlaying) generateQuestion();
+  }
+
+  function startGame() {
+    clearInterval(timerInterval);
+    score = 0;
+    correctCount = 0;
+    timeLeft = 60;
+    isPlaying = true;
+
+    document.getElementById('score').textContent = score;
+    document.getElementById('correct-count').textContent = correctCount;
+    document.getElementById('time-left').textContent = timeLeft;
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('btn-start').textContent = '🔄 Ulangi Permainan';
+
+    updateTimerBar();
+    generateQuestion();
+
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      document.getElementById('time-left').textContent = timeLeft;
+      updateTimerBar();
+
+      if (timeLeft <= 0) {
+        endGame();
+      }
+    }, 1000);
+  }
+
+  function updateTimerBar() {
+    const bar = document.getElementById('timer-bar');
+    const pct = (timeLeft / 60) * 100;
+    bar.style.width = pct + '%';
+    bar.style.backgroundColor = timeLeft <= 10 ? '#dc2626' : '#059669';
+  }
+
+  function generateQuestion() {
+    let a, b, op, ans, text;
+    let mode = level;
+    if (mode === 'campur') {
+      mode = Math.random() < 0.5 ? 'mudah' : 'sedang';
+    }
+
+    if (mode === 'mudah') {
+      op = Math.random() < 0.5 ? '+' : '-';
+      a = Math.floor(Math.random() * 25) + 5;
+      b = Math.floor(Math.random() * 20) + 1;
+      if (op === '-' && a < b) [a, b] = [b, a];
+      ans = op === '+' ? a + b : a - b;
+      text = `${a} ${op} ${b} = ?`;
+    } else {
+      op = Math.random() < 0.5 ? '×' : '÷';
+      if (op === '×') {
+        a = Math.floor(Math.random() * 10) + 2;
+        b = Math.floor(Math.random() * 10) + 2;
+        ans = a * b;
+        text = `${a} × ${b} = ?`;
+      } else {
+        b = Math.floor(Math.random() * 9) + 2;
+        ans = Math.floor(Math.random() * 10) + 2;
+        a = b * ans;
+        text = `${a} ÷ ${b} = ?`;
+      }
+    }
+
+    currentAnswer = ans;
+    document.getElementById('question-text').textContent = text;
+    renderOptions(ans);
+  }
+
+  function renderOptions(correctAns) {
+    const choices = new Set([correctAns]);
+    while (choices.size < 4) {
+      const offset = Math.floor(Math.random() * 11) - 5;
+      const fake = correctAns + offset;
+      if (fake >= 0 && fake !== correctAns) {
+        choices.add(fake);
+      }
+    }
+
+    const shuffled = [...choices].sort(() => Math.random() - 0.5);
+    const grid = document.getElementById('options-grid');
+    grid.innerHTML = '';
+
+    shuffled.forEach(num => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = num;
+      btn.onclick = () => checkAnswer(num, btn);
+      grid.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(selected, btn) {
+    if (!isPlaying) return;
+    const buttons = document.querySelectorAll('.opt-btn');
+    buttons.forEach(b => b.disabled = true);
+
+    const fb = document.getElementById('feedback');
+
+    if (selected === currentAnswer) {
+      btn.classList.add('correct');
+      score += 10;
+      correctCount++;
+      playBeep(700, 0.12);
+      fb.style.color = '#16a34a';
+      fb.textContent = '✅ Benar! +10 Poin';
+    } else {
+      btn.classList.add('wrong');
+      playBeep(200, 0.2);
+      fb.style.color = '#dc2626';
+      fb.textContent = `❌ Kurang tepat! Jawabannya ${currentAnswer}`;
+    }
+
+    document.getElementById('score').textContent = score;
+    document.getElementById('correct-count').textContent = correctCount;
+
+    setTimeout(() => {
+      if (isPlaying) {
+        fb.textContent = '';
+        generateQuestion();
+      }
+    }, 450);
+  }
+
+  function endGame() {
+    isPlaying = false;
+    clearInterval(timerInterval);
+    playBeep(500, 0.4);
+    document.getElementById('question-text').textContent = `Selesai! Skor: ${score}`;
+    document.getElementById('options-grid').innerHTML = '';
+    document.getElementById('feedback').style.color = '#047857';
+    document.getElementById('feedback').textContent = `🏆 Kamu menjawab ${correctCount} soal dengan benar!`;
+  }
+</script>
+
+</body>
+</html>
