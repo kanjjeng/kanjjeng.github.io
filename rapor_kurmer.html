@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aplikasi e-Rapor Kurikulum Merdeka - SD/MI</title>
+  <!-- Pustaka pembaca file Excel (.xlsx / .xls / .csv) unduhan Dapodik -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #0f766e;
@@ -29,7 +31,7 @@
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1220px;
       margin: 0 auto;
     }
 
@@ -115,7 +117,7 @@
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -133,7 +135,7 @@
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text);
       background: #ffffff;
     }
@@ -144,11 +146,11 @@
     }
 
     .btn {
-      padding: 9px 15px;
+      padding: 9px 14px;
       border: none;
       border-radius: 9px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -157,27 +159,43 @@
 
     .btn-primary { background: var(--primary); color: white; }
     .btn-accent { background: var(--accent); color: white; }
+    .btn-green { background: #16a34a; color: white; }
     .btn-word { background: #1d4ed8; color: white; }
     .btn-danger { background: #dc2626; color: white; padding: 6px 10px; font-size: 0.8rem; }
     .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
+
+    .import-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .import-box h3 {
+      font-size: 0.95rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
 
     .data-table {
       width: 100%;
       border-collapse: collapse;
       margin-top: 10px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
     }
 
     .data-table th, .data-table td {
       border: 1px solid #cbd5e1;
-      padding: 8px 10px;
-      vertical-align: top;
+      padding: 6px 8px;
+      vertical-align: middle;
     }
 
     .data-table th {
-      background: #f8fafc;
+      background: #f1f5f9;
       color: #0f172a;
       text-align: left;
+      white-space: nowrap;
     }
 
     .badge-fase {
@@ -199,16 +217,16 @@
     .rapor-paper {
       background: #ffffff;
       border: 1px solid #94a3b8;
-      padding: 28px 34px;
+      padding: 26px 32px;
       font-family: 'Times New Roman', Times, serif;
       color: #000000;
-      font-size: 11.5pt;
-      line-height: 1.4;
+      font-size: 11pt;
+      line-height: 1.38;
     }
 
     .rapor-title {
       text-align: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .rapor-title h3 {
@@ -221,7 +239,7 @@
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 12px;
-      font-size: 11pt;
+      font-size: 10.5pt;
     }
 
     .rapor-meta td {
@@ -232,13 +250,13 @@
     .rapor-table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 10.5pt;
     }
 
     .rapor-table th, .rapor-table td {
       border: 1px solid #000000;
-      padding: 5px 7px;
+      padding: 4px 6px;
       vertical-align: top;
     }
 
@@ -250,9 +268,9 @@
 
     .ttd-table {
       width: 100%;
-      margin-top: 22px;
+      margin-top: 18px;
       text-align: center;
-      font-size: 11pt;
+      font-size: 10.5pt;
     }
 
     @media print {
@@ -279,7 +297,7 @@
 
   <div class="header-banner">
     <h1>📊 Aplikasi e-Rapor Kurikulum Merdeka (SD / MI)</h1>
-    <p>Kelola data siswa per kelas (Kelas 1–6), input nilai semua mata pelajaran, deskripsi capaian otomatis, dan cetak rapor siap tanda tangan.</p>
+    <p>Sinkron otomatis dengan Google Sheets atau File Excel Unduhan Dapodik • Bisa dibuka & diedit dari Laptop maupun HP.</p>
   </div>
 
   <!-- PILIH KELAS AKTIF -->
@@ -308,7 +326,7 @@
   <!-- MENU TAB -->
   <div class="nav-tabs">
     <button class="tab-btn active" onclick="openTab('tab-sekolah', this)">🏫 1. Identitas Sekolah</button>
-    <button class="tab-btn" onclick="openTab('tab-siswa', this)">👨‍🎓 2. Data Siswa Kelas</button>
+    <button class="tab-btn" onclick="openTab('tab-siswa', this)">👨‍🎓 2. Biodata Siswa (Dapodik / Sheet)</button>
     <button class="tab-btn" onclick="openTab('tab-nilai', this)">📝 3. Input Nilai & Deskripsi</button>
     <button class="tab-btn" onclick="openTab('tab-cetak', this)">🖨️ 4. Cetak & Unduh Rapor</button>
   </div>
@@ -317,22 +335,10 @@
   <div id="tab-sekolah" class="panel tab-content">
     <h2>🏫 Pengaturan Identitas Sekolah & Semester</h2>
     <div class="form-grid">
-      <div>
-        <label>Nama Satuan Pendidikan</label>
-        <input type="text" id="sch-name" oninput="saveSchoolInfo()">
-      </div>
-      <div>
-        <label>NPSN</label>
-        <input type="text" id="sch-npsn" oninput="saveSchoolInfo()">
-      </div>
-      <div>
-        <label>Alamat Sekolah</label>
-        <input type="text" id="sch-address" oninput="saveSchoolInfo()">
-      </div>
-      <div>
-        <label>Desa / Kecamatan / Kabupaten</label>
-        <input type="text" id="sch-region" oninput="saveSchoolInfo()">
-      </div>
+      <div><label>Nama Satuan Pendidikan</label><input type="text" id="sch-name" oninput="saveSchoolInfo()"></div>
+      <div><label>NPSN</label><input type="text" id="sch-npsn" oninput="saveSchoolInfo()"></div>
+      <div><label>Alamat Sekolah</label><input type="text" id="sch-address" oninput="saveSchoolInfo()"></div>
+      <div><label>Desa / Kecamatan / Kabupaten</label><input type="text" id="sch-region" oninput="saveSchoolInfo()"></div>
       <div>
         <label>Semester</label>
         <select id="sch-semester" onchange="saveSchoolInfo()">
@@ -340,59 +346,83 @@
           <option value="2 (Genap)">2 (Genap)</option>
         </select>
       </div>
-      <div>
-        <label>Tahun Ajaran</label>
-        <input type="text" id="sch-year" oninput="saveSchoolInfo()">
-      </div>
-      <div>
-        <label>Tempat & Tanggal Rapor</label>
-        <input type="text" id="sch-date" oninput="saveSchoolInfo()">
-      </div>
-      <div>
-        <label>Nama Wali Kelas</label>
-        <input type="text" id="sch-teacher" oninput="saveSchoolInfo()">
-      </div>
-      <div>
-        <label>NIP Wali Kelas (Kosongkan jika belum ada)</label>
-        <input type="text" id="sch-teacher-nip" oninput="saveSchoolInfo()">
-      </div>
-      <div>
-        <label>Nama Kepala Sekolah</label>
-        <input type="text" id="sch-principal" oninput="saveSchoolInfo()">
-      </div>
-      <div>
-        <label>NIP Kepala Sekolah</label>
-        <input type="text" id="sch-principal-nip" oninput="saveSchoolInfo()">
-      </div>
+      <div><label>Tahun Ajaran</label><input type="text" id="sch-year" oninput="saveSchoolInfo()"></div>
+      <div><label>Tempat & Tanggal Rapor</label><input type="text" id="sch-date" oninput="saveSchoolInfo()"></div>
+      <div><label>Nama Wali Kelas</label><input type="text" id="sch-teacher" oninput="saveSchoolInfo()"></div>
+      <div><label>NIP Wali Kelas</label><input type="text" id="sch-teacher-nip" oninput="saveSchoolInfo()"></div>
+      <div><label>Nama Kepala Sekolah</label><input type="text" id="sch-principal" oninput="saveSchoolInfo()"></div>
+      <div><label>NIP Kepala Sekolah</label><input type="text" id="sch-principal-nip" oninput="saveSchoolInfo()"></div>
     </div>
   </div>
 
-  <!-- TAB 2: DATA SISWA -->
+  <!-- TAB 2: DATA SISWA (DAPODIK & GOOGLE SHEETS) -->
   <div id="tab-siswa" class="panel tab-content" style="display:none;">
-    <h2>👨‍🎓 Daftar Siswa <span id="title-kelas-siswa">Kelas 5</span> (Otomatis Terisi & Bisa Diedit)</h2>
+    <h2>👨‍🎓 Biodata Siswa <span id="title-kelas-siswa">Kelas 5</span> (Otomatis & Bisa Diedit)</h2>
 
-    <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:14px;">
-      <label>Tambah Siswa Baru (Satu per satu atau Tempel Daftar Nama dari Excel):</label>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
-        <input type="text" id="new-nisn" placeholder="NIS / NISN" style="width:160px;">
-        <input type="text" id="new-name" placeholder="Nama Lengkap Siswa" style="flex:1; min-width:200px;">
-        <button class="btn btn-primary" onclick="addStudent()">➕ Tambah Siswa</button>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:14px; margin-bottom:14px;">
+      <!-- OPSI A: LINK GOOGLE SHEETS -->
+      <div class="import-box" style="margin:0; border-color:#86efac; background:#f0fdf4;">
+        <h3>🌐 Opsi 1: Tarik Otomatis dari Link Google Sheets (Laptop & HP)</h3>
+        <p style="font-size:0.8rem; color:#475569; margin-bottom:8px;">
+          Tempel link Google Sheets (set akses: <b>Siapa saja yang memiliki link → Pelihat</b>). Kolom: <i>Kelas, NIS/NISN, Nama Lengkap, Panggilan, JK, Tempat Lahir, Tgl Lahir, Nama Orang Tua</i>.
+        </p>
+        <input type="text" id="gsheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." style="margin-bottom:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-green btn-sm" onclick="syncGoogleSheet()">🔄 Tarik Data dari Sheet</button>
+          <button class="btn btn-accent btn-sm" onclick="downloadTemplateExcel()">📥 Unduh Contoh Format Excel</button>
+        </div>
+        <div id="sheet-status" style="font-size:0.78rem; margin-top:6px; color:#0f766e; font-weight:600;"></div>
       </div>
-      <details style="margin-top:10px;">
-        <summary style="cursor:pointer; font-size:0.84rem; font-weight:700; color:#0284c7;">📋 Klik di sini untuk Tempel Massal Daftar Nama Siswa (dari Excel/Word)</summary>
-        <textarea id="bulk-students" placeholder="Tempel daftar nama siswa di sini (1 baris = 1 nama siswa), lalu klik tombol Proses Daftar." style="margin-top:8px;"></textarea>
-        <button class="btn btn-accent btn-sm" style="margin-top:6px;" onclick="bulkAddStudents()">⚡ Masukkan Semua Nama Sekaligus</button>
-      </details>
+
+      <!-- OPSI B: FILE EXCEL UNDUHAN DAPODIK -->
+      <div class="import-box" style="margin:0; border-color:#93c5fd; background:#eff6ff;">
+        <h3>📂 Opsi 2: Unggah File Excel / CSV Unduhan Dapodik</h3>
+        <p style="font-size:0.8rem; color:#475569; margin-bottom:8px;">
+          Pilih file <b>Daftar Peserta Didik (.xlsx / .xls / .csv)</b> hasil unduhan dari Dapodik. Aplikasi otomatis membaca Nama, NIPD/NISN, JK, TTL, Orang Tua, dan Rombel/Kelas.
+        </p>
+        <input type="file" id="dapodik-file" accept=".xlsx,.xls,.csv" onchange="importDapodikExcel(event)" style="background:#fff; padding:6px;">
+        <div id="dapodik-status" style="font-size:0.78rem; margin-top:6px; color:#1d4ed8; font-weight:600;"></div>
+      </div>
     </div>
+
+    <!-- OPSI C: TAMBAH MANUAL / TEMPEL DARI EXCEL -->
+    <details class="import-box">
+      <summary style="cursor:pointer; font-weight:700; font-size:0.9rem; color:#0f766e;">➕ Tambah Manual Satu Siswa atau Tempel Massal (Copy-Paste dari Excel)</summary>
+      <div style="margin-top:12px;">
+        <div class="form-grid">
+          <div><label>NIS / NISN</label><input type="text" id="m-nisn" placeholder="0145001"></div>
+          <div><label>Nama Lengkap</label><input type="text" id="m-name" placeholder="Nama Lengkap Siswa"></div>
+          <div><label>Nama Panggilan</label><input type="text" id="m-nick" placeholder="Panggilan"></div>
+          <div>
+            <label>Jenis Kelamin</label>
+            <select id="m-jk"><option value="L">Laki-laki (L)</option><option value="P">Perempuan (P)</option></select>
+          </div>
+          <div><label>Tempat Lahir</label><input type="text" id="m-pob" placeholder="Bangkalan"></div>
+          <div><label>Tanggal Lahir</label><input type="text" id="m-dob" placeholder="12 Mei 2015"></div>
+          <div><label>Nama Orang Tua / Wali</label><input type="text" id="m-parent" placeholder="Nama Ayah / Ibu"></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addManualStudent()">➕ Simpan Siswa Ini</button>
+
+        <hr style="margin:14px 0; border:none; border-top:1px dashed #cbd5e1;">
+        <label>Tempel Massal Baris dari Excel (Urutan kolom: NISN [Tab] Nama Lengkap [Tab] Panggilan [Tab] JK [Tab] Tempat Lahir [Tab] Tgl Lahir [Tab] Nama Ortu):</label>
+        <textarea id="paste-excel" placeholder="Blok beberapa baris di Excel Dapodik lalu Ctrl+C dan tempel (Ctrl+V) di kotak ini..."></textarea>
+        <button class="btn btn-accent btn-sm" style="margin-top:6px;" onclick="parsePastedExcel()">⚡ Proses Data Tempelan Excel</button>
+      </div>
+    </details>
 
     <div style="overflow-x:auto;">
       <table class="data-table">
         <thead>
           <tr>
-            <th style="width:50px;">No</th>
-            <th style="width:160px;">NIS / NISN</th>
-            <th>Nama Lengkap Siswa (Klik untuk Edit)</th>
-            <th style="width:110px;">Aksi</th>
+            <th>No</th>
+            <th>NIS / NISN</th>
+            <th>Nama Lengkap</th>
+            <th>Panggilan</th>
+            <th>JK</th>
+            <th>Tempat Lahir</th>
+            <th>Tanggal Lahir</th>
+            <th>Nama Orang Tua / Wali</th>
+            <th>Aksi</th>
           </tr>
         </thead>
         <tbody id="student-table-body"></tbody>
@@ -430,26 +460,11 @@
 
     <h3 style="font-size:1rem; color:var(--primary); margin:18px 0 10px 0;">📌 Ekstrakurikuler, Ketidakhadiran & Catatan Wali Kelas</h3>
     <div class="form-grid">
-      <div>
-        <label>Ekstrakurikuler 1 & Predikat</label>
-        <input type="text" id="ekskul-1" placeholder="Contoh: Pramuka (Sangat Baik)" oninput="saveNonAcademic()">
-      </div>
-      <div>
-        <label>Ekstrakurikuler 2 & Predikat</label>
-        <input type="text" id="ekskul-2" placeholder="Contoh: Seni Baca Al-Qur'an (Baik)" oninput="saveNonAcademic()">
-      </div>
-      <div>
-        <label>Sakit (Hari)</label>
-        <input type="number" id="abs-sakit" min="0" oninput="saveNonAcademic()">
-      </div>
-      <div>
-        <label>Izin (Hari)</label>
-        <input type="number" id="abs-izin" min="0" oninput="saveNonAcademic()">
-      </div>
-      <div>
-        <label>Tanpa Keterangan / Alpa (Hari)</label>
-        <input type="number" id="abs-alpa" min="0" oninput="saveNonAcademic()">
-      </div>
+      <div><label>Ekstrakurikuler 1 & Predikat</label><input type="text" id="ekskul-1" oninput="saveNonAcademic()"></div>
+      <div><label>Ekstrakurikuler 2 & Predikat</label><input type="text" id="ekskul-2" oninput="saveNonAcademic()"></div>
+      <div><label>Sakit (Hari)</label><input type="number" id="abs-sakit" min="0" oninput="saveNonAcademic()"></div>
+      <div><label>Izin (Hari)</label><input type="number" id="abs-izin" min="0" oninput="saveNonAcademic()"></div>
+      <div><label>Tanpa Keterangan / Alpa (Hari)</label><input type="number" id="abs-alpa" min="0" oninput="saveNonAcademic()"></div>
     </div>
     <div>
       <label>Catatan Wali Kelas</label>
@@ -462,7 +477,7 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <label style="margin:0;">Pilih Siswa:</label>
-        <select id="select-student-cetak" style="width:auto; min-width:220px; font-weight:700;" onchange="renderRaporPreview()"></select>
+        <select id="select-student-cetak" style="width:auto; min-width:240px; font-weight:700;" onchange="renderRaporPreview()"></select>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-word" onclick="exportRaporWord()">📄 Unduh File Word (.doc) F4</button>
@@ -475,9 +490,8 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "kanjjeng_erapor_kurmer_v1";
+  const STORAGE_KEY = "kanjjeng_erapor_kurmer_v2";
 
-  // Daftar Mata Pelajaran Kurikulum Merdeka SD/MI per Kelas
   function getSubjectsByClass(kelas) {
     const k = parseInt(kelas);
     const base = [
@@ -486,23 +500,20 @@
       { id: "bind", name: "Bahasa Indonesia", topic: "kemampuan menyimak, membaca pemahaman ide pokok, serta menulis kalimat dan teks sederhana" },
       { id: "mtk", name: "Matematika", topic: "pemahaman konsep bilangan, operasi hitung dasar, serta pengukuran dan bangun geometri" }
     ];
-
     if (k >= 3) {
       base.push({ id: "ipas", name: "Ilmu Pengetahuan Alam dan Sosial (IPAS)", topic: "pemahaman hubungan makhluk hidup dengan lingkungan, perubahan wujud zat, serta keragaman budaya" });
     }
-
     base.push(
       { id: "pjok", name: "Pendidikan Jasmani, Olahraga, dan Kesehatan", topic: "praktik gerak dasar lokomotor, non-lokomotor, manipulatif, serta pola hidup bersih dan sehat" },
       { id: "seni", name: "Seni dan Budaya (Seni Rupa / Musik)", topic: "eksplorasi unsur rupa, irama musik sederhana, dan karya kreatif berbasis budaya lokal" },
       { id: "bing", name: "Bahasa Inggris", topic: "penguasaan kosakata dasar dan ungkapan sederhana dalam percakapan sehari-hari di kelas" },
       { id: "mulok", name: "Muatan Lokal (Bahasa Daerah / Madura)", topic: "penggunaan kosakata bahasa daerah dan tata krama unggah-ungguh dalam komunikasi sehari-hari" }
     );
-
     return base;
   }
 
-  // Data Awal Bawaan (Otomatis terisi & langsung bisa diedit)
   const defaultData = {
+    sheetUrl: "",
     school: {
       name: "UPTD SDN BANDANG LAOK 3",
       npsn: "20531234",
@@ -518,40 +529,35 @@
     },
     classes: {
       "1": [
-        { id: "s1_1", nisn: "0181001", name: "Ahmad Fauzan", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 1, alpa: 0, note: "Ananda menunjukkan semangat belajar membaca permulaan yang sangat baik." },
-        { id: "s1_2", nisn: "0181002", name: "Siti Aminah", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Sangat Baik)", ekskul2: "-", sakit: 1, izin: 0, alpa: 0, note: "Terus berlatih berhitung dan tetap percaya diri saat tampil di depan kelas." }
+        { id: "s1_1", nisn: "0181001", name: "Ahmad Fauzan", nick: "Fauzan", jk: "L", pob: "Bangkalan", dob: "14 Maret 2019", parent: "H. Sulaiman", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 1, alpa: 0, note: "Ananda menunjukkan semangat belajar membaca permulaan yang sangat baik." }
       ],
       "2": [
-        { id: "s2_1", nisn: "0172001", name: "Moh. Rizky Pratama", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Pertahankan kedisiplinan dan keaktifan dalam diskusi kelompok." }
+        { id: "s2_1", nisn: "0172001", name: "Moh. Rizky Pratama", nick: "Rizky", jk: "L", pob: "Bangkalan", dob: "21 Juli 2018", parent: "Abdullah", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Pertahankan kedisiplinan dan keaktifan dalam diskusi kelompok." }
       ],
       "3": [
-        { id: "s3_1", nisn: "0163001", name: "Nurul Hidayah", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Ananda sangat antusias dalam pelajaran IPAS dan Bahasa Indonesia." }
+        { id: "s3_1", nisn: "0163001", name: "Nurul Hidayah", nick: "Nurul", jk: "P", pob: "Bangkalan", dob: "09 Januari 2017", parent: "Hasan Basri", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Ananda sangat antusias dalam pelajaran IPAS dan Bahasa Indonesia." }
       ],
       "4": [
-        { id: "s4_1", nisn: "0154001", name: "Abdul Rahman", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "-", sakit: 1, izin: 0, alpa: 0, note: "Tingkatkan ketelitian dalam mengerjakan soal cerita Matematika." }
+        { id: "s4_1", nisn: "0154001", name: "Abdul Rahman", nick: "Rahman", jk: "L", pob: "Bangkalan", dob: "17 Agustus 2016", parent: "M. Syafi'i", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "-", sakit: 1, izin: 0, alpa: 0, note: "Tingkatkan ketelitian dalam mengerjakan soal cerita Matematika." }
       ],
       "5": [
         {
-          id: "s5_1", nisn: "0145001", name: "Aisyah Putri Ramadhani",
+          id: "s5_1", nisn: "0145001", name: "Aisyah Putri Ramadhani", nick: "Aisyah", jk: "P", pob: "Bangkalan", dob: "10 Mei 2015", parent: "Ahmad Subairi",
           grades: { pai: 90, pp: 88, bind: 86, mtk: 82, ipas: 89, pjok: 87, seni: 91, bing: 85, mulok: 88 },
-          desc: {},
-          ekskul1: "Pramuka Penggalang (Sangat Baik)",
-          ekskul2: "Seni Baca Al-Qur'an (Baik)",
+          desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "Seni Baca Al-Qur'an (Baik)",
           sakit: 1, izin: 0, alpa: 0,
           note: "Ananda menunjukkan capaian belajar yang sangat baik dan aktif membantu teman dalam kegiatan kelompok."
         },
         {
-          id: "s5_2", nisn: "0145002", name: "Muhammad Zainul Arifin",
+          id: "s5_2", nisn: "0145002", name: "Muhammad Zainul Arifin", nick: "Zainul", jk: "L", pob: "Bangkalan", dob: "24 November 2015", parent: "Kholilur Rahman",
           grades: { pai: 85, pp: 84, bind: 80, mtk: 78, ipas: 83, pjok: 90, seni: 84, bing: 79, mulok: 86 },
-          desc: {},
-          ekskul1: "Pramuka Penggalang (Baik)",
-          ekskul2: "Olahraga Atletik (Sangat Baik)",
+          desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "Olahraga Atletik (Sangat Baik)",
           sakit: 0, izin: 1, alpa: 0,
           note: "Pertahankan semangat belajar dan tingkatkan latihan pemahaman bacaan serta operasi pecahan."
         }
       ],
       "6": [
-        { id: "s6_1", nisn: "0136001", name: "Fatimatuz Zahra", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Persiapkan diri dengan baik menuju jenjang pendidikan berikutnya." }
+        { id: "s6_1", nisn: "0136001", name: "Fatimatuz Zahra", nick: "Zahra", jk: "P", pob: "Bangkalan", dob: "03 Februari 2014", parent: "H. Mansur", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Persiapkan diri dengan baik menuju jenjang pendidikan berikutnya." }
       ]
     }
   };
@@ -576,13 +582,9 @@
   function makeAutoDesc(score, topic) {
     const n = parseInt(score);
     if (isNaN(n)) return "";
-    if (n >= 88) {
-      return `Menunjukkan penguasaan yang sangat baik dalam ${topic}, serta mampu menerapkannya secara mandiri.`;
-    } else if (n >= 75) {
-      return `Menunjukkan penguasaan yang baik dalam ${topic}, dan terus berkembang dalam ketelitian.`;
-    } else {
-      return `Mulai memahami ${topic}, namun masih memerlukan bimbingan dan latihan lebih lanjut.`;
-    }
+    if (n >= 88) return `Menunjukkan penguasaan yang sangat baik dalam ${topic}, serta mampu menerapkannya secara mandiri.`;
+    if (n >= 75) return `Menunjukkan penguasaan yang baik dalam ${topic}, dan terus berkembang dalam ketelitian.`;
+    return `Mulai memahami ${topic}, namun masih memerlukan bimbingan dan latihan lebih lanjut.`;
   }
 
   function openTab(tabId, btn) {
@@ -609,6 +611,7 @@
     document.getElementById("sch-teacher-nip").value = s.teacherNip;
     document.getElementById("sch-principal").value = s.principal;
     document.getElementById("sch-principal-nip").value = s.principalNip;
+    document.getElementById("gsheet-url").value = appData.sheetUrl || "";
   }
 
   function saveSchoolInfo() {
@@ -638,6 +641,167 @@
     renderRaporPreview();
   }
 
+  // --- SINKRONISASI GOOGLE SHEETS ---
+  async function syncGoogleSheet() {
+    const rawUrl = document.getElementById("gsheet-url").value.trim();
+    const statusEl = document.getElementById("sheet-status");
+    if (!rawUrl) {
+      alert("Masukkan link Google Sheets terlebih dahulu.");
+      return;
+    }
+
+    const match = rawUrl.match(/\/d\/([a-zA-Z0-9-_]+)/);
+    if (!match) {
+      alert("Link Google Sheets tidak valid. Pastikan menyalin link dari bilah alamat browser Google Sheets.");
+      return;
+    }
+
+    const sheetId = match[1];
+    const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv`;
+    statusEl.textContent = "⏳ Mengambil data terbaru dari Google Sheets...";
+
+    try {
+      const resp = await fetch(csvUrl);
+      if (!resp.ok) throw new Error("Gagal mengakses sheet. Pastikan akses dibagikan untuk 'Siapa saja yang memiliki link'.");
+      const csvText = await resp.text();
+      const workbook = XLSX.read(csvText, { type: "string" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+
+      const count = processImportedRows(rows);
+      appData.sheetUrl = rawUrl;
+      persistData();
+      renderStudentTable();
+      populateStudentDropdowns();
+      statusEl.textContent = `✅ Berhasil menarik ${count} data siswa dari Google Sheets!`;
+    } catch (err) {
+      statusEl.style.color = "#dc2626";
+      statusEl.textContent = "❌ Gagal memuat Sheet. Pastikan setelan berbagi Google Sheets sudah 'Siapa saja yang memiliki link (Pelihat)'.";
+    }
+  }
+
+  // --- IMPOR FILE EXCEL UNDUHAN DAPODIK (.xlsx / .xls / .csv) ---
+  function importDapodikExcel(event) {
+    const file = event.target.files[0];
+    const statusEl = document.getElementById("dapodik-status");
+    if (!file) return;
+
+    statusEl.textContent = "⏳ Membaca file unduhan Dapodik...";
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+        // Cari baris header asli Dapodik (biasanya di baris 1 sampai 7)
+        const rawMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        let headerRowIdx = 0;
+        for (let i = 0; i < Math.min(10, rawMatrix.length); i++) {
+          const rowStr = rawMatrix[i].join(" ").toLowerCase();
+          if (rowStr.includes("nama") && (rowStr.includes("nisn") || rowStr.includes("nipd") || rowStr.includes("lahir"))) {
+            headerRowIdx = i;
+            break;
+          }
+        }
+
+        const rows = XLSX.utils.sheet_to_json(sheet, { range: headerRowIdx, defval: "" });
+        const count = processImportedRows(rows);
+        persistData();
+        renderStudentTable();
+        populateStudentDropdowns();
+        statusEl.textContent = `✅ Berhasil mengimpor ${count} siswa dari file Dapodik!`;
+      } catch (err) {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "❌ Format file tidak terbaca. Pastikan file berformat .xlsx, .xls, atau .csv.";
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // Pemetaan Otomatis Kolom Dapodik & Google Sheets
+  function processImportedRows(rows) {
+    const activeK = document.getElementById("active-kelas").value;
+    let importedCount = 0;
+    const tempByClass = { "1": [], "2": [], "3": [], "4": [], "5": [], "6": [] };
+    let hasClassColumn = false;
+
+    rows.forEach((r, idx) => {
+      const keys = Object.keys(r);
+      const findVal = (patterns) => {
+        const k = keys.find(key => patterns.some(p => key.toLowerCase().includes(p)));
+        return k ? String(r[k]).trim() : "";
+      };
+
+      const name = findVal(["nama lengkap", "nama peserta", "nama siswa", "nama"]);
+      if (!name || name.toLowerCase() === "nama") return;
+
+      const nipd = findVal(["nipd", "nis"]);
+      const nisn = findVal(["nisn"]);
+      const combinedNis = nipd && nisn ? `${nipd} / ${nisn}` : (nisn || nipd || "-");
+
+      const nick = findVal(["panggilan"]) || name.split(" ")[0];
+      const jkRaw = findVal(["jk", "jenis kelamin", "kelamin"]).toUpperCase();
+      const jk = jkRaw.startsWith("P") ? "P" : "L";
+      const pob = findVal(["tempat lahir", "tmp lahir", "tempat"]);
+      const dob = findVal(["tanggal lahir", "tgl lahir", "lahir"]);
+      const parent = findVal(["nama ayah", "nama ibu", "orang tua", "wali", "ortu"]);
+
+      // Deteksi kelas/rombel jika ada
+      const rombel = findVal(["rombel", "kelas", "tingkat"]);
+      let targetKelas = activeK;
+      if (rombel) {
+        const numMatch = rombel.match(/[1-6]/);
+        if (numMatch) {
+          targetKelas = numMatch[0];
+          hasClassColumn = true;
+        }
+      }
+
+      tempByClass[targetKelas].push({
+        id: "imp_" + Date.now() + "_" + idx,
+        nisn: combinedNis,
+        name: name,
+        nick: nick,
+        jk: jk,
+        pob: pob || "-",
+        dob: dob || "-",
+        parent: parent || "-",
+        grades: {},
+        desc: {},
+        ekskul1: "Pramuka (Baik)",
+        ekskul2: "-",
+        sakit: 0,
+        izin: 0,
+        alpa: 0,
+        note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah."
+      });
+      importedCount++;
+    });
+
+    if (importedCount > 0) {
+      if (hasClassColumn) {
+        ["1", "2", "3", "4", "5", "6"].forEach(k => {
+          if (tempByClass[k].length > 0) appData.classes[k] = tempByClass[k];
+        });
+      } else {
+        appData.classes[activeK] = tempByClass[activeK];
+      }
+    }
+    return importedCount;
+  }
+
+  function downloadTemplateExcel() {
+    const sample = [
+      { "Kelas": 5, "NIS / NISN": "0145001", "Nama Lengkap": "Aisyah Putri Ramadhani", "Nama Panggilan": "Aisyah", "JK": "P", "Tempat Lahir": "Bangkalan", "Tanggal Lahir": "10 Mei 2015", "Nama Orang Tua": "Ahmad Subairi" },
+      { "Kelas": 5, "NIS / NISN": "0145002", "Nama Lengkap": "Muhammad Zainul Arifin", "Nama Panggilan": "Zainul", "JK": "L", "Tempat Lahir": "Bangkalan", "Tanggal Lahir": "24 November 2015", "Nama Orang Tua": "Kholilur Rahman" }
+    ];
+    const ws = XLSX.utils.json_to_sheet(sample);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Data_Siswa");
+    XLSX.writeFile(wb, "Template_Data_Siswa_eRapor.xlsx");
+  }
+
   function renderStudentTable() {
     const k = document.getElementById("active-kelas").value;
     const list = appData.classes[k] || [];
@@ -648,76 +812,95 @@
       const tr = document.createElement("tr");
       tr.innerHTML = `
         <td style="text-align:center;">${idx + 1}</td>
-        <td><input type="text" value="${st.nisn}" onchange="editStudent('${st.id}', 'nisn', this.value)"></td>
-        <td><input type="text" value="${st.name}" onchange="editStudent('${st.id}', 'name', this.value)"></td>
+        <td><input type="text" style="width:120px;" value="${st.nisn || ''}" onchange="editStudent('${st.id}', 'nisn', this.value)"></td>
+        <td><input type="text" style="min-width:170px;" value="${st.name || ''}" onchange="editStudent('${st.id}', 'name', this.value)"></td>
+        <td><input type="text" style="width:95px;" value="${st.nick || ''}" onchange="editStudent('${st.id}', 'nick', this.value)"></td>
+        <td>
+          <select style="width:65px;" onchange="editStudent('${st.id}', 'jk', this.value)">
+            <option value="L" ${st.jk === 'L' ? 'selected' : ''}>L</option>
+            <option value="P" ${st.jk === 'P' ? 'selected' : ''}>P</option>
+          </select>
+        </td>
+        <td><input type="text" style="width:115px;" value="${st.pob || ''}" onchange="editStudent('${st.id}', 'pob', this.value)"></td>
+        <td><input type="text" style="width:125px;" value="${st.dob || ''}" onchange="editStudent('${st.id}', 'dob', this.value)"></td>
+        <td><input type="text" style="min-width:140px;" value="${st.parent || ''}" onchange="editStudent('${st.id}', 'parent', this.value)"></td>
         <td style="text-align:center;">
-          <button class="btn btn-danger" onclick="deleteStudent('${st.id}')">🗑️ Hapus</button>
+          <button class="btn btn-danger" onclick="deleteStudent('${st.id}')">🗑️</button>
         </td>
       `;
       tbody.appendChild(tr);
     });
   }
 
-  function addStudent() {
+  function addManualStudent() {
     const k = document.getElementById("active-kelas").value;
-    const nisn = document.getElementById("new-nisn").value.trim() || "-";
-    const name = document.getElementById("new-name").value.trim();
-    if (!name) {
-      alert("Masukkan nama siswa terlebih dahulu.");
-      return;
-    }
+    const name = document.getElementById("m-name").value.trim();
+    if (!name) { alert("Nama lengkap siswa wajib diisi."); return; }
+
     appData.classes[k].push({
       id: "s_" + Date.now(),
-      nisn: nisn,
+      nisn: document.getElementById("m-nisn").value.trim() || "-",
       name: name,
-      grades: {},
-      desc: {},
-      ekskul1: "Pramuka (Baik)",
-      ekskul2: "-",
-      sakit: 0,
-      izin: 0,
-      alpa: 0,
+      nick: document.getElementById("m-nick").value.trim() || name.split(" ")[0],
+      jk: document.getElementById("m-jk").value,
+      pob: document.getElementById("m-pob").value.trim() || "-",
+      dob: document.getElementById("m-dob").value.trim() || "-",
+      parent: document.getElementById("m-parent").value.trim() || "-",
+      grades: {}, desc: {}, ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
       note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah."
     });
-    document.getElementById("new-nisn").value = "";
-    document.getElementById("new-name").value = "";
+
+    ["m-nisn", "m-name", "m-nick", "m-pob", "m-dob", "m-parent"].forEach(id => document.getElementById(id).value = "");
     persistData();
     renderStudentTable();
   }
 
-  function bulkAddStudents() {
+  function parsePastedExcel() {
     const k = document.getElementById("active-kelas").value;
-    const raw = document.getElementById("bulk-students").value.trim();
+    const raw = document.getElementById("paste-excel").value.trim();
     if (!raw) return;
-    const lines = raw.split(/\n+/).map(l => l.trim()).filter(l => l.length > 0);
+
+    const lines = raw.split(/\n+/);
+    let added = 0;
     lines.forEach((line, i) => {
-      appData.classes[k].push({
-        id: "s_" + Date.now() + "_" + i,
-        nisn: "-",
-        name: line,
-        grades: {},
-        desc: {},
-        ekskul1: "Pramuka (Baik)",
-        ekskul2: "-",
-        sakit: 0,
-        izin: 0,
-        alpa: 0,
-        note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah."
-      });
+      const cols = line.split("\t").map(c => c.trim());
+      if (cols.length === 1 && cols[0]) {
+        appData.classes[k].push({
+          id: "p_" + Date.now() + "_" + i, nisn: "-", name: cols[0], nick: cols[0].split(" ")[0],
+          jk: "L", pob: "-", dob: "-", parent: "-", grades: {}, desc: {},
+          ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
+          note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah."
+        });
+        added++;
+      } else if (cols.length >= 2) {
+        const name = cols[1] || cols[0];
+        appData.classes[k].push({
+          id: "p_" + Date.now() + "_" + i,
+          nisn: cols[0] || "-",
+          name: name,
+          nick: cols[2] || name.split(" ")[0],
+          jk: (cols[3] || "L").toUpperCase().startsWith("P") ? "P" : "L",
+          pob: cols[4] || "-",
+          dob: cols[5] || "-",
+          parent: cols[6] || "-",
+          grades: {}, desc: {},
+          ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
+          note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah."
+        });
+        added++;
+      }
     });
-    document.getElementById("bulk-students").value = "";
+
+    document.getElementById("paste-excel").value = "";
     persistData();
     renderStudentTable();
-    alert(`${lines.length} siswa berhasil ditambahkan ke Kelas ${k}!`);
+    alert(`${added} data siswa berhasil dimasukkan ke Kelas ${k}!`);
   }
 
   function editStudent(id, field, val) {
     const k = document.getElementById("active-kelas").value;
     const st = appData.classes[k].find(s => s.id === id);
-    if (st) {
-      st[field] = val;
-      persistData();
-    }
+    if (st) { st[field] = val; persistData(); }
   }
 
   function deleteStudent(id) {
@@ -736,15 +919,12 @@
 
     const curNilai = selNilai.value;
     const curCetak = selCetak.value;
-
     selNilai.innerHTML = "";
     selCetak.innerHTML = "";
 
     list.forEach((st, idx) => {
-      const opt1 = new Option(`${idx + 1}. ${st.name} (${st.nisn})`, st.id);
-      const opt2 = new Option(`${idx + 1}. ${st.name} (${st.nisn})`, st.id);
-      selNilai.add(opt1);
-      selCetak.add(opt2);
+      selNilai.add(new Option(`${idx + 1}. ${st.name} (${st.nisn})`, st.id));
+      selCetak.add(new Option(`${idx + 1}. ${st.name} (${st.nisn})`, st.id));
     });
 
     if (list.some(s => s.id === curNilai)) selNilai.value = curNilai;
@@ -757,7 +937,6 @@
     const st = (appData.classes[k] || []).find(s => s.id === stId);
     const tbody = document.getElementById("grade-table-body");
     tbody.innerHTML = "";
-
     if (!st) return;
 
     const subjects = getSubjectsByClass(k);
@@ -770,13 +949,8 @@
       tr.innerHTML = `
         <td style="text-align:center;">${idx + 1}</td>
         <td><b>${sub.name}</b></td>
-        <td>
-          <input type="number" min="0" max="100" value="${val}"
-            oninput="updateGrade('${sub.id}', this.value, '${sub.topic.replace(/'/g, "\\'")}')">
-        </td>
-        <td>
-          <textarea id="desc-${sub.id}" oninput="updateDesc('${sub.id}', this.value)">${descText}</textarea>
-        </td>
+        <td><input type="number" min="0" max="100" value="${val}" oninput="updateGrade('${sub.id}', this.value, '${sub.topic.replace(/'/g, "\\'")}')"></td>
+        <td><textarea id="desc-${sub.id}" oninput="updateDesc('${sub.id}', this.value)">${descText}</textarea></td>
       `;
       tbody.appendChild(tr);
     });
@@ -806,10 +980,7 @@
     const k = document.getElementById("active-kelas").value;
     const stId = document.getElementById("select-student-nilai").value;
     const st = appData.classes[k].find(s => s.id === stId);
-    if (!st) return;
-
-    st.desc[subId] = text;
-    persistData();
+    if (st) { st.desc[subId] = text; persistData(); }
   }
 
   function autoGenerateAllDescriptions() {
@@ -818,12 +989,9 @@
     const st = appData.classes[k].find(s => s.id === stId);
     if (!st) return;
 
-    const subjects = getSubjectsByClass(k);
-    subjects.forEach(sub => {
+    getSubjectsByClass(k).forEach(sub => {
       const val = st.grades[sub.id];
-      if (val !== undefined && val !== "") {
-        st.desc[sub.id] = makeAutoDesc(val, sub.topic);
-      }
+      if (val !== undefined && val !== "") st.desc[sub.id] = makeAutoDesc(val, sub.topic);
     });
     persistData();
     renderGradeForm();
@@ -858,6 +1026,7 @@
 
     const s = appData.school;
     const subjects = getSubjectsByClass(k);
+    const jkLengkap = st.jk === "P" ? "Perempuan" : "Laki-laki";
 
     let rowsHTML = "";
     subjects.forEach((sub, idx) => {
@@ -884,20 +1053,24 @@
 
       <table class="rapor-meta">
         <tr>
-          <td style="width:18%;">Nama Peserta Didik</td><td style="width:36%;">: <b>${st.name}</b></td>
-          <td style="width:16%;">Kelas</td><td style="width:30%;">: ${k} (${fase})</td>
+          <td style="width:20%;">Nama Peserta Didik</td><td style="width:36%;">: <b>${st.name}</b> (${st.nick || "-"})</td>
+          <td style="width:16%;">Kelas / Fase</td><td style="width:28%;">: ${k} / ${fase}</td>
         </tr>
         <tr>
           <td>NIS / NISN</td><td>: ${st.nisn}</td>
-          <td>Fase</td><td>: ${fase}</td>
-        </tr>
-        <tr>
-          <td>Nama Sekolah</td><td>: ${s.name}</td>
           <td>Semester</td><td>: ${s.semester}</td>
         </tr>
         <tr>
-          <td>Alamat Sekolah</td><td>: ${s.address}, ${s.region}</td>
+          <td>Tempat, Tgl Lahir</td><td>: ${st.pob || "-"}, ${st.dob || "-"}</td>
           <td>Tahun Ajaran</td><td>: ${s.year}</td>
+        </tr>
+        <tr>
+          <td>Jenis Kelamin</td><td>: ${jkLengkap}</td>
+          <td>Nama Sekolah</td><td>: ${s.name}</td>
+        </tr>
+        <tr>
+          <td>Nama Orang Tua/Wali</td><td>: ${st.parent || "-"}</td>
+          <td>Alamat Sekolah</td><td>: ${s.address}, ${s.region}</td>
         </tr>
       </table>
 
@@ -906,7 +1079,7 @@
           <tr>
             <th style="width:35px;">No</th>
             <th style="width:230px;">Mata Pelajaran</th>
-            <th style="width:75px;">Nilai Akhir</th>
+            <th style="width:72px;">Nilai Akhir</th>
             <th>Capaian Kompetensi</th>
           </tr>
         </thead>
@@ -927,11 +1100,9 @@
         </tbody>
       </table>
 
-      <div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:14px; margin-bottom:14px;">
+      <div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:14px; margin-bottom:12px;">
         <table class="rapor-table" style="margin:0;">
-          <thead>
-            <tr><th colspan="2">Ketidakhadiran</th></tr>
-          </thead>
+          <thead><tr><th colspan="2">Ketidakhadiran</th></tr></thead>
           <tbody>
             <tr><td>Sakit</td><td style="text-align:center;">${st.sakit || 0} hari</td></tr>
             <tr><td>Izin</td><td style="text-align:center;">${st.izin || 0} hari</td></tr>
@@ -940,18 +1111,14 @@
         </table>
 
         <table class="rapor-table" style="margin:0;">
-          <thead>
-            <tr><th>Catatan Wali Kelas</th></tr>
-          </thead>
-          <tbody>
-            <tr><td style="height:74px;">${st.note || "-"}</td></tr>
-          </tbody>
+          <thead><tr><th>Catatan Wali Kelas</th></tr></thead>
+          <tbody><tr><td style="height:70px;">${st.note || "-"}</td></tr></tbody>
         </table>
       </div>
 
       <table class="ttd-table">
         <tr>
-          <td style="width:33%;">Mengetahui,<br>Orang Tua / Wali,<br><br><br><br><u>( .................................... )</u></td>
+          <td style="width:33%;">Mengetahui,<br>Orang Tua / Wali,<br><br><br><br><u><b>${st.parent && st.parent !== "-" ? st.parent : "( .................................... )"}</b></u></td>
           <td style="width:34%;">Mengetahui,<br>Kepala Sekolah,<br><br><br><br><u><b>${s.principal}</b></u><br>NIP. ${s.principalNip}</td>
           <td style="width:33%;">${s.date}<br>Wali Kelas ${k},<br><br><br><br><u><b>${s.teacher}</b></u><br>NIP. ${s.teacherNip}</td>
         </tr>
@@ -971,7 +1138,7 @@
       <head><meta charset='utf-8'><title>Rapor_${st.name}</title>
       <style>
         @page { size: 21.5cm 33.0cm; margin: 1.2cm 1.5cm; }
-        body { font-family: 'Times New Roman', serif; font-size: 11pt; }
+        body { font-family: 'Times New Roman', serif; font-size: 10.5pt; }
         table { border-collapse: collapse; width: 100%; }
         .rapor-table th, .rapor-table td { border: 1px solid #000; padding: 4px 6px; }
         .rapor-table th { background: #e2e8f0; }
@@ -1022,9 +1189,12 @@
     reader.readAsText(file);
   }
 
-  // Inisialisasi awal
+  // Inisialisasi awal & otomatis tarik dari Google Sheet jika link sudah pernah disimpan
   loadSchoolInfo();
   changeKelas();
+  if (appData.sheetUrl) {
+    syncGoogleSheet();
+  }
 </script>
 
 </body>
