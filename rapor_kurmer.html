@@ -680,7 +680,7 @@
     }
   }
 
-  // --- IMPOR FILE EXCEL UNDUHAN DAPODIK (.xlsx / .xls / .csv) ---
+ // --- IMPOR FILE EXCEL UNDUHAN DAPODIK (.xlsx / .xls / .csv) ---
   function importDapodikExcel(event) {
     const file = event.target.files[0];
     const statusEl = document.getElementById("dapodik-status");
@@ -693,23 +693,50 @@
         const data = new Uint8Array(e.target.result);
         const workbook = XLSX.read(data, { type: "array" });
         const sheet = workbook.Sheets[workbook.SheetNames[0]];
-
-        // Cari baris header asli Dapodik (biasanya di baris 1 sampai 7)
         const rawMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+        // Cari baris header utama Dapodik
         let headerRowIdx = 0;
         for (let i = 0; i < Math.min(10, rawMatrix.length); i++) {
           const rowStr = rawMatrix[i].join(" ").toLowerCase();
-          if (rowStr.includes("nama") && (rowStr.includes("nisn") || rowStr.includes("nipd") || rowStr.includes("lahir"))) {
+          if (rowStr.includes("nama") && (rowStr.includes("nisn") || rowStr.includes("nipd") || rowStr.includes("tempat lahir"))) {
             headerRowIdx = i;
             break;
           }
         }
 
-        const rows = XLSX.utils.sheet_to_json(sheet, { range: headerRowIdx, defval: "" });
-        const count = processImportedRows(rows);
+        const topRow = rawMatrix[headerRowIdx - 1] || [];
+        const mainRow = rawMatrix[headerRowIdx] || [];
+        const subRow = rawMatrix[headerRowIdx + 1] || [];
+
+        // Cek apakah Dapodik memakai sub-header (baris bawah berisi "Nama" untuk Ayah/Ibu)
+        const hasSubHeader = subRow.some(c => String(c).toLowerCase().trim() === "nama");
+        const dataStartIdx = hasSubHeader ? headerRowIdx + 2 : headerRowIdx + 1;
+
+        // Gabungkan label header atas & bawah agar kolom Ayah/Ibu terbaca akurat
+        const mergedHeaders = mainRow.map((col, idx) => {
+          const top = String(topRow[idx] || "").trim();
+          const main = String(col || "").trim();
+          const sub = hasSubHeader ? String(subRow[idx] || "").trim() : "";
+          return `${top} ${main} ${sub}`.trim().toLowerCase();
+        });
+
+        const parsedRows = [];
+        for (let r = dataStartIdx; r < rawMatrix.length; r++) {
+          const rowArr = rawMatrix[r];
+          if (!rowArr || rowArr.join("").trim() === "") continue;
+          const obj = {};
+          mergedHeaders.forEach((h, idx) => {
+            obj[h || `col_${idx}`] = rowArr[idx] !== undefined ? rowArr[idx] : "";
+          });
+          parsedRows.push(obj);
+        }
+
+        const count = processImportedRows(parsedRows);
         persistData();
         renderStudentTable();
         populateStudentDropdowns();
+        statusEl.style.color = "#1d4ed8";
         statusEl.textContent = `✅ Berhasil mengimpor ${count} siswa dari file Dapodik!`;
       } catch (err) {
         statusEl.style.color = "#dc2626";
@@ -728,15 +755,18 @@
 
     rows.forEach((r, idx) => {
       const keys = Object.keys(r);
-      const findVal = (patterns) => {
-        const k = keys.find(key => patterns.some(p => key.toLowerCase().includes(p)));
+      const findVal = (patterns, exclude = []) => {
+        const k = keys.find(key => {
+          const kl = key.toLowerCase();
+          return patterns.some(p => kl.includes(p)) && !exclude.some(ex => kl.includes(ex));
+        });
         return k ? String(r[k]).trim() : "";
       };
 
-      const name = findVal(["nama lengkap", "nama peserta", "nama siswa", "nama"]);
+      const name = findVal(["nama lengkap", "nama peserta", "nama siswa", "nama"], ["ayah", "ibu", "wali", "panggilan"]);
       if (!name || name.toLowerCase() === "nama") return;
 
-      const nipd = findVal(["nipd", "nis"]);
+      const nipd = findVal(["nipd", "nis"], ["nisn"]);
       const nisn = findVal(["nisn"]);
       const combinedNis = nipd && nisn ? `${nipd} / ${nisn}` : (nisn || nipd || "-");
 
@@ -744,10 +774,14 @@
       const jkRaw = findVal(["jk", "jenis kelamin", "kelamin"]).toUpperCase();
       const jk = jkRaw.startsWith("P") ? "P" : "L";
       const pob = findVal(["tempat lahir", "tmp lahir", "tempat"]);
-      const dob = findVal(["tanggal lahir", "tgl lahir", "lahir"]);
-      const parent = findVal(["nama ayah", "nama ibu", "orang tua", "wali", "ortu"]);
+      const dob = findVal(["tanggal lahir", "tgl lahir"], ["tempat"]);
 
-      // Deteksi kelas/rombel jika ada
+      // Cari Nama Ayah terlebih dahulu; jika kosong baru ambil Nama Ibu atau Wali
+      const ayah = findVal(["data ayah nama", "nama ayah", "ayah"], ["tahun", "jenjang", "pekerjaan", "penghasilan", "nik"]);
+      const ibu = findVal(["data ibu nama", "nama ibu", "ibu"], ["tahun", "jenjang", "pekerjaan", "penghasilan", "nik"]);
+      const wali = findVal(["data wali nama", "nama wali", "orang tua", "ortu"], ["tahun", "jenjang", "pekerjaan", "penghasilan", "nik"]);
+      const parent = (ayah && ayah !== "-" ? ayah : "") || (ibu && ibu !== "-" ? ibu : "") || wali || "-";
+
       const rombel = findVal(["rombel", "kelas", "tingkat"]);
       let targetKelas = activeK;
       if (rombel) {
@@ -766,7 +800,7 @@
         jk: jk,
         pob: pob || "-",
         dob: dob || "-",
-        parent: parent || "-",
+        parent: parent,
         grades: {},
         desc: {},
         ekskul1: "Pramuka (Baik)",
