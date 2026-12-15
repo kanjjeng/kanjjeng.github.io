@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Edukasi - Tebak Kata Pintar</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #f59e0b;
+      --bg: #eef2ff;
+      --card: #ffffff;
+      --text: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e0e7ff 0%, #f0fdf4 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      background: var(--card);
+      width: 100%;
+      max-width: 540px;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(79, 70, 229, 0.15);
+      padding: 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-bottom: 16px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      background: var(--primary);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+
+    .lives {
+      color: var(--danger);
+      letter-spacing: 2px;
+      font-size: 1.1rem;
+    }
+
+    .clue-box {
+      background: #fef3c7;
+      border-left: 5px solid var(--warning);
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .clue-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #b45309;
+      margin-bottom: 4px;
+    }
+
+    .clue-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #78350f;
+    }
+
+    .word-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      min-height: 52px;
+    }
+
+    .slot {
+      width: 42px;
+      height: 48px;
+      border-bottom: 4px solid var(--primary);
+      background: #f1f5f9;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      transition: transform 0.15s;
+    }
+
+    .slot.filled {
+      background: #e0e7ff;
+      transform: scale(1.05);
+    }
+
+    .slot.space {
+      border-bottom: none;
+      background: transparent;
+      width: 18px;
+    }
+
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .key-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .key-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .key-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .key-btn.correct {
+      background: var(--success);
+      color: white;
+      border-color: var(--success);
+      opacity: 1;
+    }
+
+    .key-btn.wrong {
+      background: #fee2e2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .btn-hint {
+      background: var(--warning);
+      color: #ffffff;
+    }
+
+    .btn-next {
+      background: var(--success);
+      color: #ffffff;
+      display: none;
+    }
+
+    .btn-restart {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .message {
+      margin-top: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+      min-height: 24px;
+    }
+
+    .msg-win { color: var(--success); }
+    .msg-lose { color: var(--danger); }
+
+    footer {
+      margin-top: 20px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 420px) {
+      .slot { width: 34px; height: 42px; font-size: 1.25rem; }
+      .keyboard { grid-template-columns: repeat(6, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🎯 Tebak Kata Pintar</h1>
+    <p>Belajar Sambil Bermain • Edisi Pengetahuan Dasar</p>
+  </header>
+
+  <div class="status-bar">
+    <span>Soal: <span id="level-info" class="badge">1 / 8</span></span>
+    <span>Skor: <strong id="score">0</strong></span>
+    <span class="lives" id="lives">❤️❤️❤️❤️❤️</span>
+  </div>
+
+  <div class="clue-box">
+    <div class="clue-label">💡 Petunjuk Soal:</div>
+    <div class="clue-text" id="clue-text">Memuat soal...</div>
+  </div>
+
+  <div class="word-slots" id="word-slots"></div>
+
+  <div class="keyboard" id="keyboard"></div>
+
+  <div class="actions">
+    <button class="btn btn-hint" id="btn-hint" onclick="useHint()">✨ Bantuan Huruf (-5 Poin)</button>
+    <button class="btn btn-next" id="btn-next" onclick="nextQuestion()">Soal Berikutnya ➡️</button>
+    <button class="btn btn-restart" onclick="restartGame()">🔄 Ulangi dari Awal</button>
+  </div>
+
+  <div class="message" id="message"></div>
+
+  <footer>
+    Portal Belajar Interaktif • kanjjeng.github.io
+  </footer>
+</div>
+
+<script>
+  // Bank Soal: Bisa ditambah atau diubah dengan mudah
+  const questions = [
+    { word: "FOTOSINTESIS", clue: "Proses tumbuhan hijau membuat makanan dengan bantuan cahaya matahari." },
+    { word: "PANCASILA", clue: "Dasar negara Republik Indonesia yang terdiri dari lima sila." },
+    { word: "KARNIVORA", clue: "Kelompok hewan pemakan daging seperti singa dan harimau." },
+    { word: "KHATULISTIWA", clue: "Garis khayal yang membagi bumi menjadi belahan utara dan selatan." },
+    { word: "MATAHARI", clue: "Bintang yang menjadi pusat tata surya kita." },
+    { word: "GOTONG ROYONG", clue: "Bekerja bersama-sama untuk mencapai hasil yang didambakan." },
+    { word: "PROKLAMASI", clue: "Pernyataan kemerdekaan bangsa Indonesia pada 17 Agustus 1945." },
+    { word: "EKOSISTEM", clue: "Hubungan timbal balik antara makhluk hidup dengan lingkungannya." }
+  ];
+
+  let currentIndex = 0;
+  let score = 0;
+  let lives = 5;
+  let guessedLetters = [];
+  let gameOver = false;
+
+  // Efek suara sederhana tanpa file eksternal
+  function playTone(freq, duration) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = freq;
+      osc.type = "sine";
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.stop(ctx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function initQuestion() {
+    const current = questions[currentIndex];
+    guessedLetters = [];
+    lives = 5;
+    gameOver = false;
+
+    document.getElementById("level-info").textContent = `${currentIndex + 1} / ${questions.length}`;
+    document.getElementById("clue-text").textContent = current.clue;
+    document.getElementById("message").textContent = "";
+    document.getElementById("message").className = "message";
+    document.getElementById("btn-next").style.display = "none";
+    document.getElementById("btn-hint").disabled = false;
+
+    updateLives();
+    renderSlots();
+    renderKeyboard();
+  }
+
+  function updateLives() {
+    document.getElementById("lives").textContent = "❤️".repeat(lives) + "🖤".repeat(5 - lives);
+  }
+
+  function renderSlots() {
+    const container = document.getElementById("word-slots");
+    container.innerHTML = "";
+    const word = questions[currentIndex].word;
+
+    for (let char of word) {
+      const slot = document.createElement("div");
+      if (char === " ") {
+        slot.className = "slot space";
+      } else {
+        slot.className = "slot";
+        if (guessedLetters.includes(char)) {
+          slot.textContent = char;
+          slot.classList.add("filled");
+        }
+      }
+      container.appendChild(slot);
+    }
+  }
+
+  function renderKeyboard() {
+    const kb = document.getElementById("keyboard");
+    kb.innerHTML = "";
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    for (let letter of letters) {
+      const btn = document.createElement("button");
+      btn.className = "key-btn";
+      btn.textContent = letter;
+      btn.id = "key-" + letter;
+      btn.onclick = () => handleGuess(letter);
+      kb.appendChild(btn);
+    }
+  }
+
+  function handleGuess(letter) {
+    if (gameOver || guessedLetters.includes(letter)) return;
+
+    guessedLetters.push(letter);
+    const word = questions[currentIndex].word;
+    const btn = document.getElementById("key-" + letter);
+    btn.disabled = true;
+
+    if (word.includes(letter)) {
+      btn.classList.add("correct");
+      playTone(620, 0.15);
+      renderSlots();
+      checkWin();
+    } else {
+      btn.classList.add("wrong");
+      lives--;
+      playTone(220, 0.25);
+      updateLives();
+      checkLose();
+    }
+  }
+
+  function checkWin() {
+    const word = questions[currentIndex].word;
+    const isComplete = [...word].every(ch => ch === " " || guessedLetters.includes(ch));
+
+    if (isComplete) {
+      gameOver = true;
+      score += 20;
+      document.getElementById("score").textContent = score;
+      playTone(880, 0.35);
+
+      const msg = document.getElementById("message");
+      msg.className = "message msg-win";
+
+      if (currentIndex < questions.length - 1) {
+        msg.textContent = "🎉 Hebat! Jawaban benar (+20 Poin)";
+        document.getElementById("btn-next").style.display = "inline-block";
+      } else {
+        msg.textContent = `🏆 Luar Biasa! Semua soal selesai! Skor Akhir: ${score}`;
+      }
+      disableAllKeys();
+    }
+  }
+
+  function checkLose() {
+    if (lives <= 0) {
+      gameOver = true;
+      const word = questions[currentIndex].word;
+      guessedLetters = [...new Set([...word])];
+      renderSlots();
+
+      const msg = document.getElementById("message");
+      msg.className = "message msg-lose";
+      msg.textContent = `😢 Kesempatan habis! Jawabannya adalah: ${word}`;
+
+      if (currentIndex < questions.length - 1) {
+        document.getElementById("btn-next").style.display = "inline-block";
+      }
+      disableAllKeys();
+    }
+  }
+
+  function useHint() {
+    if (gameOver) return;
+    const word = questions[currentIndex].word;
+    const unrevealed = [...word].filter(ch => ch !== " " && !guessedLetters.includes(ch));
+
+    if (unrevealed.length > 0) {
+      const randomLetter = unrevealed[Math.floor(Math.random() * unrevealed.length)];
+      score = Math.max(0, score - 5);
+      document.getElementById("score").textContent = score;
+      handleGuess(randomLetter);
+    }
+  }
+
+  function disableAllKeys() {
+    document.querySelectorAll(".key-btn").forEach(b => b.disabled = true);
+    document.getElementById("btn-hint").disabled = true;
+  }
+
+  function nextQuestion() {
+    if (currentIndex < questions.length - 1) {
+      currentIndex++;
+      initQuestion();
+    }
+  }
+
+  function restartGame() {
+    currentIndex = 0;
+    score = 0;
+    document.getElementById("score").textContent = score;
+    initQuestion();
+  }
+
+  initQuestion();
+</script>
+
+</body>
+</html>
