@@ -1012,9 +1012,21 @@
     persistData();
   }
 
+  function getKelasRomawi(k) {
+    const map = {
+      "1": "I (Satu)",
+      "2": "II (Dua)",
+      "3": "III (Tiga)",
+      "4": "IV (Empat)",
+      "5": "V (Lima)",
+      "6": "VI (Enam)"
+    };
+    return map[k] || k;
+  }
+
   function renderRaporPreview() {
     const k = document.getElementById("active-kelas").value;
-    const fase = getFaseLabel(k);
+    const faseHuruf = k <= 2 ? "A" : (k <= 4 ? "B" : "C");
     const stId = document.getElementById("select-student-cetak").value;
     const st = (appData.classes[k] || []).find(s => s.id === stId);
     const area = document.getElementById("rapor-print-area");
@@ -1026,7 +1038,6 @@
 
     const s = appData.school;
     const subjects = getSubjectsByClass(k);
-    const jkLengkap = st.jk === "P" ? "Perempuan" : "Laki-laki";
 
     let rowsHTML = "";
     subjects.forEach((sub, idx) => {
@@ -1047,30 +1058,26 @@
 
     area.innerHTML = `
       <div class="rapor-title">
-        <h3>LAPORAN HASIL BELAJAR (RAPOR)</h3>
-        <h3>KURIKULUM MERDEKA</h3>
+        <h3>LAPORAN HASIL BELAJAR</h3>
+        <h3>(RAPOR)</h3>
       </div>
 
       <table class="rapor-meta">
         <tr>
-          <td style="width:20%;">Nama Peserta Didik</td><td style="width:36%;">: <b>${st.name}</b> (${st.nick || "-"})</td>
-          <td style="width:16%;">Kelas / Fase</td><td style="width:28%;">: ${k} / ${fase}</td>
+          <td style="width:20%;">Nama Peserta didik</td><td style="width:38%;">: <b>${st.name.toUpperCase()}</b></td>
+          <td style="width:15%;">Kelas</td><td style="width:27%;">: ${getKelasRomawi(k)}</td>
         </tr>
         <tr>
           <td>NIS / NISN</td><td>: ${st.nisn}</td>
+          <td>Fase</td><td>: ${faseHuruf}</td>
+        </tr>
+        <tr>
+          <td>Sekolah</td><td>: ${s.name}</td>
           <td>Semester</td><td>: ${s.semester}</td>
         </tr>
         <tr>
-          <td>Tempat, Tgl Lahir</td><td>: ${st.pob || "-"}, ${st.dob || "-"}</td>
-          <td>Tahun Ajaran</td><td>: ${s.year}</td>
-        </tr>
-        <tr>
-          <td>Jenis Kelamin</td><td>: ${jkLengkap}</td>
-          <td>Nama Sekolah</td><td>: ${s.name}</td>
-        </tr>
-        <tr>
-          <td>Nama Orang Tua/Wali</td><td>: ${st.parent || "-"}</td>
-          <td>Alamat Sekolah</td><td>: ${s.address}, ${s.region}</td>
+          <td>Alamat</td><td>: ${s.address}</td>
+          <td>Tahun Ajaran</td><td>: ${s.year.replace(/\s+/g, '')}</td>
         </tr>
       </table>
 
