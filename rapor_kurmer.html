@@ -746,6 +746,29 @@
     reader.readAsArrayBuffer(file);
   }
 
+ // Mengubah nomor seri tanggal Excel/Google Sheets (mis. 42298.29) menjadi format "21 Oktober 2015"
+  function formatExcelDate(val) {
+    if (!val || val === "-") return "-";
+    const str = String(val).trim();
+    // Jika berupa angka seri Excel (5 digit, misalnya 42298 atau 42298.2916)
+    if (/^\d{4,5}(\.\d+)?$/.test(str)) {
+      const serial = Math.floor(parseFloat(str));
+      const utcDays = serial - 25569; // Selisih hari 1900-01-01 ke 1970-01-01
+      const dateObj = new Date(utcDays * 86400 * 1000);
+      if (!isNaN(dateObj.getTime())) {
+        const bulan = [
+          "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+          "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+        const tgl = String(dateObj.getUTCDate()).padStart(2, "0");
+        const bln = bulan[dateObj.getUTCMonth()];
+        const thn = dateObj.getUTCFullYear();
+        return `${tgl} ${bln} ${thn}`;
+      }
+    }
+    return str;
+  }
+
   // Pemetaan Otomatis Kolom Dapodik & Google Sheets
   function processImportedRows(rows) {
     const activeK = document.getElementById("active-kelas").value;
@@ -766,7 +789,8 @@
       const name = findVal(["nama lengkap", "nama peserta", "nama siswa", "nama"], ["ayah", "ibu", "wali", "panggilan"]);
       if (!name || name.toLowerCase() === "nama") return;
 
-      const nipd = findVal(["nipd", "nis"], ["nisn"]);
+      // Kecualikan kata "jenis" agar kolom "Jenis Kelamin" tidak terbaca sebagai "NIS"
+      const nipd = findVal(["nipd", "nis", "no induk", "nomor induk"], ["nisn", "jenis"]);
       const nisn = findVal(["nisn"]);
       const combinedNis = nipd && nisn ? `${nipd} / ${nisn}` : (nisn || nipd || "-");
 
@@ -774,7 +798,8 @@
       const jkRaw = findVal(["jk", "jenis kelamin", "kelamin"]).toUpperCase();
       const jk = jkRaw.startsWith("P") ? "P" : "L";
       const pob = findVal(["tempat lahir", "tmp lahir", "tempat"]);
-      const dob = findVal(["tanggal lahir", "tgl lahir"], ["tempat"]);
+      const dobRaw = findVal(["tanggal lahir", "tgl lahir"], ["tempat"]);
+      const dob = formatExcelDate(dobRaw);
 
       // Cari Nama Ayah terlebih dahulu; jika kosong baru ambil Nama Ibu atau Wali
       const ayah = findVal(["data ayah nama", "nama ayah", "ayah"], ["tahun", "jenjang", "pekerjaan", "penghasilan", "nik"]);
@@ -799,7 +824,7 @@
         nick: nick,
         jk: jk,
         pob: pob || "-",
-        dob: dob || "-",
+        dob: dob,
         parent: parent,
         grades: {},
         desc: {},
