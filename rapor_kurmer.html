@@ -789,10 +789,12 @@
       const name = findVal(["nama lengkap", "nama peserta", "nama siswa", "nama"], ["ayah", "ibu", "wali", "panggilan"]);
       if (!name || name.toLowerCase() === "nama") return;
 
-      // Kecualikan kata "jenis" agar kolom "Jenis Kelamin" tidak terbaca sebagai "NIS"
-      const nipd = findVal(["nipd", "nis", "no induk", "nomor induk"], ["nisn", "jenis"]);
-      const nisn = findVal(["nisn"]);
-      const combinedNis = nipd && nisn ? `${nipd} / ${nisn}` : (nisn || nipd || "-");
+     // Baca kolom NIPD / NIS / Nomor Induk secara terpisah dari kolom NISN
+      const nisVal = findVal(["nipd", "nis", "no induk", "nomor induk"], ["nisn", "jenis"]);
+      const nisnVal = findVal(["nisn"]);
+      const combinedNis = (nisVal && nisnVal && nisVal !== nisnVal)
+        ? `${nisVal} / ${nisnVal}`
+        : (nisVal || nisnVal || "-");
 
       const nick = findVal(["panggilan"]) || name.split(" ")[0];
       const jkRaw = findVal(["jk", "jenis kelamin", "kelamin"]).toUpperCase();
