@@ -1,1 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Game Edukasi - kanjjeng.github.io</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
 
+    body {
+      background-color: #f4f7f6;
+      color: #1e293b;
+      padding: 28px 16px;
+    }
+
+    .header {
+      max-width: 1140px;
+      margin: 0 auto 24px auto;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 1.75rem;
+      color: #047857;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: #64748b;
+      font-size: 0.95rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .filter-btn {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+
+    .grid {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 22px rgba(5, 150, 105, 0.12);
+    }
+
+    .card-top {
+      background-color: #eafaf1;
+      padding: 16px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 130px;
+    }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #ffffff;
+      color: #059669;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+    }
+
+    .icon-box {
+      background: #ffffff;
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.2rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: #64748b;
+      line-height: 1.45;
+      margin-bottom: 18px;
+      flex-grow: 1;
+    }
+
+    .btn-play {
+      display: block;
+      width: 100%;
+      background-color: #059669;
+      color: #ffffff;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 11px;
+      border-radius: 10px;
+      transition: background-color 0.2s;
+    }
+
+    .btn-play:hover {
+      background-color: #047857;
+    }
+
+    .btn-play.soon {
+      background-color: #94a3b8;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>🎮 Portal Game Edukasi Interaktif</h1>
+    <p>Pilih permainan belajar di bawah ini dan klik tombol MAINkan</p>
+  </div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterGames('SEMUA', this)">Semua Game</button>
+    <button class="filter-btn" onclick="filterGames('EDUKASI', this)">Edukasi</button>
+    <button class="filter-btn" onclick="filterGames('UMUM', this)">Umum</button>
+    <button class="filter-btn" onclick="filterGames('ISLAMI', this)">Islami</button>
+  </div>
+
+  <div class="grid" id="game-grid">
+
+    <!-- KARTU 1: Sudah terhubung ke tebak_kata.html -->
+    <div class="card" data-category="EDUKASI">
+      <div class="card-top">
+        <span class="badge">EDUKASI</span>
+        <div class="icon-box">🎯</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Tebak Kata Pintar</div>
+        <div class="card-desc">Tebak istilah pelajaran berdasarkan petunjuk soal interaktif.</div>
+        <a href="tebak_kata.html" class="btn-play">▶ MAINkan</a>
+      </div>
+    </div>
+
+    <!-- KARTU 2 -->
+    <div class="card" data-category="EDUKASI">
+      <div class="card-top">
+        <span class="badge">EDUKASI</span>
+        <div class="icon-box">🎡</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Roda Acak Ajaib</div>
+        <div class="card-desc">Acak nama siswa dan soal secara otomatis untuk kuis interaktif di kelas.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <!-- KARTU 3 -->
+    <div class="card" data-category="UMUM">
+      <div class="card-top">
+        <span class="badge">UMUM</span>
+        <div class="icon-box">🦁</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Menangkap Hewan</div>
+        <div class="card-desc">Latih ketangkasanmu dan kenali berbagai jenis hewan dalam permainan seru ini.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <!-- KARTU 4 -->
+    <div class="card" data-category="ISLAMI">
+      <div class="card-top">
+        <span class="badge">ISLAMI</span>
+        <div class="icon-box">🕌</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Kuis Islami</div>
+        <div class="card-desc">Uji pengetahuan dasar tentang Islam dan sejarah para Nabi.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <!-- KARTU 5 -->
+    <div class="card" data-category="EDUKASI">
+      <div class="card-top">
+        <span class="badge">EDUKASI</span>
+        <div class="icon-box">🧮</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Hitung Cepat</div>
+        <div class="card-desc">Latihan matematika penjumlahan dan perkalian dengan permainan cepat.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <!-- KARTU 6 -->
+    <div class="card" data-category="EDUKASI">
+      <div class="card-top">
+        <span class="badge">EDUKASI</span>
+        <div class="icon-box">🔢</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Kenal Angka</div>
+        <div class="card-desc">Permainan mengenal angka dan berhitung dasar untuk anak.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <!-- KARTU 7 -->
+    <div class="card" data-category="EDUKASI">
+      <div class="card-top">
+        <span class="badge">EDUKASI</span>
+        <div class="icon-box">🔤</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Kenal Huruf</div>
+        <div class="card-desc">Belajar mengenal huruf abjad dan membaca permulaan dengan permainan.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <!-- KARTU 8 -->
+    <div class="card" data-category="ISLAMI">
+      <div class="card-top">
+        <span class="badge">ISLAMI</span>
+        <div class="icon-box">☪️</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Tebak Nama Nabi</div>
+        <div class="card-desc">Mengenal nama-nama Nabi dan Rasul beserta mukjizatnya.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function filterGames(category, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.card').forEach(card => {
+        if (category === 'SEMUA' || card.dataset.category === category) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>
