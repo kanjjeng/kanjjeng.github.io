@@ -2842,7 +2842,90 @@ document.addEventListener('copy', function(e) {
         if (statusEl) statusEl.innerHTML = `📋 ${selected.length} sel tersalin! Siap Ctrl+V`;
     }
 });
-  
+
+  // ============================================================
+// FITUR HAPUS BLOK SEKALIGUS (DELETE/BACKSPACE) & AUTO-SCROLL PANAH
+// ============================================================
+document.addEventListener('keydown', function(e) {
+    // 1. Hapus massal saat area sel diblok dan menekan Delete atau Backspace
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+        const selected = document.querySelectorAll('.xl-input.xl-selected');
+        
+        // Jalankan hapus massal jika lebih dari 1 sel terblok, atau jika 1 sel terblok tapi tidak sedang diketik (blur)
+        if (selected.length > 1 || (selected.length === 1 && document.activeElement !== selected[0])) {
+            e.preventDefault();
+            const barisTerdampak = new Set();
+
+            selected.forEach(cell => {
+                cell.value = '';
+                const r = parseInt(cell.getAttribute('data-row'));
+                if (!isNaN(r)) barisTerdampak.add(r);
+            });
+
+            // Hitung ulang rata-rata & nilai akhir pada baris yang dihapus
+            barisTerdampak.forEach(r => hitungBarisExcel(r));
+            
+            // Simpan perubahan otomatis
+            simpanSheetExcel(false);
+            
+            const statusEl = document.getElementById('xl-status-simpan');
+            if (statusEl) statusEl.innerHTML = `🗑️ ${selected.length} sel berhasil dikosongkan`;
+            return;
+        }
+    }
+
+    // 2. Navigasi & Gulir Otomatis (Auto-Scroll) dengan Tombol Panah
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        // Ambil sel aktif (baik yang sedang difokuskan atau sel pertama dari blok biru)
+        let selAktif = document.activeElement && document.activeElement.classList.contains('xl-input')
+            ? document.activeElement
+            : document.querySelector('.xl-input.xl-selected');
+
+        if (!selAktif) return;
+
+        const r = parseInt(selAktif.getAttribute('data-row'));
+        const c = parseInt(selAktif.getAttribute('data-col'));
+        let targetSel = null;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            targetSel = document.querySelector(`.xl-input[data-row="${r + 1}"][data-col="${c}"]`);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            targetSel = document.querySelector(`.xl-input[data-row="${r - 1}"][data-col="${c}"]`);
+        } else if (e.key === 'ArrowRight') {
+            // Pindah sel jika sedang tidak fokus mengetik, atau kursor sudah di paling kanan teks
+            if (document.activeElement !== selAktif || selAktif.selectionStart === selAktif.value.length) {
+                e.preventDefault();
+                targetSel = document.querySelector(`.xl-input[data-row="${r}"][data-col="${c + 1}"]`);
+            }
+        } else if (e.key === 'ArrowLeft') {
+            // Pindah sel jika sedang tidak fokus mengetik, atau kursor sudah di paling kiri teks
+            if (document.activeElement !== selAktif || selAktif.selectionEnd === 0) {
+                e.preventDefault();
+                targetSel = document.querySelector(`.xl-input[data-row="${r}"][data-col="${c - 1}"]`);
+            }
+        }
+
+        if (targetSel) {
+            // Pindahkan sorotan biru ke sel tujuan
+            bersihkanBlokExcel();
+            const newPos = {
+                r: parseInt(targetSel.getAttribute('data-row')),
+                c: parseInt(targetSel.getAttribute('data-col'))
+            };
+            startCellExcel = newPos;
+            endCellExcel = { ...newPos };
+            targetSel.classList.add('xl-selected');
+            
+            targetSel.focus();
+            setTimeout(() => targetSel.select(), 10);
+
+            // Gulir wadah tabel (.xl-scroll) secara otomatis mengikuti kursor panah
+            targetSel.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+        }
+    }
+});
 // Otomatis muat tabel saat halaman selesai dibuka (menunggu syncGoogleSheet selesai)
 setTimeout(muatSheetExcel, 1500);
 </script>
