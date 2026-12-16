@@ -165,6 +165,7 @@
     .btn-primary { background: var(--primary); color: white; }
     .btn-accent { background: var(--accent); color: white; }
     .btn-green { background: #16a34a; color: white; }
+    .btn-purple { background: #7c3aed; color: white; }
     .btn-word { background: #1d4ed8; color: white; }
     .btn-danger { background: #dc2626; color: white; padding: 6px 10px; font-size: 0.8rem; }
     .btn-danger-outline { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; padding: 6px 11px; font-size: 0.82rem; }
@@ -190,6 +191,21 @@
       border-radius: 12px;
       padding: 14px;
       margin-top: 12px;
+    }
+
+    .share-link-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: #4c1d95;
     }
 
     .delete-toolbar {
@@ -257,6 +273,16 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
+    }
+
+    .badge-locked-mode {
+      background: #ede9fe;
+      color: #5b21b6;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid #c4b5fd;
     }
 
     .rank-pill {
@@ -362,19 +388,27 @@
   </div>
 
   <div class="header-banner">
-    <h1>📊 Aplikasi e-Rapor Kurikulum Merdeka (SD / MI)</h1>
-    <p>Multi-Sekolah (Daftar Sekolah Kec. Kokop & Tambah Sekolah Manual Kecamatan Lain) • Sinkron Google Sheets & Excel Dapodik.</p>
+    <h1 id="banner-main-title">📊 Aplikasi e-Rapor Kurikulum Merdeka (SD / MI)</h1>
+    <p id="banner-sub-title">Multi-Sekolah • Data Tersimpan Terpisah di Perangkat Masing-Masing Sekolah • Sinkron Google Sheets & Excel Dapodik.</p>
   </div>
 
   <!-- PILIH SEKOLAH & KELAS AKTIF -->
   <div class="panel" style="padding: 14px 20px; border-left: 5px solid var(--primary);">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <!-- Mode Semua Sekolah (tampil saat dibuka tanpa parameter khusus) -->
+        <div id="school-switcher-wrap" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <label style="margin:0; font-size:0.9rem; color:#0f766e;">🏫 Pilih Sekolah:</label>
           <select id="active-school-select" style="width:auto; min-width:250px; font-weight:700; border-color:#0f766e;" onchange="changeSchool()"></select>
           <button class="btn btn-green btn-sm" onclick="toggleAddSchoolBox()" title="Tambah sekolah baru dari kecamatan atau daerah lain">➕ Tambah Sekolah Baru</button>
         </div>
+
+        <!-- Mode Khusus 1 Sekolah (tampil saat dibuka lewat link khusus ?sekolah=...) -->
+        <div id="school-locked-wrap" style="display:none; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge-locked-mode" id="locked-school-badge">🏫 UPTD SDN DUPOK 1</span>
+          <button class="btn btn-accent btn-sm" onclick="unlockAllSchoolsMode()" title="Tampilkan semua pilihan sekolah">🔓 Tampilkan Semua Sekolah</button>
+        </div>
+
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <label style="margin:0; font-size:0.9rem;">📚 Kelas:</label>
           <select id="active-kelas" style="width:auto; font-weight:700;" onchange="changeKelas()">
@@ -388,11 +422,19 @@
         </div>
         <span class="badge-fase" id="fase-badge">Fase C • Kurikulum Merdeka</span>
       </div>
+
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-purple btn-sm" onclick="copyDedicatedSchoolLink()" title="Salin link khusus yang langsung mengunci tampilan ke sekolah ini saja">🔗 Salin Link Khusus Sekolah Ini</button>
         <button class="btn btn-accent btn-sm" onclick="backupData()">💾 Cadangkan Data (.json)</button>
         <button class="btn btn-primary btn-sm" onclick="document.getElementById('restore-file').click()">📂 Pulihkan Data</button>
         <input type="file" id="restore-file" accept=".json" style="display:none;" onchange="restoreData(event)">
       </div>
+    </div>
+
+    <!-- BAR INFO LINK KHUSUS SEKOLAH -->
+    <div class="share-link-banner">
+      <span>🔒 <b>Privasi & Link Khusus:</b> Data nilai tersimpan terpisah di browser perangkat masing-masing sekolah. Klik <b>"🔗 Salin Link Khusus Sekolah Ini"</b> untuk mengirim link langsung khusus sekolah yang sedang dipilih.</span>
+      <code id="dedicated-url-preview" style="background:#fff; padding:3px 8px; border-radius:6px; border:1px solid #ddd6fe; font-size:0.78rem; word-break:break-all;"></code>
     </div>
 
     <!-- FORM TAMBAH SEKOLAH BARU MANUAL (UNTUK KECAMATAN / DAERAH LAIN) -->
@@ -436,13 +478,14 @@
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px; padding-bottom:8px; border-bottom:2px solid #f1f5f9;">
       <h2 style="margin:0; border:none; padding:0;">🏫 Pengaturan Identitas Sekolah & Semester (<span id="title-school-identitas">UPTD SDN BANDANG LAOK 3</span>)</h2>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="btn btn-green btn-sm" onclick="toggleAddSchoolBox(true)">➕ Tambah Sekolah Baru</button>
+        <button class="btn btn-purple btn-sm" onclick="copyDedicatedSchoolLink()">🔗 Salin Link Khusus Sekolah Ini</button>
+        <button id="btn-tab-add-school" class="btn btn-green btn-sm" onclick="toggleAddSchoolBox(true)">➕ Tambah Sekolah Baru</button>
         <button id="btn-delete-custom-school" class="btn btn-danger btn-sm" style="display:none;" onclick="deleteCurrentCustomSchool()">🗑️ Hapus Sekolah Ini</button>
       </div>
     </div>
 
     <div class="form-grid">
-      <div>
+      <div id="tab-school-select-wrap">
         <label>Pilih dari Daftar Sekolah</label>
         <select id="sch-select-mirror" onchange="syncSchoolSelectFromTab(this.value)"></select>
       </div>
@@ -469,6 +512,10 @@
       </div>
       <div><label>Nama Kepala Sekolah</label><input type="text" id="sch-principal" oninput="saveSchoolInfo()"></div>
       <div><label>NIP Kepala Sekolah</label><input type="text" id="sch-principal-nip" oninput="saveSchoolInfo()"></div>
+      <div>
+        <label style="color:#7c3aed;">🔐 PIN Pengaman Sekolah (Opsional — jika 1 laptop dipakai bersama)</label>
+        <input type="text" id="sch-pin" maxlength="8" placeholder="Kosongkan jika tidak perlu PIN" oninput="saveSchoolInfo()">
+      </div>
     </div>
   </div>
 
@@ -481,7 +528,7 @@
       <div class="import-box" style="margin:0; border-color:#86efac; background:#f0fdf4;">
         <h3>🌐 Opsi 1: Tarik Otomatis dari Link Google Sheets (Laptop & HP)</h3>
         <p style="font-size:0.8rem; color:#475569; margin-bottom:8px;">
-          Tempel link Google Sheets (set akses: <b>Siapa saja yang memiliki link → Pelihat</b>). Kolom: <i>Kelas, NIS/NISN, Nama Lengkap, Panggilan, JK, Tempat Lahir, Tgl Lahir, Nama Orang Tua</i>.
+          Tempel link Google Sheets khusus sekolah ini (set akses: <b>Siapa saja yang memiliki link → Pelihat</b>). Kolom: <i>Kelas, NIS/NISN, Nama Lengkap, Panggilan, JK, Tempat Lahir, Tgl Lahir, Nama Orang Tua</i>.
         </p>
         <input type="text" id="gsheet-url" placeholder="https://docs.google.com/spreadsheets/d/..." style="margin-bottom:8px;">
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -713,6 +760,20 @@
     { id: "nahdotul_ulum_bukek", name: "NAHDOTUL ULUM BUKEK", desa: "Bukek, Kec. Kokop" }
   ];
 
+  // Cek parameter URL khusus sekolah, misal: ?sekolah=sdn_dupok_1 atau #sekolah=sdn_dupok_1
+  function getUrlSchoolParam() {
+    const searchParams = new URLSearchParams(window.location.search);
+    const fromQuery = searchParams.get("sekolah") || searchParams.get("school");
+    if (fromQuery) return fromQuery.trim();
+    if (window.location.hash && window.location.hash.includes("sekolah=")) {
+      return window.location.hash.split("sekolah=")[1].split("&")[0].trim();
+    }
+    return null;
+  }
+
+  let lockedSchoolId = getUrlSchoolParam();
+  const unlockedPinsSession = new Set();
+
   function getSubjectsByClass(kelas) {
     const k = parseInt(kelas);
     const base = [
@@ -734,7 +795,13 @@
   }
 
   function createDefaultSchoolProfile(schoolId, customMeta = null) {
-    const found = customMeta || BASE_SCHOOL_LIST.find(item => item.id === schoolId) || { id: schoolId, name: "UPTD SDN BANDANG LAOK 3", desa: "Dsn. Longkak, Desa Bandang Laok", region: "Kec. Kokop, Kab. Bangkalan", npsn: "-" };
+    const found = customMeta || BASE_SCHOOL_LIST.find(item => item.id === schoolId) || {
+      id: schoolId,
+      name: schoolId.replace(/_/g, " ").toUpperCase(),
+      desa: "-",
+      region: "Kec. Kokop, Kab. Bangkalan",
+      npsn: "-"
+    };
     const isBandangLaok3 = schoolId === "sdn_bandang_laok_3";
 
     return {
@@ -749,6 +816,7 @@
         date: "Bangkalan, 23 Desember 2026",
         principal: isBandangLaok3 ? "Adi Suryo, S.Pd." : "",
         principalNip: "-",
+        pin: "",
         teachers: {
           "1": { name: "", nip: "-" },
           "2": { name: "", nip: "-" },
@@ -829,6 +897,17 @@
     multiStore.customSchools = [];
   }
 
+  // Jika link dibuka dengan parameter ?sekolah=..., langsung kunci ke sekolah tersebut
+  if (lockedSchoolId) {
+    const existsInBase = BASE_SCHOOL_LIST.some(s => s.id === lockedSchoolId);
+    const existsInCustom = multiStore.customSchools.some(s => s.id === lockedSchoolId);
+    if (!existsInBase && !existsInCustom) {
+      const readableName = lockedSchoolId.replace(/_/g, " ").toUpperCase();
+      multiStore.customSchools.push({ id: lockedSchoolId, name: readableName, desa: "-", region: "Kab. Bangkalan", npsn: "-" });
+    }
+    multiStore.activeSchoolId = lockedSchoolId;
+  }
+
   function getAllSchoolsCatalog() {
     return [...BASE_SCHOOL_LIST, ...multiStore.customSchools];
   }
@@ -850,6 +929,7 @@
 
   function ensureTeachersStructure() {
     if (!appData.school) appData.school = createDefaultSchoolProfile(multiStore.activeSchoolId).school;
+    if (appData.school.pin === undefined) appData.school.pin = "";
     if (!appData.school.teachers) {
       const legacyName = appData.school.teacher || "";
       const legacyNip = appData.school.teacherNip || "-";
@@ -873,6 +953,79 @@
   }
   ensureTeachersStructure();
 
+  function verifySchoolPinIfNeeded(targetSchoolId) {
+    const profile = multiStore.schools[targetSchoolId];
+    if (!profile || !profile.school || !profile.school.pin || profile.school.pin.trim() === "") {
+      return true;
+    }
+    if (unlockedPinsSession.has(targetSchoolId)) {
+      return true;
+    }
+    const inputPin = prompt(`🔐 Sekolah "${profile.school.name}" dilindungi PIN.\nMasukkan PIN sekolah untuk membuka datanya:`);
+    if (inputPin === null) return false;
+    if (inputPin.trim() === profile.school.pin.trim()) {
+      unlockedPinsSession.add(targetSchoolId);
+      return true;
+    }
+    alert("❌ PIN salah! Data sekolah tidak dapat dibuka.");
+    return false;
+  }
+
+  function getDedicatedSchoolUrl(schoolId) {
+    const baseUrl = window.location.href.split("?")[0].split("#")[0];
+    return `${baseUrl}?sekolah=${encodeURIComponent(schoolId)}`;
+  }
+
+  async function copyDedicatedSchoolLink() {
+    const url = getDedicatedSchoolUrl(multiStore.activeSchoolId);
+    const schoolName = appData.school.name || "Sekolah";
+    try {
+      await navigator.clipboard.writeText(url);
+      alert(`🔗 Link khusus untuk "${schoolName}" berhasil disalin!\n\n${url}\n\nBagikan link ini ke guru/operator ${schoolName} agar aplikasi langsung terbuka khusus untuk sekolah tersebut.`);
+    } catch (err) {
+      prompt(`Salin link khusus untuk ${schoolName} di bawah ini:`, url);
+    }
+  }
+
+  function applySchoolLockModeUI() {
+    const switcherWrap = document.getElementById("school-switcher-wrap");
+    const lockedWrap = document.getElementById("school-locked-wrap");
+    const tabSelectWrap = document.getElementById("tab-school-select-wrap");
+    const tabAddBtn = document.getElementById("btn-tab-add-school");
+    const lockedBadge = document.getElementById("locked-school-badge");
+    const urlPreview = document.getElementById("dedicated-url-preview");
+
+    if (urlPreview) {
+      urlPreview.textContent = getDedicatedSchoolUrl(multiStore.activeSchoolId);
+    }
+
+    if (lockedSchoolId) {
+      switcherWrap.style.display = "none";
+      lockedWrap.style.display = "flex";
+      lockedBadge.textContent = `🏫 ${appData.school.name}`;
+      if (tabSelectWrap) tabSelectWrap.style.display = "none";
+      if (tabAddBtn) tabAddBtn.style.display = "none";
+      document.getElementById("banner-main-title").textContent = `📊 e-Rapor Kurikulum Merdeka — ${appData.school.name}`;
+      document.getElementById("banner-sub-title").textContent = `Link Khusus ${appData.school.name} • Data Tersimpan Mandiri di Perangkat Ini.`;
+    } else {
+      switcherWrap.style.display = "flex";
+      lockedWrap.style.display = "none";
+      if (tabSelectWrap) tabSelectWrap.style.display = "block";
+      if (tabAddBtn) tabAddBtn.style.display = "inline-flex";
+      document.getElementById("banner-main-title").textContent = `📊 Aplikasi e-Rapor Kurikulum Merdeka (SD / MI)`;
+      document.getElementById("banner-sub-title").textContent = `Multi-Sekolah • Data Tersimpan Terpisah di Perangkat Masing-Masing Sekolah • Sinkron Google Sheets & Excel Dapodik.`;
+    }
+  }
+
+  function unlockAllSchoolsMode() {
+    lockedSchoolId = null;
+    try {
+      const cleanUrl = window.location.href.split("?")[0].split("#")[0];
+      window.history.replaceState({}, "", cleanUrl);
+    } catch (e) {}
+    applySchoolLockModeUI();
+  }
+
   function persistData() {
     multiStore.schools[multiStore.activeSchoolId] = appData;
     localStorage.setItem(MULTI_STORAGE_KEY, JSON.stringify(multiStore));
@@ -892,7 +1045,9 @@
     const catalog = getAllSchoolsCatalog();
     catalog.forEach(item => {
       const savedProfile = multiStore.schools[item.id];
-      const displayName = (savedProfile && savedProfile.school && savedProfile.school.name) ? savedProfile.school.name : item.name;
+      const hasPin = savedProfile && savedProfile.school && savedProfile.school.pin && savedProfile.school.pin.trim() !== "";
+      const baseName = (savedProfile && savedProfile.school && savedProfile.school.name) ? savedProfile.school.name : item.name;
+      const displayName = hasPin ? `🔐 ${baseName}` : baseName;
       topSel.add(new Option(displayName, item.id));
       tabSel.add(new Option(displayName, item.id));
     });
@@ -930,7 +1085,8 @@
     const region = document.getElementById("new-sch-region").value.trim() || "Kab. Bangkalan";
     const npsn = document.getElementById("new-sch-npsn").value.trim() || "-";
 
-    const newId = "custom_" + Date.now();
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+    const newId = (slug || "sekolah") + "_" + String(Date.now()).slice(-4);
     const meta = { id: newId, name: name.toUpperCase(), desa: address, region: region, npsn: npsn };
     multiStore.customSchools.push(meta);
     multiStore.activeSchoolId = newId;
@@ -948,11 +1104,12 @@
     populateSchoolDropdowns();
     loadSchoolInfo();
     updateSchoolTitles();
+    applySchoolLockModeUI();
     renderStudentTable();
     populateStudentDropdowns();
     renderGradeForm();
     renderRaporPreview();
-    alert(`✅ Sekolah "${meta.name}" berhasil ditambahkan dan diaktifkan!`);
+    alert(`✅ Sekolah "${meta.name}" berhasil ditambahkan dan diaktifkan!\n\nAnda juga dapat menyalin link khusus sekolah ini melalui tombol "🔗 Salin Link Khusus Sekolah Ini".`);
   }
 
   function deleteCurrentCustomSchool() {
@@ -964,12 +1121,14 @@
     multiStore.customSchools = multiStore.customSchools.filter(s => s.id !== sid);
     delete multiStore.schools[sid];
     multiStore.activeSchoolId = "sdn_bandang_laok_3";
+    if (lockedSchoolId === sid) unlockAllSchoolsMode();
     appData = getActiveSchoolProfile();
     persistData();
 
     populateSchoolDropdowns();
     loadSchoolInfo();
     updateSchoolTitles();
+    applySchoolLockModeUI();
     renderStudentTable();
     populateStudentDropdowns();
     renderGradeForm();
@@ -982,6 +1141,10 @@
     document.getElementById("title-school-siswa").textContent = schoolName;
     document.getElementById("title-school-nilai").textContent = schoolName;
     document.getElementById("save-indicator").textContent = `✅ Tersimpan otomatis (${schoolName})`;
+    if (lockedSchoolId) {
+      document.getElementById("locked-school-badge").textContent = `🏫 ${schoolName}`;
+      document.getElementById("banner-main-title").textContent = `📊 e-Rapor Kurikulum Merdeka — ${schoolName}`;
+    }
   }
 
   function changeSchool() {
@@ -993,6 +1156,12 @@
       return;
     }
 
+    if (!verifySchoolPinIfNeeded(selectedId)) {
+      document.getElementById("active-school-select").value = multiStore.activeSchoolId;
+      document.getElementById("sch-select-mirror").value = multiStore.activeSchoolId;
+      return;
+    }
+
     multiStore.activeSchoolId = selectedId;
     appData = getActiveSchoolProfile();
     ensureTeachersStructure();
@@ -1001,6 +1170,7 @@
     populateSchoolDropdowns();
     loadSchoolInfo();
     updateSchoolTitles();
+    applySchoolLockModeUI();
     renderStudentTable();
     populateStudentDropdowns();
     renderGradeForm();
@@ -1109,6 +1279,7 @@
 
     document.getElementById("sch-principal").value = s.principal;
     document.getElementById("sch-principal-nip").value = s.principalNip;
+    document.getElementById("sch-pin").value = s.pin || "";
     document.getElementById("gsheet-url").value = appData.sheetUrl || "";
   }
 
@@ -1125,6 +1296,11 @@
     appData.school.date = document.getElementById("sch-date").value;
     appData.school.principal = document.getElementById("sch-principal").value;
     appData.school.principalNip = document.getElementById("sch-principal-nip").value;
+    appData.school.pin = document.getElementById("sch-pin").value.trim();
+
+    if (appData.school.pin !== "") {
+      unlockedPinsSession.add(multiStore.activeSchoolId);
+    }
 
     appData.school.teachers[k] = {
       name: document.getElementById("sch-teacher").value,
@@ -2009,11 +2185,13 @@
         if (parsed.schools && parsed.activeSchoolId) {
           multiStore = parsed;
           if (!Array.isArray(multiStore.customSchools)) multiStore.customSchools = [];
+          if (lockedSchoolId) multiStore.activeSchoolId = lockedSchoolId;
           appData = getActiveSchoolProfile();
           ensureTeachersStructure();
           persistData();
           populateSchoolDropdowns();
           updateSchoolTitles();
+          applySchoolLockModeUI();
           changeKelas();
           alert("Data e-Rapor semua sekolah berhasil dipulihkan!");
         } else if (parsed.school && parsed.classes) {
@@ -2023,6 +2201,7 @@
           persistData();
           populateSchoolDropdowns();
           updateSchoolTitles();
+          applySchoolLockModeUI();
           changeKelas();
           alert(`Data e-Rapor untuk ${appData.school.name} berhasil dipulihkan!`);
         } else {
@@ -2038,6 +2217,7 @@
   // Inisialisasi awal
   populateSchoolDropdowns();
   updateSchoolTitles();
+  applySchoolLockModeUI();
   loadSchoolInfo();
   changeKelas();
   if (appData.sheetUrl) {
