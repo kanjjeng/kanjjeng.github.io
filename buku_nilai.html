@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buku Nilai Kurikulum Merdeka - UPTD SDN Bandang Laok 3</title>
+  <style>
+    :root { --primary: #0f5c40; --bg: #f1f5f9; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1e293b; padding: 16px; }
+    .container { max-width: 1280px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .btn-back { text-decoration: none; background: #334155; color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; }
+    .badge-cloud { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 20px; background: #e0f2fe; color: #0369a1; }
+    .card { background: #fff; border-radius: 12px; padding: 18px 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
+    .header-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .filter-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .filter-box label { display: block; font-size: 11px; font-weight: 800; color: #15803d; margin-bottom: 4px; text-transform: uppercase; }
+    .filter-box select { width: 100%; padding: 8px 10px; border: 1px solid #86efac; border-radius: 7px; font-size: 13px; font-weight: 600; background: #fff; }
+    .bobot-box { background: #fefce8; border: 1px solid #fde047; border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 12.5px; margin-bottom: 14px; }
+    .bobot-box input { width: 52px; padding: 4px 6px; border: 1px solid #ca8a04; border-radius: 5px; text-align: center; font-weight: 700; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .btn { border: none; padding: 9px 14px; border-radius: 7px; font-weight: 700; font-size: 12.5px; cursor: pointer; color: #fff; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { opacity: 0.92; }
+    .btn-green { background: #0f5c40; }
+    .btn-indigo { background: #4f46e5; }
+    .btn-teal { background: #0d9488; }
+    .btn-blue { background: #0284c7; }
+    .btn-slate { background: #475569; }
+    .table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 8px; max-height: 540px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 960px; }
+    th { background: #0f5c40; color: #fff; padding: 8px 6px; border: 1px solid #166534; text-align: center; position: sticky; top: 0; z-index: 2; }
+    td { padding: 4px; border: 1px solid #cbd5e1; text-align: center; }
+    td.nama-col { text-align: left; padding: 6px 10px; font-weight: 600; white-space: nowrap; background: #fff; position: sticky; left: 0; z-index: 1; }
+    tr:nth-child(even) td.nama-col { background: #f8fafc; }
+    tr:nth-child(even) { background: #f8fafc; }
+    input.nilai-in { width: 48px; padding: 5px 3px; border: 1px solid transparent; border-radius: 4px; text-align: center; font-size: 12px; background: transparent; }
+    input.nilai-in:focus { border-color: #0f5c40; background: #fff; outline: none; box-shadow: 0 0 0 2px rgba(15,92,64,0.15); }
+    .col-calc { background: #ecfdf5 !important; font-weight: 700; color: #065f46; }
+    .col-akhir { background: #d1fae5 !important; font-weight: 800; color: #064e3b; font-size: 12.5px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      th { background: #dbeafe !important; color: #000 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar no-print">
+    <a href="index.html" class="btn-back">⬅ Kembali ke Portal Utama</a>
+    <span class="badge-cloud" id="cloud-status">⏳ Menghubungkan ke Cloud Firebase...</span>
+  </div>
+
+  <div class="card">
+    <div class="header-row">
+      <div>
+        <h2 style="margin:0; color:#0f5c40; font-size:1.35rem;">📊 Buku Nilai Kurikulum Merdeka (Model Excel)</h2>
+        <p style="margin:4px 0 0 0; font-size:12.5px; color:#475569;">Terhubung ke Firebase — daftar siswa &amp; nilai tersinkron otomatis antara HP dan Laptop.</p>
+      </div>
+      <span id="status-sheet" style="background:#dcfce7; color:#166534; font-weight:700; font-size:12px; padding:6px 12px; border-radius:20px;">
+        ✔ Siap digunakan
+      </span>
+    </div>
+
+    <div class="filter-box no-print">
+      <div>
+        <label>Tahun Ajaran</label>
+        <select id="sel-ta" onchange="muatNilaiDariFirebase()">
+          <option value="2025/2026">2025/2026</option>
+          <option value="2026/2027" selected>2026/2027</option>
+          <option value="2027/2028">2027/2028</option>
+        </select>
+      </div>
+      <div>
+        <label>Semester</label>
+        <select id="sel-sem" onchange="muatNilaiDariFirebase()">
+          <option value="Semester 1" selected>Semester 1 (Ganjil)</option>
+          <option value="Semester 2">Semester 2 (Genap)</option>
+        </select>
+      </div>
+      <div>
+        <label>Pilih Kelas (Fase Kurmer)</label>
+        <select id="sel-kelas" onchange="gantiKelasKurmer()">
+          <option value="Kelas 1">Kelas 1 (Fase A)</option>
+          <option value="Kelas 2">Kelas 2 (Fase A)</option>
+          <option value="Kelas 3">Kelas 3 (Fase B)</option>
+          <option value="Kelas 4">Kelas 4 (Fase B)</option>
+          <option value="Kelas 5" selected>Kelas 5 (Fase C)</option>
+          <option value="Kelas 6">Kelas 6 (Fase C)</option>
+        </select>
+      </div>
+      <div>
+        <label>Mata Pelajaran (Sesuai Kelas)</label>
+        <select id="sel-mapel" onchange="muatNilaiDariFirebase()"></select>
+      </div>
+    </div>
+
+    <div class="bobot-box no-print">
+      <strong>⚖️ Bobot Nilai Akhir:</strong>
+      <span>Harian &amp; Tugas: <input type="number" id="bobot-harian" value="50" min="0" max="100" onchange="hitungSemuaBaris()"> %</span>
+      <span>STS / PTS: <input type="number" id="bobot-sts" value="25" min="0" max="100" onchange="hitungSemuaBaris()"> %</span>
+      <span>SAS / PAS: <input type="number" id="bobot-sas" value="25" min="0" max="100" onchange="hitungSemuaBaris()"> %</span>
+      <span style="color:#64748b; font-style:italic;">(Kolom <b>Nilai Akhir</b> bisa langsung disalin ke e-Rapor)</span>
+    </div>
+
+    <div class="btn-group no-print">
+      <button type="button" class="btn btn-green" onclick="simpanNilaiKeFirebase()">💾 Simpan Nilai ke Cloud Firebase</button>
+      <button type="button" class="btn btn-indigo" onclick="salinSemuaNilaiAkhir()">📋 Salin Semua Kolom Nilai Akhir</button>
+      <button type="button" class="btn btn-teal" onclick="downloadExcelNilai()">📥 Download Excel (.xls)</button>
+      <button type="button" class="btn btn-slate" onclick="window.print()">🖨️ Cetak / PDF</button>
+      <button type="button" class="btn btn-blue" onclick="initApp(true)">🔄 Segarkan Data Cloud</button>
+    </div>
+
+    <div class="table-wrap">
+      <table id="tabel-nilai">
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:36px;">NO</th>
+            <th rowspan="2" style="min-width:210px; text-align:left; padding-left:10px;">NAMA SISWA</th>
+            <th colspan="4">NILAI HARIAN (UH / FORMATIF)</th>
+            <th colspan="2">TUGAS / PR</th>
+            <th rowspan="2" style="width:65px;">RATA HARIAN</th>
+            <th rowspan="2" style="width:68px;">NILAI STS/PTS</th>
+            <th rowspan="2" style="width:68px;">NILAI SAS/PAS</th>
+            <th rowspan="2" style="width:68px;">NILAI AKHIR</th>
+            <th rowspan="2" style="width:72px;">PREDIKAT</th>
+          </tr>
+          <tr>
+            <th>UH 1</th><th>UH 2</th><th>UH 3</th><th>UH 4</th>
+            <th>TGS 1</th><th>TGS 2</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-nilai">
+          <tr><td colspan="13" style="padding:20px; color:#64748b;">Memuat daftar siswa dari Firebase...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FIREBASE_URL = "https://kanjjeng-edukasi-default-rtdb.firebaseio.com";
+  let semuaSiswa = [];
+
+  const MAPEL_PER_KELAS = {
+    "Kelas 1": ["Pendidikan Agama Islam dan Budi Pekerti", "Pendidikan Pancasila", "Bahasa Indonesia", "Matematika", "Pendidikan Jasmani, Olahraga, dan Kesehatan", "Seni Budaya", "Bahasa Inggris", "Muatan Lokal (Bahasa Madura)"],
+    "Kelas 2": ["Pendidikan Agama Islam dan Budi Pekerti", "Pendidikan Pancasila", "Bahasa Indonesia", "Matematika", "Pendidikan Jasmani, Olahraga, dan Kesehatan", "Seni Budaya", "Bahasa Inggris", "Muatan Lokal (Bahasa Madura)"],
+    "Kelas 3": ["Pendidikan Agama Islam dan Budi Pekerti", "Pendidikan Pancasila", "Bahasa Indonesia", "Matematika", "Ilmu Pengetahuan Alam dan Sosial (IPAS)", "Pendidikan Jasmani, Olahraga, dan Kesehatan", "Seni Budaya", "Bahasa Inggris", "Muatan Lokal (Bahasa Madura)"],
+    "Kelas 4": ["Pendidikan Agama Islam dan Budi Pekerti", "Pendidikan Pancasila", "Bahasa Indonesia", "Matematika", "Ilmu Pengetahuan Alam dan Sosial (IPAS)", "Pendidikan Jasmani, Olahraga, dan Kesehatan", "Seni Budaya", "Bahasa Inggris", "Muatan Lokal (Bahasa Madura)"],
+    "Kelas 5": ["Pendidikan Agama Islam dan Budi Pekerti", "Pendidikan Pancasila", "Bahasa Indonesia", "Matematika", "Ilmu Pengetahuan Alam dan Sosial (IPAS)", "Pendidikan Jasmani, Olahraga, dan Kesehatan", "Seni Budaya", "Bahasa Inggris", "Muatan Lokal (Bahasa Madura)"],
+    "Kelas 6": ["Pendidikan Agama Islam dan Budi Pekerti", "Pendidikan Pancasila", "Bahasa Indonesia", "Matematika", "Ilmu Pengetahuan Alam dan Sosial (IPAS)", "Pendidikan Jasmani, Olahraga, dan Kesehatan", "Seni Budaya", "Bahasa Inggris", "Muatan Lokal (Bahasa Madura)"]
+  };
+
+  function perbaruiOpsiMapel() {
+    const kls = document.getElementById('sel-kelas').value;
+    const selMapel = document.getElementById('sel-mapel');
+    const prev = selMapel.value;
+    const daftar = MAPEL_PER_KELAS[kls] || MAPEL_PER_KELAS["Kelas 5"];
+    selMapel.innerHTML = daftar.map(m => `<option value="${m}">${m}</option>`).join('');
+    if (daftar.includes(prev)) selMapel.value = prev;
+  }
+
+  function gantiKelasKurmer() {
+    perbaruiOpsiMapel();
+    muatNilaiDariFirebase();
+  }
+
+  function getFirebaseKey() {
+    const ta = document.getElementById('sel-ta').value.replace(/[^a-zA-Z0-9]/g, '_');
+    const sem = document.getElementById('sel-sem').value.replace(/[^a-zA-Z0-9]/g, '_');
+    const kls = document.getElementById('sel-kelas').value.replace(/[^a-zA-Z0-9]/g, '_');
+    const mapel = document.getElementById('sel-mapel').value.replace(/[^a-zA-Z0-9]/g, '_');
+    return `${ta}__${sem}__${kls}__${mapel}`;
+  }
+
+  async function initApp(notif = false) {
+    perbaruiOpsiMapel();
+    const st = document.getElementById('cloud-status');
+    st.innerHTML = '⏳ Menyinkronkan siswa dari Firebase...';
+    try {
+      const res = await fetch(`${FIREBASE_URL}/DataSiswa.json?t=${Date.now()}`);
+      const raw = await res.json();
+      if (Array.isArray(raw)) semuaSiswa = raw.filter(x => x && x.nama);
+      else if (raw && typeof raw === 'object') semuaSiswa = Object.values(raw).filter(x => x && x.nama);
+      else semuaSiswa = [];
+
+      st.style.background = '#dcfce7';
+      st.style.color = '#166534';
+      st.innerHTML = `✅ Cloud Terhubung (${semuaSiswa.length} Siswa)`;
+      await muatNilaiDariFirebase();
+      if (notif) alert('Daftar siswa dan nilai berhasil disegarkan dari Firebase!');
+    } catch (e) {
+      st.style.background = '#fee2e2';
+      st.style.color = '#991b1b';
+      st.innerHTML = '⚠️ Gagal terhubung ke Firebase';
+    }
+  }
+
+  async function muatNilaiDariFirebase() {
+    const kls = document.getElementById('sel-kelas').value;
+    const siswaKelas = semuaSiswa.filter(s => String(s.kelas || '').trim().toLowerCase() === kls.toLowerCase());
+    const tbody = document.getElementById('tbody-nilai');
+
+    if (siswaKelas.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="13" style="padding:20px; color:#64748b;">Belum ada data siswa di ${kls}. Tambahkan siswa di menu Data Induk Siswa.</td></tr>`;
+      return;
+    }
+
+    let savedMap = {};
+    try {
+      const key = getFirebaseKey();
+      const res = await fetch(`${FIREBASE_URL}/BukuNilai/${key}.json?t=${Date.now()}`);
+      const data = await res.json();
+      if (data && typeof data === 'object') savedMap = data;
+    } catch (e) { console.error(e); }
+
+    tbody.innerHTML = siswaKelas.map((s, idx) => {
+      const sid = (s.nisn || s.nipd || s.nama || `s_${idx}`).replace(/[.#$\[\]\/]/g, '_');
+      const v = savedMap[sid] || {};
+      return `<tr data-sid="${sid}" data-nama="${s.nama}">
+        <td style="font-weight:bold;">${idx + 1}</td>
+        <td class="nama-col">${s.nama}</td>
+        <td><input type="number" class="nilai-in uh1" value="${v.uh1 ?? ''}" min="0" max="100" oninput="hitungBaris(this.closest('tr'))"></td>
+        <td><input type="number" class="nilai-in uh2" value="${v.uh2 ?? ''}" min="0" max="100" oninput="hitungBaris(this.closest('tr'))"></td>
+        <td><input type="number" class="nilai-in uh3" value="${v.uh3 ?? ''}" min="0" max="100" oninput="hitungBaris(this.closest('tr'))"></td>
+        <td><input type="number" class="nilai-in uh4" value="${v.uh4 ?? ''}" min="0" max="100" oninput="hitungBaris(this.closest('tr'))"></td>
+        <td><input type="number" class="nilai-in tgs1" value="${v.tgs1 ?? ''}" min="0" max="100" oninput="hitungBaris(this.closest('tr'))"></td>
+        <td><input type="number" class="nilai-in tgs2" value="${v.tgs2 ?? ''}" min="0" max="100" oninput="hitungBaris(this.closest('tr'))"></td>
+        <td class="col-calc rata">-</td>
+        <td><input type="number" class="nilai-in sts" value="${v.sts ?? ''}" min="0" max="100" oninput="hitungBaris(this.closest('tr'))"></td>
+        <td><input type="number" class="nilai-in sas" value="${v.sas ?? ''}" min="0" max="100" oninput="hitungBaris(this.closest('tr'))"></td>
+        <td class="col-akhir akhir">-</td>
+        <td class="predikat" style="font-weight:bold;">-</td>
+      </tr>`;
+    }).join('');
+
+    hitungSemuaBaris();
+  }
+
+  function hitungBaris(tr) {
+    const getNum = cls => {
+      const val = tr.querySelector('.' + cls).value;
+      return val === '' ? null : parseFloat(val);
+    };
+    const harianArr = ['uh1', 'uh2', 'uh3', 'uh4', 'tgs1', 'tgs2'].map(getNum).filter(n => n !== null && !isNaN(n));
+    const rata = harianArr.length ? (harianArr.reduce((a, b) => a + b, 0) / harianArr.length) : null;
+    const sts = getNum('sts');
+    const sas = getNum('sas');
+
+    tr.querySelector('.rata').innerText = rata !== null ? Math.round(rata) : '-';
+
+    const bH = (parseFloat(document.getElementById('bobot-harian').value) || 0) / 100;
+    const bSts = (parseFloat(document.getElementById('bobot-sts').value) || 0) / 100;
+    const bSas = (parseFloat(document.getElementById('bobot-sas').value) || 0) / 100;
+
+    let total = 0, bobotAktif = 0;
+    if (rata !== null) { total += rata * bH; bobotAktif += bH; }
+    if (sts !== null) { total += sts * bSts; bobotAktif += bSts; }
+    if (sas !== null) { total += sas * bSas; bobotAktif += bSas; }
+
+    if (bobotAktif > 0) {
+      const akhir = Math.round(total / bobotAktif);
+      tr.querySelector('.akhir').innerText = akhir;
+      tr.querySelector('.predikat').innerText = akhir >= 90 ? 'A' : akhir >= 80 ? 'B' : akhir >= 70 ? 'C' : 'D';
+    } else {
+      tr.querySelector('.akhir').innerText = '-';
+      tr.querySelector('.predikat').innerText = '-';
+    }
+  }
+
+  function hitungSemuaBaris() {
+    document.querySelectorAll('#tbody-nilai tr[data-sid]').forEach(hitungBaris);
+  }
+
+  async function simpanNilaiKeFirebase() {
+    const rows = document.querySelectorAll('#tbody-nilai tr[data-sid]');
+    if (!rows.length) return;
+    const payload = {};
+    rows.forEach(tr => {
+      const sid = tr.dataset.sid;
+      payload[sid] = {
+        nama: tr.dataset.nama,
+        uh1: tr.querySelector('.uh1').value,
+        uh2: tr.querySelector('.uh2').value,
+        uh3: tr.querySelector('.uh3').value,
+        uh4: tr.querySelector('.uh4').value,
+        tgs1: tr.querySelector('.tgs1').value,
+        tgs2: tr.querySelector('.tgs2').value,
+        sts: tr.querySelector('.sts').value,
+        sas: tr.querySelector('.sas').value,
+        akhir: tr.querySelector('.akhir').innerText
+      };
+    });
+
+    const st = document.getElementById('status-sheet');
+    st.innerHTML = '⏳ Menyimpan ke Firebase...';
+    try {
+      const key = getFirebaseKey();
+      await fetch(`${FIREBASE_URL}/BukuNilai/${key}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      st.innerHTML = '✔ Tersimpan di Cloud Firebase';
+      alert('Nilai semester berhasil disimpan ke Cloud Firebase! Bisa langsung dibuka dari HP maupun laptop lain.');
+    } catch (e) {
+      alert('Gagal menyimpan ke Firebase!');
+    }
+  }
+
+  function salinSemuaNilaiAkhir() {
+    const vals = Array.from(document.querySelectorAll('#tbody-nilai tr[data-sid] .akhir')).map(td => td.innerText === '-' ? '' : td.innerText);
+    if (!vals.length) return;
+    navigator.clipboard.writeText(vals.join('\n')).then(() => {
+      alert(`Berhasil menyalin ${vals.length} Nilai Akhir! Silakan tempel (Ctrl+V) di kolom nilai aplikasi e-Rapor.`);
+    });
+  }
+
+  function downloadExcelNilai() {
+    const kls = document.getElementById('sel-kelas').value;
+    const mapel = document.getElementById('sel-mapel').value;
+    const sem = document.getElementById('sel-sem').value;
+    const rows = document.querySelectorAll('#tbody-nilai tr[data-sid]');
+    if (!rows.length) return alert('Tidak ada data nilai.');
+
+    let html = `<table border="1">
+      <tr><th colspan="12">BUKU NILAI KURIKULUM MERDEKA - ${kls.toUpperCase()} - ${mapel.toUpperCase()} (${sem})</th></tr>
+      <tr><th>No</th><th>Nama Siswa</th><th>UH 1</th><th>UH 2</th><th>UH 3</th><th>UH 4</th><th>TGS 1</th><th>TGS 2</th><th>Rata Harian</th><th>STS/PTS</th><th>SAS/PAS</th><th>Nilai Akhir</th></tr>`;
+    rows.forEach((tr, i) => {
+      const g = c => tr.querySelector('.' + c).value || '';
+      html += `<tr><td>${i + 1}</td><td>${tr.dataset.nama}</td><td>${g('uh1')}</td><td>${g('uh2')}</td><td>${g('uh3')}</td><td>${g('uh4')}</td><td>${g('tgs1')}</td><td>${g('tgs2')}</td><td>${tr.querySelector('.rata').innerText}</td><td>${g('sts')}</td><td>${g('sas')}</td><td><b>${tr.querySelector('.akhir').innerText}</b></td></tr>`;
+    });
+    html += `</table>`;
+
+    const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Buku_Nilai_${kls}_${mapel}_${sem}.xls`.replace(/\s+/g, '_');
+    a.click();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => initApp(false));
+</script>
+</body>
+</html>
