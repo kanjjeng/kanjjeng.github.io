@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aplikasi e-Rapor Kurikulum Merdeka - SD/MI</title>
+  <title>Aplikasi e-Rapor Kurikulum Merdeka - SD/MI Kec. Kokop</title>
   <!-- Pustaka pembaca file Excel (.xlsx / .xls / .csv) unduhan Dapodik -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -224,7 +224,16 @@
     .badge-fase {
       background: #ccfbf1;
       color: #0f766e;
-      padding: 3px 9px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-school {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
@@ -334,22 +343,28 @@
 
   <div class="header-banner">
     <h1>📊 Aplikasi e-Rapor Kurikulum Merdeka (SD / MI)</h1>
-    <p>Sinkron otomatis dengan Google Sheets atau File Excel Unduhan Dapodik • Bisa dibuka & diedit dari Laptop maupun HP.</p>
+    <p>Multi-Sekolah Wilayah Kec. Kokop • Sinkron Google Sheets & Excel Dapodik • Bisa dibuka & diedit dari Laptop maupun HP.</p>
   </div>
 
-  <!-- PILIH KELAS AKTIF -->
-  <div class="panel" style="padding: 14px 20px;">
+  <!-- PILIH SEKOLAH & KELAS AKTIF -->
+  <div class="panel" style="padding: 14px 20px; border-left: 5px solid var(--primary);">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
       <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <label style="margin:0; font-size:0.92rem;">Pilih Kelas Aktif:</label>
-        <select id="active-kelas" style="width:auto; font-weight:700;" onchange="changeKelas()">
-          <option value="1">Kelas 1 (Fase A)</option>
-          <option value="2">Kelas 2 (Fase A)</option>
-          <option value="3">Kelas 3 (Fase B)</option>
-          <option value="4">Kelas 4 (Fase B)</option>
-          <option value="5" selected>Kelas 5 (Fase C)</option>
-          <option value="6">Kelas 6 (Fase C)</option>
-        </select>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <label style="margin:0; font-size:0.9rem; color:#0f766e;">🏫 Pilih Sekolah:</label>
+          <select id="active-school-select" style="width:auto; min-width:250px; font-weight:700; border-color:#0f766e;" onchange="changeSchool()"></select>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <label style="margin:0; font-size:0.9rem;">📚 Kelas:</label>
+          <select id="active-kelas" style="width:auto; font-weight:700;" onchange="changeKelas()">
+            <option value="1">Kelas 1 (Fase A)</option>
+            <option value="2">Kelas 2 (Fase A)</option>
+            <option value="3">Kelas 3 (Fase B)</option>
+            <option value="4">Kelas 4 (Fase B)</option>
+            <option value="5" selected>Kelas 5 (Fase C)</option>
+            <option value="6">Kelas 6 (Fase C)</option>
+          </select>
+        </div>
         <span class="badge-fase" id="fase-badge">Fase C • Kurikulum Merdeka</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -370,9 +385,13 @@
 
   <!-- TAB 1: IDENTITAS SEKOLAH -->
   <div id="tab-sekolah" class="panel tab-content">
-    <h2>🏫 Pengaturan Identitas Sekolah & Semester</h2>
+    <h2>🏫 Pengaturan Identitas Sekolah & Semester (<span id="title-school-identitas">UPTD SDN BANDANG LAOK 3</span>)</h2>
     <div class="form-grid">
-      <div><label>Nama Satuan Pendidikan</label><input type="text" id="sch-name" oninput="saveSchoolInfo()"></div>
+      <div>
+        <label>Pilih dari Daftar Sekolah</label>
+        <select id="sch-select-mirror" onchange="syncSchoolSelectFromTab(this.value)"></select>
+      </div>
+      <div><label>Nama Satuan Pendidikan (Bisa Diedit)</label><input type="text" id="sch-name" oninput="saveSchoolInfo()"></div>
       <div><label>NPSN</label><input type="text" id="sch-npsn" oninput="saveSchoolInfo()"></div>
       <div><label>Alamat Sekolah</label><input type="text" id="sch-address" oninput="saveSchoolInfo()"></div>
       <div><label>Desa / Kecamatan / Kabupaten</label><input type="text" id="sch-region" oninput="saveSchoolInfo()"></div>
@@ -400,7 +419,7 @@
 
   <!-- TAB 2: DATA SISWA (DAPODIK & GOOGLE SHEETS) -->
   <div id="tab-siswa" class="panel tab-content" style="display:none;">
-    <h2>👨‍🎓 Biodata Siswa <span id="title-kelas-siswa">Kelas 5</span> (Otomatis & Bisa Diedit)</h2>
+    <h2>👨‍🎓 Biodata Siswa <span id="title-kelas-siswa">Kelas 5</span> — <span id="title-school-siswa" style="color:#0369a1;">UPTD SDN BANDANG LAOK 3</span></h2>
 
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:14px; margin-bottom:14px;">
       <!-- OPSI A: LINK GOOGLE SHEETS -->
@@ -475,7 +494,7 @@
 
   <!-- TAB 3: INPUT NILAI & DESKRIPSI -->
   <div id="tab-nilai" class="panel tab-content" style="display:none;">
-    <h2>📝 Input Nilai Semua Mata Pelajaran & Capaian Kompetensi</h2>
+    <h2>📝 Input Nilai Semua Mata Pelajaran & Capaian Kompetensi (<span id="title-school-nilai">UPTD SDN BANDANG LAOK 3</span>)</h2>
 
     <div class="form-grid" style="background:#f0fdf4; padding:14px; border-radius:12px; border:1px solid #bbf7d0; align-items:end;">
       <div>
@@ -570,7 +589,63 @@
 </div>
 
 <script>
-  const STORAGE_KEY = "kanjjeng_erapor_kurmer_v2";
+  const LEGACY_STORAGE_KEY = "kanjjeng_erapor_kurmer_v2";
+  const MULTI_STORAGE_KEY = "kanjjeng_erapor_kurmer_multischool_v1";
+
+  const SCHOOL_LIST = [
+    { id: "sdn_dupok_1", name: "UPTD SDN DUPOK 1", desa: "Desa Dupok" },
+    { id: "sdn_dupok_2", name: "UPTD SDN DUPOK 2", desa: "Desa Dupok" },
+    { id: "sdn_dupok_3", name: "UPTD SDN DUPOK 3", desa: "Desa Dupok" },
+    { id: "sdn_dupok_4", name: "UPTD SDN DUPOK 4", desa: "Desa Dupok" },
+    { id: "sdn_bandasoleh_1", name: "UPTD SDN BANDASOLEH 1", desa: "Desa Bandasoleh" },
+    { id: "sdn_bandasoleh_2", name: "UPTD SDN BANDASOLEH 2", desa: "Desa Bandasoleh" },
+    { id: "sdn_batokorogan_1", name: "UPTD SDN BATOKOROGAN 1", desa: "Desa Batokorogan" },
+    { id: "sdn_batokorogan_2", name: "UPTD SDN BATOKOROGAN 2", desa: "Desa Batokorogan" },
+    { id: "sdn_tramok_1", name: "UPTD SDN TRAMOK 1", desa: "Desa Tramok" },
+    { id: "sdn_tramok_2", name: "UPTD SDN TRAMOK 2", desa: "Desa Tramok" },
+    { id: "sdn_tramok_3", name: "UPTD SDN TRAMOK 3", desa: "Desa Tramok" },
+    { id: "sdn_katol_timur_1", name: "UPTD SDN KATOL TIMUR 1", desa: "Desa Katol Timur" },
+    { id: "sdn_katol_timur_2", name: "UPTD SDN KATOL TIMUR 2", desa: "Desa Katol Timur" },
+    { id: "sdn_katol_timur_3", name: "UPTD SDN KATOL TIMUR 3", desa: "Desa Katol Timur" },
+    { id: "sdn_lembung_g_1", name: "UPTD SDN LEMBUNG G. 1", desa: "Desa Lembung Gunong" },
+    { id: "sdn_lembung_g_2", name: "UPTD SDN LEMBUNG G. 2", desa: "Desa Lembung Gunong" },
+    { id: "sdn_amparaan_1", name: "UPTD SDN AMPARA'AN 1", desa: "Desa Ampara'an" },
+    { id: "sdn_amparaan_2", name: "UPTD SDN AMPARA'AN 2", desa: "Desa Ampara'an" },
+    { id: "sdn_kokop_1", name: "UPTD SDN KOKOP 1", desa: "Desa Kokop" },
+    { id: "sdn_kokop_2", name: "UPTD SDN KOKOP 2", desa: "Desa Kokop" },
+    { id: "sdn_kokop_3", name: "UPTD SDN KOKOP 3", desa: "Desa Kokop" },
+    { id: "sdn_tlokoh_1", name: "UPTD SDN TLOKOH 1", desa: "Desa Tlokoh" },
+    { id: "sdn_tlokoh_2", name: "UPTD SDN TLOKOH 2", desa: "Desa Tlokoh" },
+    { id: "sdn_tlokoh_3", name: "UPTD SDN TLOKOH 3", desa: "Desa Tlokoh" },
+    { id: "sdn_durjan_1", name: "UPTD SDN DURJAN 1", desa: "Desa Durjan" },
+    { id: "sdn_durjan_2", name: "UPTD SDN DURJAN 2", desa: "Desa Durjan" },
+    { id: "sdn_durjan_3", name: "UPTD SDN DURJAN 3", desa: "Desa Durjan" },
+    { id: "sdn_manoan_1", name: "UPTD SDN MANO'AN 1", desa: "Desa Mano'an" },
+    { id: "sdn_manoan_2", name: "UPTD SDN MANO'AN 2", desa: "Desa Mano'an" },
+    { id: "sdn_manoan_3", name: "UPTD SDN MANO'AN 3", desa: "Desa Mano'an" },
+    { id: "sdn_mandung_1", name: "UPTD SDN MANDUNG 1", desa: "Desa Mandung" },
+    { id: "sdn_mandung_2", name: "UPTD SDN MANDUNG 2", desa: "Desa Mandung" },
+    { id: "sdn_mandung_3", name: "UPTD SDN MANDUNG 3", desa: "Desa Mandung" },
+    { id: "sdn_bandang_laok_1", name: "UPTD SDN BANDANG LAOK 1", desa: "Desa Bandang Laok" },
+    { id: "sdn_bandang_laok_2", name: "UPTD SDN BANDANG LAOK 2", desa: "Desa Bandang Laok" },
+    { id: "sdn_bandang_laok_3", name: "UPTD SDN BANDANG LAOK 3", desa: "Dsn. Longkak, Desa Bandang Laok" },
+    { id: "sdi_nurul_huda", name: "SDI NURUL HUDA", desa: "Kec. Kokop" },
+    { id: "sdi_r_mutaalimin", name: "SDI R. MUTAALIMIN", desa: "Kec. Kokop" },
+    { id: "sdi_babus_salam", name: "SDI BABUS SALAM", desa: "Kec. Kokop" },
+    { id: "sdi_hidayatus_sibyan", name: "SDI HIDAYATUS SIBYAN", desa: "Kec. Kokop" },
+    { id: "sdi_mambaul_ihsan", name: "SDI MAMBAUL IHSAN", desa: "Kec. Kokop" },
+    { id: "sdi_nurul_hikmah", name: "SDI NURUL HIKMAH", desa: "Kec. Kokop" },
+    { id: "sdi_al_mursidiyah", name: "SDI AL-MURSIDIYAH", desa: "Kec. Kokop" },
+    { id: "sdi_darul_hidayah", name: "SDI DARUL HIDAYAH", desa: "Kec. Kokop" },
+    { id: "sdi_al_baisuny", name: "SDI AL-BAISUNY", desa: "Kec. Kokop" },
+    { id: "sdi_r_mubtadiin", name: "SDI R. MUBTADIIN", desa: "Kec. Kokop" },
+    { id: "sdi_miftahul_huda", name: "SDI MIFTAHUL HUDA", desa: "Kec. Kokop" },
+    { id: "sdi_attaufiqiyah", name: "SDI ATTAUFIQIYAH", desa: "Kec. Kokop" },
+    { id: "sdi_nurut_tauhid", name: "SDI NURUT TAUHID", desa: "Kec. Kokop" },
+    { id: "sdi_irsyadul_umam", name: "SDI IRSYADUL UMAM", desa: "Kec. Kokop" },
+    { id: "nahdotul_ulum_bukek", name: "NAHDOTUL ULUM BUKEK", desa: "Bukek, Kec. Kokop" },
+    { id: "sekolah_lainnya", name: "SEKOLAH LAINNYA (TULIS MANUAL)", desa: "Kec. Kokop" }
+  ];
 
   function getSubjectsByClass(kelas) {
     const k = parseInt(kelas);
@@ -592,68 +667,110 @@
     return base;
   }
 
-  const defaultData = {
-    sheetUrl: "",
-    school: {
-      name: "UPTD SDN BANDANG LAOK 3",
-      npsn: "20531234",
-      address: "Dsn. Longkak, Desa Bandang Laok",
-      region: "Kec. Kokop, Kab. Bangkalan",
-      semester: "1 (Ganjil)",
-      year: "2026 / 2027",
-      date: "Bangkalan, 19 Desember 2026",
-      principal: "Adi Suryo, S.Pd.",
-      principalNip: "-",
-      teachers: {
-        "1": { name: "", nip: "-" },
-        "2": { name: "", nip: "-" },
-        "3": { name: "", nip: "-" },
-        "4": { name: "", nip: "-" },
-        "5": { name: "Busilan, S.Pd.", nip: "-" },
-        "6": { name: "", nip: "-" }
-      }
-    },
-    classes: {
-      "1": [
-        { id: "s1_1", nisn: "0181001", name: "Ahmad Fauzan", nick: "Fauzan", jk: "L", pob: "Bangkalan", dob: "14 Maret 2019", parent: "H. Sulaiman", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 1, alpa: 0, customPredicate: "", note: "Ananda menunjukkan semangat belajar membaca permulaan yang sangat baik.", parentNote: "" }
-      ],
-      "2": [
-        { id: "s2_1", nisn: "0172001", name: "Moh. Rizky Pratama", nick: "Rizky", jk: "L", pob: "Bangkalan", dob: "21 Juli 2018", parent: "Abdullah", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, customPredicate: "", note: "Pertahankan kedisiplinan dan keaktifan dalam diskusi kelompok.", parentNote: "" }
-      ],
-      "3": [
-        { id: "s3_1", nisn: "0163001", name: "Nurul Hidayah", nick: "Nurul", jk: "P", pob: "Bangkalan", dob: "09 Januari 2017", parent: "Hasan Basri", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, customPredicate: "", note: "Ananda sangat antusias dalam pelajaran IPAS dan Bahasa Indonesia.", parentNote: "" }
-      ],
-      "4": [
-        { id: "s4_1", nisn: "0154001", name: "Abdul Rahman", nick: "Rahman", jk: "L", pob: "Bangkalan", dob: "17 Agustus 2016", parent: "M. Syafi'i", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "-", sakit: 1, izin: 0, alpa: 0, customPredicate: "", note: "Tingkatkan ketelitian dalam mengerjakan soal cerita Matematika.", parentNote: "" }
-      ],
-      "5": [
-        {
-          id: "s5_1", nisn: "0145001", name: "Aisyah Putri Ramadhani", nick: "Aisyah", jk: "P", pob: "Bangkalan", dob: "10 Mei 2015", parent: "Ahmad Subairi",
-          grades: { pai: 90, pp: 88, bind: 86, mtk: 82, ipas: 89, pjok: 87, seni: 91, bing: 85, mulok: 88 },
-          desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "Seni Baca Al-Qur'an (Baik)",
-          sakit: 1, izin: 0, alpa: 0, customPredicate: "",
-          note: "Ananda menunjukkan capaian belajar yang sangat baik dan aktif membantu teman dalam kegiatan kelompok.",
-          parentNote: ""
-        },
-        {
-          id: "s5_2", nisn: "0145002", name: "Muhammad Zainul Arifin", nick: "Zainul", jk: "L", pob: "Bangkalan", dob: "24 November 2015", parent: "Kholilur Rahman",
-          grades: { pai: 85, pp: 84, bind: 80, mtk: 78, ipas: 83, pjok: 90, seni: 84, bing: 79, mulok: 86 },
-          desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "Olahraga Atletik (Sangat Baik)",
-          sakit: 0, izin: 1, alpa: 0, customPredicate: "",
-          note: "Pertahankan semangat belajar dan tingkatkan latihan pemahaman bacaan serta operasi pecahan.",
-          parentNote: ""
-        }
-      ],
-      "6": [
-        { id: "s6_1", nisn: "0136001", name: "Fatimatuz Zahra", nick: "Zahra", jk: "P", pob: "Bangkalan", dob: "03 Februari 2014", parent: "H. Mansur", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, customPredicate: "", note: "Persiapkan diri dengan baik menuju jenjang pendidikan berikutnya.", parentNote: "" }
-      ]
-    }
-  };
+  function createDefaultSchoolProfile(schoolId) {
+    const found = SCHOOL_LIST.find(item => item.id === schoolId) || { id: schoolId, name: "UPTD SDN BANDANG LAOK 3", desa: "Dsn. Longkak, Desa Bandang Laok" };
+    const isBandangLaok3 = schoolId === "sdn_bandang_laok_3";
 
-  let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultData));
+    return {
+      sheetUrl: "",
+      school: {
+        name: found.name,
+        npsn: isBandangLaok3 ? "20531234" : "-",
+        address: found.desa,
+        region: "Kec. Kokop, Kab. Bangkalan",
+        semester: "1 (Ganjil)",
+        year: "2026 / 2027",
+        date: "Bangkalan, 23 Desember 2026",
+        principal: isBandangLaok3 ? "Adi Suryo, S.Pd." : "",
+        principalNip: "-",
+        teachers: {
+          "1": { name: "", nip: "-" },
+          "2": { name: "", nip: "-" },
+          "3": { name: "", nip: "-" },
+          "4": { name: "", nip: "-" },
+          "5": { name: isBandangLaok3 ? "Busilan, S.Pd." : "", nip: "-" },
+          "6": { name: "", nip: "-" }
+        }
+      },
+      classes: isBandangLaok3 ? {
+        "1": [
+          { id: "s1_1", nisn: "0181001", name: "Ahmad Fauzan", nick: "Fauzan", jk: "L", pob: "Bangkalan", dob: "14 Maret 2019", parent: "H. Sulaiman", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 1, alpa: 0, customPredicate: "", note: "Ananda menunjukkan semangat belajar membaca permulaan yang sangat baik.", parentNote: "" }
+        ],
+        "2": [
+          { id: "s2_1", nisn: "0172001", name: "Moh. Rizky Pratama", nick: "Rizky", jk: "L", pob: "Bangkalan", dob: "21 Juli 2018", parent: "Abdullah", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, customPredicate: "", note: "Pertahankan kedisiplinan dan keaktifan dalam diskusi kelompok.", parentNote: "" }
+        ],
+        "3": [
+          { id: "s3_1", nisn: "0163001", name: "Nurul Hidayah", nick: "Nurul", jk: "P", pob: "Bangkalan", dob: "09 Januari 2017", parent: "Hasan Basri", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, customPredicate: "", note: "Ananda sangat antusias dalam pelajaran IPAS dan Bahasa Indonesia.", parentNote: "" }
+        ],
+        "4": [
+          { id: "s4_1", nisn: "0154001", name: "Abdul Rahman", nick: "Rahman", jk: "L", pob: "Bangkalan", dob: "17 Agustus 2016", parent: "M. Syafi'i", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "-", sakit: 1, izin: 0, alpa: 0, customPredicate: "", note: "Tingkatkan ketelitian dalam mengerjakan soal cerita Matematika.", parentNote: "" }
+        ],
+        "5": [
+          {
+            id: "s5_1", nisn: "0145001", name: "Aisyah Putri Ramadhani", nick: "Aisyah", jk: "P", pob: "Bangkalan", dob: "10 Mei 2015", parent: "Ahmad Subairi",
+            grades: { pai: 90, pp: 88, bind: 86, mtk: 82, ipas: 89, pjok: 87, seni: 91, bing: 85, mulok: 88 },
+            desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "Seni Baca Al-Qur'an (Baik)",
+            sakit: 1, izin: 0, alpa: 0, customPredicate: "",
+            note: "Ananda menunjukkan capaian belajar yang sangat baik dan aktif membantu teman dalam kegiatan kelompok.",
+            parentNote: ""
+          },
+          {
+            id: "s5_2", nisn: "0145002", name: "Muhammad Zainul Arifin", nick: "Zainul", jk: "L", pob: "Bangkalan", dob: "24 November 2015", parent: "Kholilur Rahman",
+            grades: { pai: 85, pp: 84, bind: 80, mtk: 78, ipas: 83, pjok: 90, seni: 84, bing: 79, mulok: 86 },
+            desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "Olahraga Atletik (Sangat Baik)",
+            sakit: 0, izin: 1, alpa: 0, customPredicate: "",
+            note: "Pertahankan semangat belajar dan tingkatkan latihan pemahaman bacaan serta operasi pecahan.",
+            parentNote: ""
+          }
+        ],
+        "6": [
+          { id: "s6_1", nisn: "0136001", name: "Fatimatuz Zahra", nick: "Zahra", jk: "P", pob: "Bangkalan", dob: "03 Februari 2014", parent: "H. Mansur", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, customPredicate: "", note: "Persiapkan diri dengan baik menuju jenjang pendidikan berikutnya.", parentNote: "" }
+        ]
+      } : {
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": [],
+        "5": [],
+        "6": []
+      }
+    };
+  }
+
+  // Muat database multi-sekolah atau migrasi otomatis dari data lama
+  let multiStore = JSON.parse(localStorage.getItem(MULTI_STORAGE_KEY));
+  if (!multiStore) {
+    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    multiStore = {
+      activeSchoolId: "sdn_bandang_laok_3",
+      schools: {}
+    };
+    if (legacyRaw) {
+      try {
+        const parsedLegacy = JSON.parse(legacyRaw);
+        if (parsedLegacy && parsedLegacy.school && parsedLegacy.classes) {
+          multiStore.schools["sdn_bandang_laok_3"] = parsedLegacy;
+        }
+      } catch (e) {}
+    }
+    if (!multiStore.schools["sdn_bandang_laok_3"]) {
+      multiStore.schools["sdn_bandang_laok_3"] = createDefaultSchoolProfile("sdn_bandang_laok_3");
+    }
+    localStorage.setItem(MULTI_STORAGE_KEY, JSON.stringify(multiStore));
+  }
+
+  function getActiveSchoolProfile() {
+    const sid = multiStore.activeSchoolId || "sdn_bandang_laok_3";
+    if (!multiStore.schools[sid]) {
+      multiStore.schools[sid] = createDefaultSchoolProfile(sid);
+    }
+    return multiStore.schools[sid];
+  }
+
+  let appData = getActiveSchoolProfile();
 
   function ensureTeachersStructure() {
-    if (!appData.school) appData.school = JSON.parse(JSON.stringify(defaultData.school));
+    if (!appData.school) appData.school = createDefaultSchoolProfile(multiStore.activeSchoolId).school;
     if (!appData.school.teachers) {
       const legacyName = appData.school.teacher || "";
       const legacyNip = appData.school.teacherNip || "-";
@@ -670,17 +787,67 @@
       if (!appData.school.teachers[k]) {
         appData.school.teachers[k] = { name: "", nip: "-" };
       }
+      if (!appData.classes[k]) {
+        appData.classes[k] = [];
+      }
     });
   }
   ensureTeachersStructure();
 
   function persistData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    multiStore.schools[multiStore.activeSchoolId] = appData;
+    localStorage.setItem(MULTI_STORAGE_KEY, JSON.stringify(multiStore));
     const ind = document.getElementById("save-indicator");
     ind.textContent = "⏳ Menyimpan...";
     setTimeout(() => {
-      ind.textContent = "✅ Data tersimpan otomatis di perangkat ini";
+      ind.textContent = `✅ Tersimpan otomatis (${appData.school.name})`;
     }, 300);
+  }
+
+  function populateSchoolDropdowns() {
+    const topSel = document.getElementById("active-school-select");
+    const tabSel = document.getElementById("sch-select-mirror");
+    topSel.innerHTML = "";
+    tabSel.innerHTML = "";
+
+    SCHOOL_LIST.forEach(item => {
+      const savedProfile = multiStore.schools[item.id];
+      const displayName = (savedProfile && savedProfile.school && savedProfile.school.name) ? savedProfile.school.name : item.name;
+      topSel.add(new Option(displayName, item.id));
+      tabSel.add(new Option(displayName, item.id));
+    });
+
+    topSel.value = multiStore.activeSchoolId;
+    tabSel.value = multiStore.activeSchoolId;
+  }
+
+  function updateSchoolTitles() {
+    const schoolName = appData.school.name || "Sekolah";
+    document.getElementById("title-school-identitas").textContent = schoolName;
+    document.getElementById("title-school-siswa").textContent = schoolName;
+    document.getElementById("title-school-nilai").textContent = schoolName;
+    document.getElementById("save-indicator").textContent = `✅ Tersimpan otomatis (${schoolName})`;
+  }
+
+  function changeSchool() {
+    const selectedId = document.getElementById("active-school-select").value;
+    multiStore.activeSchoolId = selectedId;
+    appData = getActiveSchoolProfile();
+    ensureTeachersStructure();
+    persistData();
+
+    populateSchoolDropdowns();
+    loadSchoolInfo();
+    updateSchoolTitles();
+    renderStudentTable();
+    populateStudentDropdowns();
+    renderGradeForm();
+    renderRaporPreview();
+  }
+
+  function syncSchoolSelectFromTab(val) {
+    document.getElementById("active-school-select").value = val;
+    changeSchool();
   }
 
   function getFaseLabel(kelas) {
@@ -759,6 +926,7 @@
     const k = document.getElementById("active-kelas").value;
     const wali = s.teachers[k] || { name: "", nip: "-" };
 
+    document.getElementById("sch-select-mirror").value = multiStore.activeSchoolId;
     document.getElementById("sch-name").value = s.name;
     document.getElementById("sch-npsn").value = s.npsn;
     document.getElementById("sch-address").value = s.address;
@@ -797,6 +965,8 @@
     };
 
     persistData();
+    populateSchoolDropdowns();
+    updateSchoolTitles();
   }
 
   function changeKelas() {
@@ -842,7 +1012,8 @@
       persistData();
       renderStudentTable();
       populateStudentDropdowns();
-      statusEl.textContent = `✅ Berhasil menarik ${count} data siswa dari Google Sheets!`;
+      statusEl.style.color = "#0f766e";
+      statusEl.textContent = `✅ Berhasil menarik ${count} data siswa dari Google Sheets untuk ${appData.school.name}!`;
     } catch (err) {
       statusEl.style.color = "#dc2626";
       statusEl.textContent = "❌ Gagal memuat Sheet. Pastikan setelan berbagi Google Sheets sudah 'Siapa saja yang memiliki link (Pelihat)'.";
@@ -903,7 +1074,7 @@
         renderStudentTable();
         populateStudentDropdowns();
         statusEl.style.color = "#1d4ed8";
-        statusEl.textContent = `✅ Berhasil mengimpor ${count} siswa dari file Dapodik!`;
+        statusEl.textContent = `✅ Berhasil mengimpor ${count} siswa dari file Dapodik ke ${appData.school.name}!`;
       } catch (err) {
         statusEl.style.color = "#dc2626";
         statusEl.textContent = "❌ Format file tidak terbaca. Pastikan file berformat .xlsx, .xls, atau .csv.";
@@ -1124,7 +1295,7 @@
     document.getElementById("paste-excel").value = "";
     persistData();
     renderStudentTable();
-    alert(`${added} data siswa berhasil dimasukkan ke Kelas ${k}!`);
+    alert(`${added} data siswa berhasil dimasukkan ke Kelas ${k} (${appData.school.name})!`);
   }
 
   function editStudent(id, field, val) {
@@ -1216,7 +1387,6 @@
 
   // --- COPY & PASTE MASSAL NILAI DARI / KE EXCEL ---
   function extractScoresFromText(rawText) {
-    // Mendukung pemisah baris (1 kolom dari Excel) maupun pemisah Tab/koma/titik koma (1 baris dari Excel)
     const tokens = rawText.trim().split(/[\r\n\t,;]+/);
     return tokens.map(t => {
       const cleaned = t.trim().replace(",", ".");
@@ -1256,7 +1426,6 @@
     const pastedText = (event.clipboardData || window.clipboardData).getData("text");
     if (!pastedText) return;
 
-    // Jika berisi lebih dari 1 angka (misal copy beberapa sel ke bawah atau ke samping dari Excel)
     if (/[\r\n\t,;]/.test(pastedText.trim())) {
       event.preventDefault();
       const scores = extractScoresFromText(pastedText);
@@ -1403,7 +1572,7 @@
     const area = document.getElementById("rapor-print-area");
 
     if (!st) {
-      area.innerHTML = "<p>Belum ada data siswa pada kelas ini.</p>";
+      area.innerHTML = `<p>Belum ada data siswa pada Kelas ${k} (${appData.school.name}). Silakan isi biodata siswa terlebih dahulu di Tab 2.</p>`;
       return;
     }
 
@@ -1521,7 +1690,7 @@
       <table class="ttd-table">
         <tr>
           <td style="width:33%;">Mengetahui,<br>Orang Tua / Wali,<br><br><br><br><u><b>${st.parent && st.parent !== "-" ? st.parent : "( .................................... )"}</b></u></td>
-          <td style="width:34%;">Mengetahui,<br>Kepala Sekolah,<br><br><br><br><u><b>${s.principal}</b></u><br>NIP. ${s.principalNip}</td>
+          <td style="width:34%;">Mengetahui,<br>Kepala Sekolah,<br><br><br><br><u><b>${s.principal || "( .................................... )"}</b></u><br>NIP. ${s.principalNip || "-"}</td>
           <td style="width:33%;">${s.date}<br>Wali Kelas ${k},<br><br><br><br><u><b>${namaWali}</b></u><br>NIP. ${nipWali}</td>
         </tr>
       </table>
@@ -1534,6 +1703,7 @@
     const st = (appData.classes[k] || []).find(s => s.id === stId);
     if (!st) return;
 
+    const cleanSchool = (appData.school.name || "Sekolah").replace(/[^a-zA-Z0-9]+/g, "_");
     const content = document.getElementById("rapor-print-area").innerHTML;
     const doc = `
       <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -1555,18 +1725,18 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Rapor_Kurmer_Kelas${k}_${st.name.replace(/\s+/g, '_')}.doc`;
+    a.download = `Rapor_${cleanSchool}_Kelas${k}_${st.name.replace(/\s+/g, '_')}.doc`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   }
 
   function backupData() {
-    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(multiStore, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "Backup_eRapor_Kurmer.json";
+    a.download = "Backup_eRapor_Kokop_SemuaSekolah.json";
     a.click();
   }
 
@@ -1577,13 +1747,27 @@
     reader.onload = function(e) {
       try {
         const parsed = JSON.parse(e.target.result);
-        if (parsed.school && parsed.classes) {
-          appData = parsed;
+        // Mendukung file backup multi-sekolah maupun backup versi 1 sekolah
+        if (parsed.schools && parsed.activeSchoolId) {
+          multiStore = parsed;
+          appData = getActiveSchoolProfile();
           ensureTeachersStructure();
           persistData();
-          loadSchoolInfo();
+          populateSchoolDropdowns();
+          updateSchoolTitles();
           changeKelas();
-          alert("Data e-Rapor berhasil dipulihkan!");
+          alert("Data e-Rapor semua sekolah berhasil dipulihkan!");
+        } else if (parsed.school && parsed.classes) {
+          multiStore.schools[multiStore.activeSchoolId] = parsed;
+          appData = getActiveSchoolProfile();
+          ensureTeachersStructure();
+          persistData();
+          populateSchoolDropdowns();
+          updateSchoolTitles();
+          changeKelas();
+          alert(`Data e-Rapor untuk ${appData.school.name} berhasil dipulihkan!`);
+        } else {
+          alert("Format file cadangan tidak sesuai.");
         }
       } catch (err) {
         alert("Format file cadangan tidak valid.");
@@ -1592,7 +1776,9 @@
     reader.readAsText(file);
   }
 
-  // Inisialisasi awal & otomatis tarik dari Google Sheet jika link sudah pernah disimpan
+  // Inisialisasi awal
+  populateSchoolDropdowns();
+  updateSchoolTitles();
   loadSchoolInfo();
   changeKelas();
   if (appData.sheetUrl) {
