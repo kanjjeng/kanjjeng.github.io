@@ -396,7 +396,157 @@
     <h1 id="banner-main-title">📊 Aplikasi e-Rapor Kurikulum Merdeka (SD / MI)</h1>
     <p id="banner-sub-title">Multi-Sekolah • Data Tersimpan Terpisah di Perangkat Masing-Masing Sekolah • Sinkron Google Sheets & Excel Dapodik.</p>
   </div>
+<!-- PANEL DATA SISWA CLOUD FIREBASE (SINKRON HP & LAPTOP) -->
+  <div class="panel" id="panel-firebase-siswa" style="padding: 16px 20px; border-left: 5px solid #0284c7; margin-bottom: 16px; background: #f8fafc;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h3 style="margin:0; color:#0369a1; font-size:1.05rem;">☁️ Data Siswa Cloud (Sinkron Otomatis HP &amp; Laptop)</h3>
+        <p style="margin:2px 0 0 0; font-size:0.82rem; color:#475569;">Terhubung langsung ke Firebase — buka dari perangkat mana pun, data siswa otomatis tersedia.</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="fb-siswa-status" style="font-size:12px; font-weight:bold; color:#0369a1; background:#e0f2fe; padding:5px 11px; border-radius:20px;">
+          ⏳ Menghubungkan Firebase...
+        </span>
+        <button type="button" onclick="toggleKelolaSiswaFB()" style="background:#0284c7; color:#fff; border:none; padding:7px 13px; border-radius:6px; font-weight:bold; font-size:12.5px; cursor:pointer;">
+          👥 Kelola / Tambah Data Siswa
+        </button>
+        <button type="button" onclick="muatDataSiswaDariFirebase(true)" style="background:#0f766e; color:#fff; border:none; padding:7px 12px; border-radius:6px; font-weight:bold; font-size:12.5px; cursor:pointer;">
+          🔄 Sinkronkan Sekarang
+        </button>
+      </div>
+    </div>
 
+    <!-- AREA KELOLA DATA SISWA (TERSEMBUNYI SECARA DEFAULT AGAR HALAMAN RINGKAS) -->
+    <div id="box-kelola-siswa-fb" style="display:none; margin-top:15px; padding-top:15px; border-top:1px solid #cbd5e1;">
+      
+      <!-- FORM TAMBAH / EDIT SISWA -->
+      <div style="background:#fff; border:1px solid #bae6fd; border-radius:8px; padding:14px; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="color:#0369a1; font-size:13px;" id="fb-form-title">➕ Tambah Siswa Baru ke Cloud Firebase</strong>
+          <button type="button" onclick="resetFormSiswaFB()" style="background:#e2e8f0; border:none; padding:4px 10px; border-radius:4px; font-size:11.5px; cursor:pointer;">Reset Form</button>
+        </div>
+        <input type="hidden" id="fb-edit-index" value="-1">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:9px; font-size:12px;">
+          <div>
+            <label style="font-weight:bold; color:#334155;">Nama Lengkap *</label>
+            <input type="text" id="fb-nama" placeholder="Contoh: ABIDA SALAMAH" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">Nama Panggilan</label>
+            <input type="text" id="fb-panggilan" placeholder="Contoh: Abida" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">Kelas *</label>
+            <select id="fb-kelas" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+              <option value="Kelas 1">Kelas 1</option>
+              <option value="Kelas 2">Kelas 2</option>
+              <option value="Kelas 3">Kelas 3</option>
+              <option value="Kelas 4">Kelas 4</option>
+              <option value="Kelas 5" selected>Kelas 5</option>
+              <option value="Kelas 6">Kelas 6</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">Jenis Kelamin</label>
+            <select id="fb-jk" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+              <option value="L">Laki-laki (L)</option>
+              <option value="P">Perempuan (P)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">NIPD / NIS</label>
+            <input type="text" id="fb-nipd" placeholder="Contoh: 1146" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">NISN</label>
+            <input type="text" id="fb-nisn" placeholder="10 digit NISN" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">Tempat Lahir</label>
+            <input type="text" id="fb-tempat" placeholder="Contoh: Bangkalan" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">Tanggal Lahir</label>
+            <input type="date" id="fb-tanggal" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">Agama</label>
+            <input type="text" id="fb-agama" value="Islam" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">Nama Ayah</label>
+            <input type="text" id="fb-ayah" placeholder="Nama Ayah" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">Nama Ibu</label>
+            <input type="text" id="fb-ibu" placeholder="Nama Ibu" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+          </div>
+          <div>
+            <label style="font-weight:bold; color:#334155;">Alamat</label>
+            <input type="text" id="fb-alamat" placeholder="Contoh: Bandang Laok" style="width:100%; padding:6px 8px; border:1px solid #94a3b8; border-radius:5px; margin-top:2px;">
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" onclick="simpanSiswaKeFirebase()" style="background:#0f5c40; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:bold; font-size:12.5px; cursor:pointer;">
+            💾 Simpan Siswa ke Cloud Firebase
+          </button>
+          <button type="button" onclick="toggleImportExcelSiswaFB()" style="background:#4f46e5; color:#fff; border:none; padding:8px 14px; border-radius:6px; font-weight:bold; font-size:12.5px; cursor:pointer;">
+            📋 Import Massal dari Excel (Copy-Paste)
+          </button>
+        </div>
+
+        <!-- KOTAK IMPORT MASSAL DARI EXCEL -->
+        <div id="box-import-excel-fb" style="display:none; margin-top:12px; background:#eef2ff; border:1px solid #c7d2fe; padding:12px; border-radius:6px;">
+          <p style="margin:0 0 6px 0; font-size:12px; color:#3730a3; font-weight:bold;">
+            Tempel (Ctrl+V) data dari Excel dengan urutan kolom: <code>Nama Lengkap [Tab] NIPD [Tab] NISN [Tab] L/P [Tab] Kelas (Contoh: Kelas 5)</code>
+          </p>
+          <textarea id="fb-paste-excel" rows="4" placeholder="Contoh:&#10;ABIDA SALAMAH	1146	3157485031	P	Kelas 5&#10;ACHMAD HAFIZ ALFARESI	1147	3157485032	L	Kelas 5" style="width:100%; padding:8px; border:1px solid #a5b4fc; border-radius:5px; font-size:12px; font-family:monospace;"></textarea>
+          <button type="button" onclick="prosesImportExcelSiswaFB()" style="margin-top:8px; background:#4338ca; color:#fff; border:none; padding:7px 14px; border-radius:5px; font-weight:bold; font-size:12px; cursor:pointer;">
+            🚀 Proses &amp; Unggah ke Firebase
+          </button>
+        </div>
+      </div>
+
+      <!-- TABEL DAFTAR SISWA CLOUD -->
+      <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong style="font-size:13px; color:#0f172a;">Daftar Siswa Tersimpan di Cloud:</strong>
+            <select id="fb-filter-kelas" onchange="renderTabelSiswaFB()" style="padding:5px 8px; border:1px solid #94a3b8; border-radius:5px; font-size:12px; font-weight:bold;">
+              <option value="ALL">Semua Kelas</option>
+              <option value="Kelas 1">Kelas 1</option>
+              <option value="Kelas 2">Kelas 2</option>
+              <option value="Kelas 3">Kelas 3</option>
+              <option value="Kelas 4">Kelas 4</option>
+              <option value="Kelas 5">Kelas 5</option>
+              <option value="Kelas 6">Kelas 6</option>
+            </select>
+          </div>
+          <input type="text" id="fb-cari-siswa" onkeyup="renderTabelSiswaFB()" placeholder="🔍 Cari nama / NISN..." style="padding:5px 10px; border:1px solid #94a3b8; border-radius:5px; font-size:12px; width:210px;">
+        </div>
+        <div style="overflow-x:auto; max-height:320px;">
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="background:#0369a1; color:#fff;">
+                <th style="padding:7px; border:1px solid #cbd5e1; width:35px;">No</th>
+                <th style="padding:7px; border:1px solid #cbd5e1; text-align:left;">Nama Lengkap</th>
+                <th style="padding:7px; border:1px solid #cbd5e1;">Kelas</th>
+                <th style="padding:7px; border:1px solid #cbd5e1;">L/P</th>
+                <th style="padding:7px; border:1px solid #cbd5e1;">NIPD / NISN</th>
+                <th style="padding:7px; border:1px solid #cbd5e1;">Orang Tua / Alamat</th>
+                <th style="padding:7px; border:1px solid #cbd5e1; width:110px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-siswa-firebase">
+              <tr><td colspan="7" style="text-align:center; padding:15px; color:#64748b;">Memuat data dari Firebase...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  
   <!-- PILIH SEKOLAH & KELAS AKTIF -->
   <div class="panel" style="padding: 14px 20px; border-left: 5px solid var(--primary);">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
@@ -2920,6 +3070,263 @@ function exportSheetKeExcel() {
 // Inisialisasi Mapel Kurmer & Muat Sheet saat halaman dibuka
 perbaruiOpsiMapelKurmer();
 setTimeout(muatSheetExcel, 1500);
+// ============================================================
+// SINKRONISASI DATA SISWA OTOMATIS DENGAN FIREBASE REALTIME DB
+// ============================================================
+const FIREBASE_DB_URL = "https://kanjjeng-edukasi-default-rtdb.firebaseio.com";
+let daftarSiswaCloud = [];
+
+function toggleKelolaSiswaFB() {
+    const box = document.getElementById('box-kelola-siswa-fb');
+    box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+}
+
+function toggleImportExcelSiswaFB() {
+    const box = document.getElementById('box-import-excel-fb');
+    box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+}
+
+function resetFormSiswaFB() {
+    document.getElementById('fb-edit-index').value = '-1';
+    document.getElementById('fb-form-title').innerText = '➕ Tambah Siswa Baru ke Cloud Firebase';
+    ['fb-nama', 'fb-panggilan', 'fb-nipd', 'fb-nisn', 'fb-tempat', 'fb-tanggal', 'fb-ayah', 'fb-ibu', 'fb-alamat'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    document.getElementById('fb-agama').value = 'Islam';
+}
+
+async function muatDataSiswaDariFirebase(tampilkanNotif = false) {
+    const statusEl = document.getElementById('fb-siswa-status');
+    if (statusEl) statusEl.innerHTML = '⏳ Mengambil data dari Cloud...';
+
+    try {
+        const res = await fetch(`${FIREBASE_DB_URL}/DataSiswa.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('Gagal terhubung ke Firebase');
+        const rawData = await res.json();
+
+        let list = [];
+        if (Array.isArray(rawData)) {
+            list = rawData.filter(item => item && item.nama);
+        } else if (rawData && typeof rawData === 'object') {
+            list = Object.values(rawData).filter(item => item && item.nama);
+        }
+
+        daftarSiswaCloud = list;
+
+        if (typeof appData !== 'undefined' && appData) {
+            appData.students = daftarSiswaCloud;
+            appData.siswa = daftarSiswaCloud;
+            if (typeof saveData === 'function') saveData();
+            if (typeof changeKelas === 'function') changeKelas();
+        }
+        if (typeof muatSheetExcel === 'function') {
+            muatSheetExcel();
+        }
+
+        renderTabelSiswaFB();
+
+        if (statusEl) {
+            statusEl.style.background = '#dcfce7';
+            statusEl.style.color = '#166534';
+            statusEl.innerHTML = `✅ Tersinkron (${daftarSiswaCloud.length} Siswa di Cloud)`;
+        }
+        if (tampilkanNotif) {
+            alert(`Sinkronisasi berhasil! Ditemukan ${daftarSiswaCloud.length} data siswa dari Firebase.`);
+        }
+    } catch (err) {
+        console.error(err);
+        if (statusEl) {
+            statusEl.style.background = '#fee2e2';
+            statusEl.style.color = '#991b1b';
+            statusEl.innerHTML = '⚠️ Gagal terhubung ke Firebase (Periksa koneksi)';
+        }
+    }
+}
+
+function renderTabelSiswaFB() {
+    const tbody = document.getElementById('tbody-siswa-firebase');
+    if (!tbody) return;
+
+    const filterKelas = document.getElementById('fb-filter-kelas')?.value || 'ALL';
+    const keyword = (document.getElementById('fb-cari-siswa')?.value || '').toLowerCase().trim();
+
+    const filtered = daftarSiswaCloud
+        .map((s, idx) => ({ ...s, _origIndex: idx }))
+        .filter(s => {
+            const cocokKelas = (filterKelas === 'ALL') || (String(s.kelas).trim().toLowerCase() === filterKelas.toLowerCase());
+            const cocokCari = !keyword ||
+                String(s.nama || '').toLowerCase().includes(keyword) ||
+                String(s.nisn || '').toLowerCase().includes(keyword) ||
+                String(s.nipd || '').toLowerCase().includes(keyword);
+            return cocokKelas && cocokCari;
+        });
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:15px; color:#64748b;">Tidak ada data siswa yang cocok.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map((s, i) => `
+        <tr style="border-bottom:1px solid #e2e8f0;">
+            <td style="padding:6px; border:1px solid #cbd5e1; text-align:center; font-weight:bold;">${i + 1}</td>
+            <td style="padding:6px; border:1px solid #cbd5e1;">
+                <strong>${s.nama || '-'}</strong>
+                ${s.panggilan ? `<span style="color:#64748b; font-size:11px;"> (${s.panggilan})</span>` : ''}
+            </td>
+            <td style="padding:6px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#0369a1;">${s.kelas || '-'}</td>
+            <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${s.jk || '-'}</td>
+            <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${s.nipd || '-'} / ${s.nisn || '-'}</td>
+            <td style="padding:6px; border:1px solid #cbd5e1; font-size:11px; color:#475569;">
+                Ayah: ${s.ayah || '-'} | Ibu: ${s.ibu || '-'}<br>Alamat: ${s.alamat || '-'}
+            </td>
+            <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">
+                <button type="button" onclick="editSiswaFB(${s._origIndex})" style="background:#f59e0b; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer; margin-right:3px;">Edit</button>
+                <button type="button" onclick="hapusSiswaFB(${s._origIndex})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;">Hapus</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function editSiswaFB(idx) {
+    const s = daftarSiswaCloud[idx];
+    if (!s) return;
+
+    document.getElementById('fb-edit-index').value = idx;
+    document.getElementById('fb-form-title').innerText = `✏️ Edit Data Siswa: ${s.nama}`;
+    document.getElementById('fb-nama').value = s.nama || '';
+    document.getElementById('fb-panggilan').value = s.panggilan || '';
+    document.getElementById('fb-kelas').value = s.kelas || 'Kelas 5';
+    document.getElementById('fb-jk').value = s.jk || 'L';
+    document.getElementById('fb-nipd').value = s.nipd || '';
+    document.getElementById('fb-nisn').value = s.nisn || '';
+    document.getElementById('fb-tempat').value = s.tempat || '';
+    document.getElementById('fb-tanggal').value = s.tanggal || '';
+    document.getElementById('fb-agama').value = s.agama || 'Islam';
+    document.getElementById('fb-ayah').value = s.ayah || '';
+    document.getElementById('fb-ibu').value = s.ibu || '';
+    document.getElementById('fb-alamat').value = s.alamat || '';
+
+    document.getElementById('panel-firebase-siswa').scrollIntoView({ behavior: 'smooth' });
+}
+
+async function simpanSiswaKeFirebase() {
+    const nama = document.getElementById('fb-nama').value.trim().toUpperCase();
+    if (!nama) {
+        alert('Nama Lengkap siswa wajib diisi!');
+        return;
+    }
+
+    const dataBaru = {
+        nama: nama,
+        panggilan: document.getElementById('fb-panggilan').value.trim(),
+        kelas: document.getElementById('fb-kelas').value,
+        jk: document.getElementById('fb-jk').value,
+        nipd: document.getElementById('fb-nipd').value.trim(),
+        nisn: document.getElementById('fb-nisn').value.trim(),
+        nik: "",
+        tempat: document.getElementById('fb-tempat').value.trim(),
+        tanggal: document.getElementById('fb-tanggal').value,
+        agama: document.getElementById('fb-agama').value.trim() || 'Islam',
+        ayah: document.getElementById('fb-ayah').value.trim().toUpperCase(),
+        ibu: document.getElementById('fb-ibu').value.trim().toUpperCase(),
+        alamat: document.getElementById('fb-alamat').value.trim()
+    };
+
+    const editIdx = parseInt(document.getElementById('fb-edit-index').value);
+    if (editIdx >= 0 && daftarSiswaCloud[editIdx]) {
+        dataBaru.nik = daftarSiswaCloud[editIdx].nik || "";
+        daftarSiswaCloud[editIdx] = dataBaru;
+    } else {
+        daftarSiswaCloud.push(dataBaru);
+    }
+
+    await unggahArraySiswaKeFirebase('Data siswa berhasil disimpan ke Cloud Firebase!');
+    resetFormSiswaFB();
+}
+
+async function hapusSiswaFB(idx) {
+    const s = daftarSiswaCloud[idx];
+    if (!s) return;
+    if (!confirm(`Yakin ingin menghapus data siswa "${s.nama}" dari Cloud Firebase?`)) return;
+
+    daftarSiswaCloud.splice(idx, 1);
+    await unggahArraySiswaKeFirebase(`Data "${s.nama}" berhasil dihapus dari Cloud.`);
+}
+
+async function prosesImportExcelSiswaFB() {
+    const teks = document.getElementById('fb-paste-excel').value.trim();
+    if (!teks) {
+        alert('Silakan tempel data dari Excel terlebih dahulu!');
+        return;
+    }
+
+    const baris = teks.split(/\r\n|\n|\r/);
+    let jumlahMasuk = 0;
+
+    baris.forEach(line => {
+        if (!line.trim()) return;
+        const kol = line.split('\t');
+        const nama = (kol[0] || '').trim().toUpperCase();
+        if (!nama) return;
+
+        const nipd = (kol[1] || '').trim();
+        const nisn = (kol[2] || '').trim();
+        const jkRaw = (kol[3] || 'L').trim().toUpperCase();
+        const jk = jkRaw.startsWith('P') ? 'P' : 'L';
+        let kelasRaw = (kol[4] || document.getElementById('fb-kelas').value).trim();
+        if (/^[1-6]$/.test(kelasRaw)) kelasRaw = 'Kelas ' + kelasRaw;
+
+        daftarSiswaCloud.push({
+            nama: nama,
+            panggilan: nama.split(' ')[0],
+            nipd: nipd,
+            nisn: nisn,
+            nik: "",
+            jk: jk,
+            kelas: kelasRaw,
+            tempat: "",
+            tanggal: "",
+            agama: "Islam",
+            ayah: "",
+            ibu: "",
+            alamat: ""
+        });
+        jumlahMasuk++;
+    });
+
+    if (jumlahMasuk > 0) {
+        document.getElementById('fb-paste-excel').value = '';
+        toggleImportExcelSiswaFB();
+        await unggahArraySiswaKeFirebase(`Berhasil mengimpor ${jumlahMasuk} siswa ke Cloud Firebase!`);
+    }
+}
+
+async function unggahArraySiswaKeFirebase(pesanSukses) {
+    const statusEl = document.getElementById('fb-siswa-status');
+    if (statusEl) statusEl.innerHTML = '⏳ Menyimpan ke Cloud Firebase...';
+
+    try {
+        const res = await fetch(`${FIREBASE_DB_URL}/DataSiswa.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(daftarSiswaCloud)
+        });
+        if (!res.ok) throw new Error('Gagal menyimpan ke Firebase');
+
+        await muatDataSiswaDariFirebase(false);
+        alert(pesanSukses);
+    } catch (err) {
+        console.error(err);
+        alert('Gagal menyimpan ke Firebase! Pastikan aturan (Rules) Realtime Database mengizinkan penulisan.');
+    }
+}
+
+// Otomatis muat data siswa dari Firebase saat halaman dibuka dari HP maupun laptop mana pun
+window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => muatDataSiswaDariFirebase(false), 600);
+});
+  
 </script>
 
 
