@@ -456,7 +456,7 @@
 
   <!-- TAB 3: INPUT NILAI & DESKRIPSI -->
   <div id="tab-nilai" class="panel tab-content" style="display:none;">
-    <h2>📝 Input Nilai Semua Mata Pelajaran, Predikat & Capaian Kompetensi</h2>
+    <h2>📝 Input Nilai Semua Mata Pelajaran & Capaian Kompetensi</h2>
 
     <div class="form-grid" style="background:#f0fdf4; padding:14px; border-radius:12px; border:1px solid #bbf7d0; align-items:end;">
       <div>
@@ -464,7 +464,7 @@
         <select id="select-student-nilai" onchange="renderGradeForm()"></select>
       </div>
       <div class="rank-pill" id="student-rank-info">
-        🏆 Rata-rata: - | Peringkat: -
+        🏆 Rata-rata: - | Predikat: -
       </div>
       <div>
         <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="autoGenerateAllDescriptions()">✨ Buat Deskripsi Otomatis dari Nilai</button>
@@ -478,7 +478,6 @@
             <th style="width:45px;">No</th>
             <th style="width:220px;">Mata Pelajaran</th>
             <th style="width:95px;">Nilai (0-100)</th>
-            <th style="width:85px;">Predikat</th>
             <th>Capaian Kompetensi (Otomatis & Bisa Diedit Manual)</th>
           </tr>
         </thead>
@@ -486,13 +485,17 @@
       </table>
     </div>
 
-    <h3 style="font-size:1rem; color:var(--primary); margin:18px 0 10px 0;">📌 Ekstrakurikuler, Ketidakhadiran & Catatan</h3>
+    <h3 style="font-size:1rem; color:var(--primary); margin:18px 0 10px 0;">📌 Ekstrakurikuler, Ketidakhadiran, Predikat & Catatan</h3>
     <div class="form-grid">
       <div><label>Ekstrakurikuler 1 & Predikat</label><input type="text" id="ekskul-1" oninput="saveNonAcademic()"></div>
       <div><label>Ekstrakurikuler 2 & Predikat</label><input type="text" id="ekskul-2" oninput="saveNonAcademic()"></div>
       <div><label>Sakit (Hari)</label><input type="number" id="abs-sakit" min="0" oninput="saveNonAcademic()"></div>
       <div><label>Izin (Hari)</label><input type="number" id="abs-izin" min="0" oninput="saveNonAcademic()"></div>
       <div><label>Tanpa Keterangan / Alpa (Hari)</label><input type="number" id="abs-alpa" min="0" oninput="saveNonAcademic()"></div>
+      <div>
+        <label>Predikat Capaian Rata-rata (Otomatis / Bisa Diedit)</label>
+        <input type="text" id="predikat-akhir" placeholder="Otomatis dari rata-rata, mis. A (Sangat Baik)" oninput="saveNonAcademic()">
+      </div>
     </div>
     <div class="form-grid" style="margin-top:8px;">
       <div>
@@ -515,8 +518,8 @@
           <select id="select-student-cetak" style="width:auto; min-width:240px; font-weight:700;" onchange="renderRaporPreview()"></select>
         </div>
         <label style="margin:0; display:inline-flex; align-items:center; gap:6px; cursor:pointer; background:#f8fafc; padding:6px 10px; border:1px solid #cbd5e1; border-radius:8px;">
-          <input type="checkbox" id="toggle-show-rank" checked onchange="renderRaporPreview()">
-          <span>Tampilkan Peringkat / Ranking di Rapor</span>
+          <input type="checkbox" id="toggle-show-summary" checked onchange="renderRaporPreview()">
+          <span>Tampilkan Jumlah Rata-rata & Predikat di Rapor</span>
         </label>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -575,37 +578,37 @@
     },
     classes: {
       "1": [
-        { id: "s1_1", nisn: "0181001", name: "Ahmad Fauzan", nick: "Fauzan", jk: "L", pob: "Bangkalan", dob: "14 Maret 2019", parent: "H. Sulaiman", grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 1, alpa: 0, note: "Ananda menunjukkan semangat belajar membaca permulaan yang sangat baik.", parentNote: "" }
+        { id: "s1_1", nisn: "0181001", name: "Ahmad Fauzan", nick: "Fauzan", jk: "L", pob: "Bangkalan", dob: "14 Maret 2019", parent: "H. Sulaiman", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 1, alpa: 0, customPredicate: "", note: "Ananda menunjukkan semangat belajar membaca permulaan yang sangat baik.", parentNote: "" }
       ],
       "2": [
-        { id: "s2_1", nisn: "0172001", name: "Moh. Rizky Pratama", nick: "Rizky", jk: "L", pob: "Bangkalan", dob: "21 Juli 2018", parent: "Abdullah", grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Pertahankan kedisiplinan dan keaktifan dalam diskusi kelompok.", parentNote: "" }
+        { id: "s2_1", nisn: "0172001", name: "Moh. Rizky Pratama", nick: "Rizky", jk: "L", pob: "Bangkalan", dob: "21 Juli 2018", parent: "Abdullah", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, customPredicate: "", note: "Pertahankan kedisiplinan dan keaktifan dalam diskusi kelompok.", parentNote: "" }
       ],
       "3": [
-        { id: "s3_1", nisn: "0163001", name: "Nurul Hidayah", nick: "Nurul", jk: "P", pob: "Bangkalan", dob: "09 Januari 2017", parent: "Hasan Basri", grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Ananda sangat antusias dalam pelajaran IPAS dan Bahasa Indonesia.", parentNote: "" }
+        { id: "s3_1", nisn: "0163001", name: "Nurul Hidayah", nick: "Nurul", jk: "P", pob: "Bangkalan", dob: "09 Januari 2017", parent: "Hasan Basri", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, customPredicate: "", note: "Ananda sangat antusias dalam pelajaran IPAS dan Bahasa Indonesia.", parentNote: "" }
       ],
       "4": [
-        { id: "s4_1", nisn: "0154001", name: "Abdul Rahman", nick: "Rahman", jk: "L", pob: "Bangkalan", dob: "17 Agustus 2016", parent: "M. Syafi'i", grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "-", sakit: 1, izin: 0, alpa: 0, note: "Tingkatkan ketelitian dalam mengerjakan soal cerita Matematika.", parentNote: "" }
+        { id: "s4_1", nisn: "0154001", name: "Abdul Rahman", nick: "Rahman", jk: "L", pob: "Bangkalan", dob: "17 Agustus 2016", parent: "M. Syafi'i", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "-", sakit: 1, izin: 0, alpa: 0, customPredicate: "", note: "Tingkatkan ketelitian dalam mengerjakan soal cerita Matematika.", parentNote: "" }
       ],
       "5": [
         {
           id: "s5_1", nisn: "0145001", name: "Aisyah Putri Ramadhani", nick: "Aisyah", jk: "P", pob: "Bangkalan", dob: "10 Mei 2015", parent: "Ahmad Subairi",
           grades: { pai: 90, pp: 88, bind: 86, mtk: 82, ipas: 89, pjok: 87, seni: 91, bing: 85, mulok: 88 },
-          predicates: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "Seni Baca Al-Qur'an (Baik)",
-          sakit: 1, izin: 0, alpa: 0,
+          desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "Seni Baca Al-Qur'an (Baik)",
+          sakit: 1, izin: 0, alpa: 0, customPredicate: "",
           note: "Ananda menunjukkan capaian belajar yang sangat baik dan aktif membantu teman dalam kegiatan kelompok.",
           parentNote: ""
         },
         {
           id: "s5_2", nisn: "0145002", name: "Muhammad Zainul Arifin", nick: "Zainul", jk: "L", pob: "Bangkalan", dob: "24 November 2015", parent: "Kholilur Rahman",
           grades: { pai: 85, pp: 84, bind: 80, mtk: 78, ipas: 83, pjok: 90, seni: 84, bing: 79, mulok: 86 },
-          predicates: {}, desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "Olahraga Atletik (Sangat Baik)",
-          sakit: 0, izin: 1, alpa: 0,
+          desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "Olahraga Atletik (Sangat Baik)",
+          sakit: 0, izin: 1, alpa: 0, customPredicate: "",
           note: "Pertahankan semangat belajar dan tingkatkan latihan pemahaman bacaan serta operasi pecahan.",
           parentNote: ""
         }
       ],
       "6": [
-        { id: "s6_1", nisn: "0136001", name: "Fatimatuz Zahra", nick: "Zahra", jk: "P", pob: "Bangkalan", dob: "03 Februari 2014", parent: "H. Mansur", grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Persiapkan diri dengan baik menuju jenjang pendidikan berikutnya.", parentNote: "" }
+        { id: "s6_1", nisn: "0136001", name: "Fatimatuz Zahra", nick: "Zahra", jk: "P", pob: "Bangkalan", dob: "03 Februari 2014", parent: "H. Mansur", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, customPredicate: "", note: "Persiapkan diri dengan baik menuju jenjang pendidikan berikutnya.", parentNote: "" }
       ]
     }
   };
@@ -649,13 +652,13 @@
     return "Fase C";
   }
 
-  function getAutoPredicate(score) {
-    const n = parseInt(score);
-    if (isNaN(n)) return "";
-    if (n >= 88) return "A";
-    if (n >= 75) return "B";
-    if (n >= 60) return "C";
-    return "D";
+  function getPredikatFromAvg(avgVal) {
+    const n = parseFloat(avgVal);
+    if (isNaN(n)) return "-";
+    if (n >= 88) return "A (Sangat Baik)";
+    if (n >= 75) return "B (Baik)";
+    if (n >= 60) return "C (Cukup)";
+    return "D (Perlu Bimbingan)";
   }
 
   function makeAutoDesc(score, topic) {
@@ -669,50 +672,35 @@
   function getStudentStats(kelas, studentId) {
     const list = appData.classes[kelas] || [];
     const subjects = getSubjectsByClass(kelas);
+    const st = list.find(item => item.id === studentId);
+    if (!st) return { total: 0, avg: "-", predicate: "-" };
 
-    const scoredList = list.map(st => {
-      let total = 0;
-      let count = 0;
-      subjects.forEach(sub => {
-        const val = parseFloat(st.grades ? st.grades[sub.id] : NaN);
-        if (!isNaN(val)) {
-          total += val;
-          count++;
-        }
-      });
-      return {
-        id: st.id,
-        total: total,
-        count: count,
-        avg: count > 0 ? total / count : -1
-      };
+    let total = 0;
+    let count = 0;
+    subjects.forEach(sub => {
+      const val = parseFloat(st.grades ? st.grades[sub.id] : NaN);
+      if (!isNaN(val)) {
+        total += val;
+        count++;
+      }
     });
 
-    const ranked = scoredList
-      .filter(item => item.count > 0)
-      .sort((a, b) => b.avg - a.avg || b.total - a.total);
-
-    const current = scoredList.find(item => item.id === studentId);
-    if (!current || current.count === 0) {
-      return { total: 0, avg: "-", rank: "-", totalRanked: ranked.length };
+    if (count === 0) {
+      return {
+        total: 0,
+        avg: "-",
+        predicate: (st.customPredicate && st.customPredicate.trim() !== "") ? st.customPredicate.trim() : "-"
+      };
     }
 
-    // Kompetisi ranking standar (nilai rata-rata sama mendapat peringkat sama)
-    let rankNum = 1;
-    for (let i = 0; i < ranked.length; i++) {
-      if (i > 0 && ranked[i].avg < ranked[i - 1].avg) {
-        rankNum = i + 1;
-      }
-      if (ranked[i].id === studentId) {
-        break;
-      }
-    }
+    const avgNum = total / count;
+    const autoPred = getPredikatFromAvg(avgNum);
+    const finalPred = (st.customPredicate && st.customPredicate.trim() !== "") ? st.customPredicate.trim() : autoPred;
 
     return {
-      total: current.total,
-      avg: current.avg.toFixed(1),
-      rank: rankNum,
-      totalRanked: ranked.length
+      total: total,
+      avg: avgNum.toFixed(1),
+      predicate: finalPred
     };
   }
 
@@ -965,13 +953,13 @@
         dob: dob,
         parent: parent,
         grades: {},
-        predicates: {},
         desc: {},
         ekskul1: "Pramuka (Baik)",
         ekskul2: "-",
         sakit: 0,
         izin: 0,
         alpa: 0,
+        customPredicate: "",
         note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah.",
         parentNote: ""
       });
@@ -1045,7 +1033,8 @@
       pob: document.getElementById("m-pob").value.trim() || "-",
       dob: document.getElementById("m-dob").value.trim() || "-",
       parent: document.getElementById("m-parent").value.trim() || "-",
-      grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
+      grades: {}, desc: {}, ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
+      customPredicate: "",
       note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah.",
       parentNote: ""
     });
@@ -1067,8 +1056,9 @@
       if (cols.length === 1 && cols[0]) {
         appData.classes[k].push({
           id: "p_" + Date.now() + "_" + i, nisn: "-", name: cols[0], nick: cols[0].split(" ")[0],
-          jk: "L", pob: "-", dob: "-", parent: "-", grades: {}, predicates: {}, desc: {},
+          jk: "L", pob: "-", dob: "-", parent: "-", grades: {}, desc: {},
           ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
+          customPredicate: "",
           note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah.",
           parentNote: ""
         });
@@ -1084,8 +1074,9 @@
           pob: cols[4] || "-",
           dob: cols[5] || "-",
           parent: cols[6] || "-",
-          grades: {}, predicates: {}, desc: {},
+          grades: {}, desc: {},
           ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
+          customPredicate: "",
           note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah.",
           parentNote: ""
         });
@@ -1133,19 +1124,19 @@
     if (list.some(s => s.id === curCetak)) selCetak.value = curCetak;
   }
 
-  function updateRankBadge() {
+  function updateSummaryBadge() {
     const k = document.getElementById("active-kelas").value;
     const stId = document.getElementById("select-student-nilai").value;
     const badge = document.getElementById("student-rank-info");
     if (!stId) {
-      badge.textContent = "🏆 Rata-rata: - | Peringkat: -";
+      badge.textContent = "🏆 Rata-rata: - | Predikat: -";
       return;
     }
     const stats = getStudentStats(k, stId);
     if (stats.avg === "-") {
-      badge.textContent = "🏆 Rata-rata: - | Peringkat: Belum ada nilai";
+      badge.textContent = "🏆 Rata-rata: - | Predikat: Belum ada nilai";
     } else {
-      badge.textContent = `🏆 Rata-rata: ${stats.avg} | Peringkat ke-${stats.rank} dari ${stats.totalRanked} siswa`;
+      badge.textContent = `🏆 Jumlah: ${stats.total} (Rata-rata: ${stats.avg}) | Predikat: ${stats.predicate}`;
     }
   }
 
@@ -1155,16 +1146,12 @@
     const st = (appData.classes[k] || []).find(s => s.id === stId);
     const tbody = document.getElementById("grade-table-body");
     tbody.innerHTML = "";
-    updateRankBadge();
+    updateSummaryBadge();
     if (!st) return;
-
-    if (!st.predicates) st.predicates = {};
 
     const subjects = getSubjectsByClass(k);
     subjects.forEach((sub, idx) => {
       const val = st.grades[sub.id] !== undefined ? st.grades[sub.id] : "";
-      const autoPred = val !== "" ? getAutoPredicate(val) : "";
-      const predText = st.predicates[sub.id] !== undefined && st.predicates[sub.id] !== "" ? st.predicates[sub.id] : autoPred;
       const autoText = val !== "" ? makeAutoDesc(val, sub.topic) : "";
       const descText = st.desc[sub.id] !== undefined && st.desc[sub.id] !== "" ? st.desc[sub.id] : autoText;
 
@@ -1173,17 +1160,19 @@
         <td style="text-align:center;">${idx + 1}</td>
         <td><b>${sub.name}</b></td>
         <td><input type="number" min="0" max="100" value="${val}" oninput="updateGrade('${sub.id}', this.value, '${sub.topic.replace(/'/g, "\\'")}')"></td>
-        <td><input type="text" id="pred-${sub.id}" maxlength="4" style="text-align:center; font-weight:700;" value="${predText}" placeholder="A/B/C" oninput="updatePredicate('${sub.id}', this.value)"></td>
         <td><textarea id="desc-${sub.id}" oninput="updateDesc('${sub.id}', this.value)">${descText}</textarea></td>
       `;
       tbody.appendChild(tr);
     });
 
+    const stats = getStudentStats(k, st.id);
     document.getElementById("ekskul-1").value = st.ekskul1 || "";
     document.getElementById("ekskul-2").value = st.ekskul2 || "";
     document.getElementById("abs-sakit").value = st.sakit || 0;
     document.getElementById("abs-izin").value = st.izin || 0;
     document.getElementById("abs-alpa").value = st.alpa || 0;
+    document.getElementById("predikat-akhir").value = st.customPredicate || "";
+    document.getElementById("predikat-akhir").placeholder = stats.avg !== "-" ? `Otomatis: ${getPredikatFromAvg(stats.avg)}` : "Otomatis dari rata-rata, mis. A (Sangat Baik)";
     document.getElementById("catatan-wali").value = st.note || "";
     document.getElementById("catatan-ortu").value = st.parentNote || "";
   }
@@ -1193,29 +1182,17 @@
     const stId = document.getElementById("select-student-nilai").value;
     const st = appData.classes[k].find(s => s.id === stId);
     if (!st) return;
-    if (!st.predicates) st.predicates = {};
 
     st.grades[subId] = val === "" ? "" : parseInt(val);
-    const pred = getAutoPredicate(val);
-    st.predicates[subId] = pred;
-    document.getElementById("pred-" + subId).value = pred;
-
     const generated = makeAutoDesc(val, topic);
     st.desc[subId] = generated;
     document.getElementById("desc-" + subId).value = generated;
 
-    persistData();
-    updateRankBadge();
-  }
+    const stats = getStudentStats(k, st.id);
+    document.getElementById("predikat-akhir").placeholder = stats.avg !== "-" ? `Otomatis: ${getPredikatFromAvg(stats.avg)}` : "Otomatis dari rata-rata, mis. A (Sangat Baik)";
 
-  function updatePredicate(subId, val) {
-    const k = document.getElementById("active-kelas").value;
-    const stId = document.getElementById("select-student-nilai").value;
-    const st = appData.classes[k].find(s => s.id === stId);
-    if (!st) return;
-    if (!st.predicates) st.predicates = {};
-    st.predicates[subId] = val.trim().toUpperCase();
     persistData();
+    updateSummaryBadge();
   }
 
   function updateDesc(subId, text) {
@@ -1230,12 +1207,10 @@
     const stId = document.getElementById("select-student-nilai").value;
     const st = appData.classes[k].find(s => s.id === stId);
     if (!st) return;
-    if (!st.predicates) st.predicates = {};
 
     getSubjectsByClass(k).forEach(sub => {
       const val = st.grades[sub.id];
       if (val !== undefined && val !== "") {
-        st.predicates[sub.id] = getAutoPredicate(val);
         st.desc[sub.id] = makeAutoDesc(val, sub.topic);
       }
     });
@@ -1254,9 +1229,11 @@
     st.sakit = parseInt(document.getElementById("abs-sakit").value) || 0;
     st.izin = parseInt(document.getElementById("abs-izin").value) || 0;
     st.alpa = parseInt(document.getElementById("abs-alpa").value) || 0;
+    st.customPredicate = document.getElementById("predikat-akhir").value;
     st.note = document.getElementById("catatan-wali").value;
     st.parentNote = document.getElementById("catatan-ortu").value;
     persistData();
+    updateSummaryBadge();
   }
 
   function getKelasRomawi(k) {
@@ -1290,14 +1267,11 @@
     const nipWali = wali.nip && wali.nip.trim() !== "" ? wali.nip : "-";
     const subjects = getSubjectsByClass(k);
     const stats = getStudentStats(k, st.id);
-    const showRank = document.getElementById("toggle-show-rank") ? document.getElementById("toggle-show-rank").checked : true;
+    const showSummary = document.getElementById("toggle-show-summary") ? document.getElementById("toggle-show-summary").checked : true;
 
     let rowsHTML = "";
     subjects.forEach((sub, idx) => {
       const nilai = st.grades[sub.id] !== undefined && st.grades[sub.id] !== "" ? st.grades[sub.id] : "-";
-      const predikat = (st.predicates && st.predicates[sub.id] && st.predicates[sub.id] !== "")
-        ? st.predicates[sub.id]
-        : (nilai !== "-" ? getAutoPredicate(nilai) : "-");
       const deskripsi = (st.desc[sub.id] && st.desc[sub.id] !== "")
         ? st.desc[sub.id]
         : (nilai !== "-" ? makeAutoDesc(nilai, sub.topic) : "-");
@@ -1307,20 +1281,19 @@
           <td style="text-align:center;">${idx + 1}</td>
           <td>${sub.name}</td>
           <td style="text-align:center; font-weight:bold;">${nilai}</td>
-          <td style="text-align:center; font-weight:bold;">${predikat}</td>
           <td>${deskripsi}</td>
         </tr>
       `;
     });
 
-    const rankRowHTML = showRank ? `
+    const summaryRowHTML = showSummary ? `
       <tr>
         <td colspan="2" style="font-weight:bold;">Jumlah Nilai / Rata-Rata</td>
-        <td colspan="3"><b>${stats.avg !== "-" ? `${stats.total} (Rata-rata: ${stats.avg})` : "-"}</b></td>
+        <td colspan="2"><b>${stats.avg !== "-" ? `${stats.total} (Rata-rata: ${stats.avg})` : "-"}</b></td>
       </tr>
       <tr>
-        <td colspan="2" style="font-weight:bold;">Peringkat Kelas</td>
-        <td colspan="3"><b>${stats.rank !== "-" ? `Peringkat ke-${stats.rank} dari ${stats.totalRanked} siswa` : "-"}</b></td>
+        <td colspan="2" style="font-weight:bold;">Predikat</td>
+        <td colspan="2"><b>${stats.predicate}</b></td>
       </tr>
     ` : "";
 
@@ -1353,15 +1326,14 @@
         <thead>
           <tr>
             <th style="width:35px;">No</th>
-            <th style="width:215px;">Mata Pelajaran</th>
-            <th style="width:65px;">Nilai Akhir</th>
-            <th style="width:62px;">Predikat</th>
+            <th style="width:230px;">Mata Pelajaran</th>
+            <th style="width:72px;">Nilai Akhir</th>
             <th>Capaian Kompetensi</th>
           </tr>
         </thead>
         <tbody>
           ${rowsHTML}
-          ${rankRowHTML}
+          ${summaryRowHTML}
         </tbody>
       </table>
 
@@ -1369,7 +1341,7 @@
         <thead>
           <tr>
             <th style="width:35px;">No</th>
-            <th style="width:215px;">Kegiatan Ekstrakurikuler</th>
+            <th style="width:230px;">Kegiatan Ekstrakurikuler</th>
             <th>Keterangan / Predikat</th>
           </tr>
         </thead>
