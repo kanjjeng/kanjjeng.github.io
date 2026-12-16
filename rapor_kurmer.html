@@ -2752,6 +2752,27 @@ document.addEventListener('mouseup', function() {
     isDraggingExcel = false;
 });
 
+function salinTeksKeClipboard(teks) {
+    // Gunakan textarea sementara agar 100% tembus kebijakan clipboard browser
+    const tempArea = document.createElement('textarea');
+    tempArea.value = teks;
+    tempArea.style.position = 'fixed';
+    tempArea.style.left = '-9999px';
+    tempArea.style.top = '0';
+    document.body.appendChild(tempArea);
+    tempArea.focus();
+    tempArea.select();
+
+    let berhasil = false;
+    try {
+        berhasil = document.execCommand('copy');
+    } catch (err) {
+        berhasil = false;
+    }
+    document.body.removeChild(tempArea);
+    return berhasil;
+}
+
 function salinBlokExcel(tampilkanAlert = false) {
     const selected = document.querySelectorAll('.xl-input.xl-selected');
     if (selected.length === 0 || !startCellExcel || !endCellExcel) {
@@ -2775,27 +2796,50 @@ function salinBlokExcel(tampilkanAlert = false) {
     }
 
     const hasilCopy = barisTeks.join('\n');
-    navigator.clipboard.writeText(hasilCopy).then(() => {
+    const sukses = salinTeksKeClipboard(hasilCopy);
+
+    if (sukses) {
         const statusEl = document.getElementById('xl-status-simpan');
-        if (statusEl) statusEl.innerHTML = `📋 ${selected.length} sel disalin ke clipboard!`;
-        if (tampilkanAlert) alert(`Berhasil menyalin ${selected.length} sel! Tekan Ctrl+V di Excel atau di baris tujuan.`);
-    });
+        if (statusEl) statusEl.innerHTML = `📋 ${selected.length} sel tersalin! Siap Ctrl+V`;
+        if (tampilkanAlert) alert(`Berhasil menyalin ${selected.length} sel! Klik sel tujuan lalu tekan Ctrl+V.`);
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(hasilCopy);
+    }
 }
 
-document.addEventListener('keydown', function(e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
-        const selected = document.querySelectorAll('.xl-input.xl-selected');
-        if (selected.length >= 1 && startCellExcel && endCellExcel) {
-            if (selected.length === 1 && document.activeElement === selected[0]) {
-                const startSel = selected[0].selectionStart;
-                const endSel = selected[0].selectionEnd;
-                if (startSel !== null && endSel !== null && (endSel - startSel) < selected[0].value.length && (endSel - startSel) > 0) {
-                    return;
-                }
+// Tangkap event 'copy' (Ctrl+C / Klik Kanan Copy) secara langsung
+document.addEventListener('copy', function(e) {
+    const selected = document.querySelectorAll('.xl-input.xl-selected');
+    if (selected.length >= 1 && startCellExcel && endCellExcel) {
+        // Jika hanya 1 sel yang aktif dan sedang menyorot sebagian teks di dalamnya, biarkan copy biasa
+        if (selected.length === 1 && document.activeElement === selected[0]) {
+            const s = selected[0].selectionStart;
+            const end = selected[0].selectionEnd;
+            if (s !== null && end !== null && (end - s) > 0 && (end - s) < selected[0].value.length) {
+                return;
             }
-            e.preventDefault();
-            salinBlokExcel(false);
         }
+
+        const minR = Math.min(startCellExcel.r, endCellExcel.r);
+        const maxR = Math.max(startCellExcel.r, endCellExcel.r);
+        const minC = Math.min(startCellExcel.c, endCellExcel.c);
+        const maxC = Math.max(startCellExcel.c, endCellExcel.c);
+
+        let barisTeks = [];
+        for (let r = minR; r <= maxR; r++) {
+            let kolomTeks = [];
+            for (let c = minC; c <= maxC; c++) {
+                const cell = document.querySelector(`.xl-input[data-row="${r}"][data-col="${c}"]`);
+                kolomTeks.push(cell ? cell.value : '');
+            }
+            barisTeks.push(kolomTeks.join('\t'));
+        }
+
+        e.preventDefault();
+        e.clipboardData.setData('text/plain', barisTeks.join('\n'));
+
+        const statusEl = document.getElementById('xl-status-simpan');
+        if (statusEl) statusEl.innerHTML = `📋 ${selected.length} sel tersalin! Siap Ctrl+V`;
     }
 });
   
