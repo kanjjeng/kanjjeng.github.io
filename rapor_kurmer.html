@@ -140,6 +140,10 @@
       background: #ffffff;
     }
 
+    input[type="checkbox"] {
+      width: auto;
+    }
+
     textarea {
       resize: vertical;
       min-height: 62px;
@@ -207,6 +211,20 @@
       font-weight: 700;
     }
 
+    .rank-pill {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
     .status-saved {
       font-size: 0.82rem;
       color: #16a34a;
@@ -217,20 +235,20 @@
     .rapor-paper {
       background: #ffffff;
       border: 1px solid #94a3b8;
-      padding: 26px 32px;
+      padding: 24px 30px;
       font-family: 'Times New Roman', Times, serif;
       color: #000000;
-      font-size: 11pt;
-      line-height: 1.38;
+      font-size: 10.5pt;
+      line-height: 1.35;
     }
 
     .rapor-title {
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .rapor-title h3 {
-      font-size: 13pt;
+      font-size: 12.5pt;
       text-transform: uppercase;
       margin-bottom: 2px;
     }
@@ -238,7 +256,7 @@
     .rapor-meta {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       font-size: 10.5pt;
     }
 
@@ -250,8 +268,8 @@
     .rapor-table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 12px;
-      font-size: 10.5pt;
+      margin-bottom: 10px;
+      font-size: 10.2pt;
     }
 
     .rapor-table th, .rapor-table td {
@@ -268,7 +286,7 @@
 
     .ttd-table {
       width: 100%;
-      margin-top: 18px;
+      margin-top: 14px;
       text-align: center;
       font-size: 10.5pt;
     }
@@ -438,15 +456,18 @@
 
   <!-- TAB 3: INPUT NILAI & DESKRIPSI -->
   <div id="tab-nilai" class="panel tab-content" style="display:none;">
-    <h2>📝 Input Nilai Semua Mata Pelajaran & Capaian Kompetensi</h2>
+    <h2>📝 Input Nilai Semua Mata Pelajaran, Predikat & Capaian Kompetensi</h2>
 
-    <div class="form-grid" style="background:#f0fdf4; padding:14px; border-radius:12px; border:1px solid #bbf7d0;">
+    <div class="form-grid" style="background:#f0fdf4; padding:14px; border-radius:12px; border:1px solid #bbf7d0; align-items:end;">
       <div>
         <label>Pilih Siswa yang Dinilai:</label>
         <select id="select-student-nilai" onchange="renderGradeForm()"></select>
       </div>
-      <div style="display:flex; align-items:flex-end;">
-        <button class="btn btn-primary" style="width:100%;" onclick="autoGenerateAllDescriptions()">✨ Buat Deskripsi Otomatis dari Nilai</button>
+      <div class="rank-pill" id="student-rank-info">
+        🏆 Rata-rata: - | Peringkat: -
+      </div>
+      <div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="autoGenerateAllDescriptions()">✨ Buat Deskripsi Otomatis dari Nilai</button>
       </div>
     </div>
 
@@ -457,6 +478,7 @@
             <th style="width:45px;">No</th>
             <th style="width:220px;">Mata Pelajaran</th>
             <th style="width:95px;">Nilai (0-100)</th>
+            <th style="width:85px;">Predikat</th>
             <th>Capaian Kompetensi (Otomatis & Bisa Diedit Manual)</th>
           </tr>
         </thead>
@@ -464,7 +486,7 @@
       </table>
     </div>
 
-    <h3 style="font-size:1rem; color:var(--primary); margin:18px 0 10px 0;">📌 Ekstrakurikuler, Ketidakhadiran & Catatan Wali Kelas</h3>
+    <h3 style="font-size:1rem; color:var(--primary); margin:18px 0 10px 0;">📌 Ekstrakurikuler, Ketidakhadiran & Catatan</h3>
     <div class="form-grid">
       <div><label>Ekstrakurikuler 1 & Predikat</label><input type="text" id="ekskul-1" oninput="saveNonAcademic()"></div>
       <div><label>Ekstrakurikuler 2 & Predikat</label><input type="text" id="ekskul-2" oninput="saveNonAcademic()"></div>
@@ -472,18 +494,30 @@
       <div><label>Izin (Hari)</label><input type="number" id="abs-izin" min="0" oninput="saveNonAcademic()"></div>
       <div><label>Tanpa Keterangan / Alpa (Hari)</label><input type="number" id="abs-alpa" min="0" oninput="saveNonAcademic()"></div>
     </div>
-    <div>
-      <label>Catatan Wali Kelas</label>
-      <textarea id="catatan-wali" oninput="saveNonAcademic()"></textarea>
+    <div class="form-grid" style="margin-top:8px;">
+      <div>
+        <label>Catatan Wali Kelas</label>
+        <textarea id="catatan-wali" oninput="saveNonAcademic()"></textarea>
+      </div>
+      <div>
+        <label>Catatan Orang Tua / Wali (Opsional — jika kosong tampil kotak tulis tangan di rapor)</label>
+        <textarea id="catatan-ortu" placeholder="Kosongkan jika diisi tulisan tangan oleh orang tua saat pembagian rapor..." oninput="saveNonAcademic()"></textarea>
+      </div>
     </div>
   </div>
 
   <!-- TAB 4: CETAK & UNDUH RAPOR -->
   <div id="tab-cetak" class="panel tab-content" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <label style="margin:0;">Pilih Siswa:</label>
-        <select id="select-student-cetak" style="width:auto; min-width:240px; font-weight:700;" onchange="renderRaporPreview()"></select>
+      <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="margin:0;">Pilih Siswa:</label>
+          <select id="select-student-cetak" style="width:auto; min-width:240px; font-weight:700;" onchange="renderRaporPreview()"></select>
+        </div>
+        <label style="margin:0; display:inline-flex; align-items:center; gap:6px; cursor:pointer; background:#f8fafc; padding:6px 10px; border:1px solid #cbd5e1; border-radius:8px;">
+          <input type="checkbox" id="toggle-show-rank" checked onchange="renderRaporPreview()">
+          <span>Tampilkan Peringkat / Ranking di Rapor</span>
+        </label>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-word" onclick="exportRaporWord()">📄 Unduh File Word (.doc) F4</button>
@@ -541,42 +575,43 @@
     },
     classes: {
       "1": [
-        { id: "s1_1", nisn: "0181001", name: "Ahmad Fauzan", nick: "Fauzan", jk: "L", pob: "Bangkalan", dob: "14 Maret 2019", parent: "H. Sulaiman", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 1, alpa: 0, note: "Ananda menunjukkan semangat belajar membaca permulaan yang sangat baik." }
+        { id: "s1_1", nisn: "0181001", name: "Ahmad Fauzan", nick: "Fauzan", jk: "L", pob: "Bangkalan", dob: "14 Maret 2019", parent: "H. Sulaiman", grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 1, alpa: 0, note: "Ananda menunjukkan semangat belajar membaca permulaan yang sangat baik.", parentNote: "" }
       ],
       "2": [
-        { id: "s2_1", nisn: "0172001", name: "Moh. Rizky Pratama", nick: "Rizky", jk: "L", pob: "Bangkalan", dob: "21 Juli 2018", parent: "Abdullah", grades: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Pertahankan kedisiplinan dan keaktifan dalam diskusi kelompok." }
+        { id: "s2_1", nisn: "0172001", name: "Moh. Rizky Pratama", nick: "Rizky", jk: "L", pob: "Bangkalan", dob: "21 Juli 2018", parent: "Abdullah", grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka Siaga (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Pertahankan kedisiplinan dan keaktifan dalam diskusi kelompok.", parentNote: "" }
       ],
       "3": [
-        { id: "s3_1", nisn: "0163001", name: "Nurul Hidayah", nick: "Nurul", jk: "P", pob: "Bangkalan", dob: "09 Januari 2017", parent: "Hasan Basri", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Ananda sangat antusias dalam pelajaran IPAS dan Bahasa Indonesia." }
+        { id: "s3_1", nisn: "0163001", name: "Nurul Hidayah", nick: "Nurul", jk: "P", pob: "Bangkalan", dob: "09 Januari 2017", parent: "Hasan Basri", grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Ananda sangat antusias dalam pelajaran IPAS dan Bahasa Indonesia.", parentNote: "" }
       ],
       "4": [
-        { id: "s4_1", nisn: "0154001", name: "Abdul Rahman", nick: "Rahman", jk: "L", pob: "Bangkalan", dob: "17 Agustus 2016", parent: "M. Syafi'i", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "-", sakit: 1, izin: 0, alpa: 0, note: "Tingkatkan ketelitian dalam mengerjakan soal cerita Matematika." }
+        { id: "s4_1", nisn: "0154001", name: "Abdul Rahman", nick: "Rahman", jk: "L", pob: "Bangkalan", dob: "17 Agustus 2016", parent: "M. Syafi'i", grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "-", sakit: 1, izin: 0, alpa: 0, note: "Tingkatkan ketelitian dalam mengerjakan soal cerita Matematika.", parentNote: "" }
       ],
       "5": [
         {
           id: "s5_1", nisn: "0145001", name: "Aisyah Putri Ramadhani", nick: "Aisyah", jk: "P", pob: "Bangkalan", dob: "10 Mei 2015", parent: "Ahmad Subairi",
           grades: { pai: 90, pp: 88, bind: 86, mtk: 82, ipas: 89, pjok: 87, seni: 91, bing: 85, mulok: 88 },
-          desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "Seni Baca Al-Qur'an (Baik)",
+          predicates: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "Seni Baca Al-Qur'an (Baik)",
           sakit: 1, izin: 0, alpa: 0,
-          note: "Ananda menunjukkan capaian belajar yang sangat baik dan aktif membantu teman dalam kegiatan kelompok."
+          note: "Ananda menunjukkan capaian belajar yang sangat baik dan aktif membantu teman dalam kegiatan kelompok.",
+          parentNote: ""
         },
         {
           id: "s5_2", nisn: "0145002", name: "Muhammad Zainul Arifin", nick: "Zainul", jk: "L", pob: "Bangkalan", dob: "24 November 2015", parent: "Kholilur Rahman",
           grades: { pai: 85, pp: 84, bind: 80, mtk: 78, ipas: 83, pjok: 90, seni: 84, bing: 79, mulok: 86 },
-          desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "Olahraga Atletik (Sangat Baik)",
+          predicates: {}, desc: {}, ekskul1: "Pramuka Penggalang (Baik)", ekskul2: "Olahraga Atletik (Sangat Baik)",
           sakit: 0, izin: 1, alpa: 0,
-          note: "Pertahankan semangat belajar dan tingkatkan latihan pemahaman bacaan serta operasi pecahan."
+          note: "Pertahankan semangat belajar dan tingkatkan latihan pemahaman bacaan serta operasi pecahan.",
+          parentNote: ""
         }
       ],
       "6": [
-        { id: "s6_1", nisn: "0136001", name: "Fatimatuz Zahra", nick: "Zahra", jk: "P", pob: "Bangkalan", dob: "03 Februari 2014", parent: "H. Mansur", grades: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Persiapkan diri dengan baik menuju jenjang pendidikan berikutnya." }
+        { id: "s6_1", nisn: "0136001", name: "Fatimatuz Zahra", nick: "Zahra", jk: "P", pob: "Bangkalan", dob: "03 Februari 2014", parent: "H. Mansur", grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka Penggalang (Sangat Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0, note: "Persiapkan diri dengan baik menuju jenjang pendidikan berikutnya.", parentNote: "" }
       ]
     }
   };
 
   let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultData));
 
-  // Pastikan struktur wali kelas per kelas selalu tersedia (migrasi otomatis dari data versi lama)
   function ensureTeachersStructure() {
     if (!appData.school) appData.school = JSON.parse(JSON.stringify(defaultData.school));
     if (!appData.school.teachers) {
@@ -614,12 +649,71 @@
     return "Fase C";
   }
 
+  function getAutoPredicate(score) {
+    const n = parseInt(score);
+    if (isNaN(n)) return "";
+    if (n >= 88) return "A";
+    if (n >= 75) return "B";
+    if (n >= 60) return "C";
+    return "D";
+  }
+
   function makeAutoDesc(score, topic) {
     const n = parseInt(score);
     if (isNaN(n)) return "";
     if (n >= 88) return `Menunjukkan penguasaan yang sangat baik dalam ${topic}, serta mampu menerapkannya secara mandiri.`;
     if (n >= 75) return `Menunjukkan penguasaan yang baik dalam ${topic}, dan terus berkembang dalam ketelitian.`;
     return `Mulai memahami ${topic}, namun masih memerlukan bimbingan dan latihan lebih lanjut.`;
+  }
+
+  function getStudentStats(kelas, studentId) {
+    const list = appData.classes[kelas] || [];
+    const subjects = getSubjectsByClass(kelas);
+
+    const scoredList = list.map(st => {
+      let total = 0;
+      let count = 0;
+      subjects.forEach(sub => {
+        const val = parseFloat(st.grades ? st.grades[sub.id] : NaN);
+        if (!isNaN(val)) {
+          total += val;
+          count++;
+        }
+      });
+      return {
+        id: st.id,
+        total: total,
+        count: count,
+        avg: count > 0 ? total / count : -1
+      };
+    });
+
+    const ranked = scoredList
+      .filter(item => item.count > 0)
+      .sort((a, b) => b.avg - a.avg || b.total - a.total);
+
+    const current = scoredList.find(item => item.id === studentId);
+    if (!current || current.count === 0) {
+      return { total: 0, avg: "-", rank: "-", totalRanked: ranked.length };
+    }
+
+    // Kompetisi ranking standar (nilai rata-rata sama mendapat peringkat sama)
+    let rankNum = 1;
+    for (let i = 0; i < ranked.length; i++) {
+      if (i > 0 && ranked[i].avg < ranked[i - 1].avg) {
+        rankNum = i + 1;
+      }
+      if (ranked[i].id === studentId) {
+        break;
+      }
+    }
+
+    return {
+      total: current.total,
+      avg: current.avg.toFixed(1),
+      rank: rankNum,
+      totalRanked: ranked.length
+    };
   }
 
   function openTab(tabId, btn) {
@@ -672,7 +766,6 @@
     appData.school.principal = document.getElementById("sch-principal").value;
     appData.school.principalNip = document.getElementById("sch-principal-nip").value;
 
-    // Simpan Wali Kelas & NIP khusus untuk kelas yang sedang aktif
     appData.school.teachers[k] = {
       name: document.getElementById("sch-teacher").value,
       nip: document.getElementById("sch-teacher-nip").value
@@ -746,7 +839,6 @@
         const sheet = workbook.Sheets[workbook.SheetNames[0]];
         const rawMatrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
 
-        // Cari baris header utama Dapodik
         let headerRowIdx = 0;
         for (let i = 0; i < Math.min(10, rawMatrix.length); i++) {
           const rowStr = rawMatrix[i].join(" ").toLowerCase();
@@ -760,11 +852,9 @@
         const mainRow = rawMatrix[headerRowIdx] || [];
         const subRow = rawMatrix[headerRowIdx + 1] || [];
 
-        // Cek apakah Dapodik memakai sub-header (baris bawah berisi "Nama" untuk Ayah/Ibu)
         const hasSubHeader = subRow.some(c => String(c).toLowerCase().trim() === "nama");
         const dataStartIdx = hasSubHeader ? headerRowIdx + 2 : headerRowIdx + 1;
 
-        // Gabungkan label header atas & bawah agar kolom Ayah/Ibu terbaca akurat
         const mergedHeaders = mainRow.map((col, idx) => {
           const top = String(topRow[idx] || "").trim();
           const main = String(col || "").trim();
@@ -797,7 +887,6 @@
     reader.readAsArrayBuffer(file);
   }
 
-  // Mengubah nomor seri tanggal Excel/Google Sheets (mis. 42298.29) menjadi format "21 Oktober 2015"
   function formatExcelDate(val) {
     if (!val || val === "-") return "-";
     const str = String(val).trim();
@@ -819,7 +908,6 @@
     return str;
   }
 
-  // Pemetaan Otomatis Kolom Dapodik & Google Sheets
   function processImportedRows(rows) {
     const activeK = document.getElementById("active-kelas").value;
     let importedCount = 0;
@@ -877,13 +965,15 @@
         dob: dob,
         parent: parent,
         grades: {},
+        predicates: {},
         desc: {},
         ekskul1: "Pramuka (Baik)",
         ekskul2: "-",
         sakit: 0,
         izin: 0,
         alpa: 0,
-        note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah."
+        note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah.",
+        parentNote: ""
       });
       importedCount++;
     });
@@ -955,8 +1045,9 @@
       pob: document.getElementById("m-pob").value.trim() || "-",
       dob: document.getElementById("m-dob").value.trim() || "-",
       parent: document.getElementById("m-parent").value.trim() || "-",
-      grades: {}, desc: {}, ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
-      note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah."
+      grades: {}, predicates: {}, desc: {}, ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
+      note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah.",
+      parentNote: ""
     });
 
     ["m-nisn", "m-name", "m-nick", "m-pob", "m-dob", "m-parent"].forEach(id => document.getElementById(id).value = "");
@@ -976,9 +1067,10 @@
       if (cols.length === 1 && cols[0]) {
         appData.classes[k].push({
           id: "p_" + Date.now() + "_" + i, nisn: "-", name: cols[0], nick: cols[0].split(" ")[0],
-          jk: "L", pob: "-", dob: "-", parent: "-", grades: {}, desc: {},
+          jk: "L", pob: "-", dob: "-", parent: "-", grades: {}, predicates: {}, desc: {},
           ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
-          note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah."
+          note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah.",
+          parentNote: ""
         });
         added++;
       } else if (cols.length >= 2) {
@@ -992,9 +1084,10 @@
           pob: cols[4] || "-",
           dob: cols[5] || "-",
           parent: cols[6] || "-",
-          grades: {}, desc: {},
+          grades: {}, predicates: {}, desc: {},
           ekskul1: "Pramuka (Baik)", ekskul2: "-", sakit: 0, izin: 0, alpa: 0,
-          note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah."
+          note: "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah.",
+          parentNote: ""
         });
         added++;
       }
@@ -1040,17 +1133,38 @@
     if (list.some(s => s.id === curCetak)) selCetak.value = curCetak;
   }
 
+  function updateRankBadge() {
+    const k = document.getElementById("active-kelas").value;
+    const stId = document.getElementById("select-student-nilai").value;
+    const badge = document.getElementById("student-rank-info");
+    if (!stId) {
+      badge.textContent = "🏆 Rata-rata: - | Peringkat: -";
+      return;
+    }
+    const stats = getStudentStats(k, stId);
+    if (stats.avg === "-") {
+      badge.textContent = "🏆 Rata-rata: - | Peringkat: Belum ada nilai";
+    } else {
+      badge.textContent = `🏆 Rata-rata: ${stats.avg} | Peringkat ke-${stats.rank} dari ${stats.totalRanked} siswa`;
+    }
+  }
+
   function renderGradeForm() {
     const k = document.getElementById("active-kelas").value;
     const stId = document.getElementById("select-student-nilai").value;
     const st = (appData.classes[k] || []).find(s => s.id === stId);
     const tbody = document.getElementById("grade-table-body");
     tbody.innerHTML = "";
+    updateRankBadge();
     if (!st) return;
+
+    if (!st.predicates) st.predicates = {};
 
     const subjects = getSubjectsByClass(k);
     subjects.forEach((sub, idx) => {
       const val = st.grades[sub.id] !== undefined ? st.grades[sub.id] : "";
+      const autoPred = val !== "" ? getAutoPredicate(val) : "";
+      const predText = st.predicates[sub.id] !== undefined && st.predicates[sub.id] !== "" ? st.predicates[sub.id] : autoPred;
       const autoText = val !== "" ? makeAutoDesc(val, sub.topic) : "";
       const descText = st.desc[sub.id] !== undefined && st.desc[sub.id] !== "" ? st.desc[sub.id] : autoText;
 
@@ -1059,6 +1173,7 @@
         <td style="text-align:center;">${idx + 1}</td>
         <td><b>${sub.name}</b></td>
         <td><input type="number" min="0" max="100" value="${val}" oninput="updateGrade('${sub.id}', this.value, '${sub.topic.replace(/'/g, "\\'")}')"></td>
+        <td><input type="text" id="pred-${sub.id}" maxlength="4" style="text-align:center; font-weight:700;" value="${predText}" placeholder="A/B/C" oninput="updatePredicate('${sub.id}', this.value)"></td>
         <td><textarea id="desc-${sub.id}" oninput="updateDesc('${sub.id}', this.value)">${descText}</textarea></td>
       `;
       tbody.appendChild(tr);
@@ -1070,6 +1185,7 @@
     document.getElementById("abs-izin").value = st.izin || 0;
     document.getElementById("abs-alpa").value = st.alpa || 0;
     document.getElementById("catatan-wali").value = st.note || "";
+    document.getElementById("catatan-ortu").value = st.parentNote || "";
   }
 
   function updateGrade(subId, val, topic) {
@@ -1077,11 +1193,28 @@
     const stId = document.getElementById("select-student-nilai").value;
     const st = appData.classes[k].find(s => s.id === stId);
     if (!st) return;
+    if (!st.predicates) st.predicates = {};
 
     st.grades[subId] = val === "" ? "" : parseInt(val);
+    const pred = getAutoPredicate(val);
+    st.predicates[subId] = pred;
+    document.getElementById("pred-" + subId).value = pred;
+
     const generated = makeAutoDesc(val, topic);
     st.desc[subId] = generated;
     document.getElementById("desc-" + subId).value = generated;
+
+    persistData();
+    updateRankBadge();
+  }
+
+  function updatePredicate(subId, val) {
+    const k = document.getElementById("active-kelas").value;
+    const stId = document.getElementById("select-student-nilai").value;
+    const st = appData.classes[k].find(s => s.id === stId);
+    if (!st) return;
+    if (!st.predicates) st.predicates = {};
+    st.predicates[subId] = val.trim().toUpperCase();
     persistData();
   }
 
@@ -1097,10 +1230,14 @@
     const stId = document.getElementById("select-student-nilai").value;
     const st = appData.classes[k].find(s => s.id === stId);
     if (!st) return;
+    if (!st.predicates) st.predicates = {};
 
     getSubjectsByClass(k).forEach(sub => {
       const val = st.grades[sub.id];
-      if (val !== undefined && val !== "") st.desc[sub.id] = makeAutoDesc(val, sub.topic);
+      if (val !== undefined && val !== "") {
+        st.predicates[sub.id] = getAutoPredicate(val);
+        st.desc[sub.id] = makeAutoDesc(val, sub.topic);
+      }
     });
     persistData();
     renderGradeForm();
@@ -1118,6 +1255,7 @@
     st.izin = parseInt(document.getElementById("abs-izin").value) || 0;
     st.alpa = parseInt(document.getElementById("abs-alpa").value) || 0;
     st.note = document.getElementById("catatan-wali").value;
+    st.parentNote = document.getElementById("catatan-ortu").value;
     persistData();
   }
 
@@ -1151,10 +1289,15 @@
     const namaWali = wali.name && wali.name.trim() !== "" ? wali.name : "( .................................... )";
     const nipWali = wali.nip && wali.nip.trim() !== "" ? wali.nip : "-";
     const subjects = getSubjectsByClass(k);
+    const stats = getStudentStats(k, st.id);
+    const showRank = document.getElementById("toggle-show-rank") ? document.getElementById("toggle-show-rank").checked : true;
 
     let rowsHTML = "";
     subjects.forEach((sub, idx) => {
       const nilai = st.grades[sub.id] !== undefined && st.grades[sub.id] !== "" ? st.grades[sub.id] : "-";
+      const predikat = (st.predicates && st.predicates[sub.id] && st.predicates[sub.id] !== "")
+        ? st.predicates[sub.id]
+        : (nilai !== "-" ? getAutoPredicate(nilai) : "-");
       const deskripsi = (st.desc[sub.id] && st.desc[sub.id] !== "")
         ? st.desc[sub.id]
         : (nilai !== "-" ? makeAutoDesc(nilai, sub.topic) : "-");
@@ -1164,10 +1307,22 @@
           <td style="text-align:center;">${idx + 1}</td>
           <td>${sub.name}</td>
           <td style="text-align:center; font-weight:bold;">${nilai}</td>
+          <td style="text-align:center; font-weight:bold;">${predikat}</td>
           <td>${deskripsi}</td>
         </tr>
       `;
     });
+
+    const rankRowHTML = showRank ? `
+      <tr>
+        <td colspan="2" style="font-weight:bold;">Jumlah Nilai / Rata-Rata</td>
+        <td colspan="3"><b>${stats.avg !== "-" ? `${stats.total} (Rata-rata: ${stats.avg})` : "-"}</b></td>
+      </tr>
+      <tr>
+        <td colspan="2" style="font-weight:bold;">Peringkat Kelas</td>
+        <td colspan="3"><b>${stats.rank !== "-" ? `Peringkat ke-${stats.rank} dari ${stats.totalRanked} siswa` : "-"}</b></td>
+      </tr>
+    ` : "";
 
     area.innerHTML = `
       <div class="rapor-title">
@@ -1198,19 +1353,23 @@
         <thead>
           <tr>
             <th style="width:35px;">No</th>
-            <th style="width:230px;">Mata Pelajaran</th>
-            <th style="width:72px;">Nilai Akhir</th>
+            <th style="width:215px;">Mata Pelajaran</th>
+            <th style="width:65px;">Nilai Akhir</th>
+            <th style="width:62px;">Predikat</th>
             <th>Capaian Kompetensi</th>
           </tr>
         </thead>
-        <tbody>${rowsHTML}</tbody>
+        <tbody>
+          ${rowsHTML}
+          ${rankRowHTML}
+        </tbody>
       </table>
 
       <table class="rapor-table">
         <thead>
           <tr>
             <th style="width:35px;">No</th>
-            <th style="width:230px;">Kegiatan Ekstrakurikuler</th>
+            <th style="width:215px;">Kegiatan Ekstrakurikuler</th>
             <th>Keterangan / Predikat</th>
           </tr>
         </thead>
@@ -1220,7 +1379,7 @@
         </tbody>
       </table>
 
-      <div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:14px; margin-bottom:12px;">
+      <div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:12px; margin-bottom:10px;">
         <table class="rapor-table" style="margin:0;">
           <thead><tr><th colspan="2">Ketidakhadiran</th></tr></thead>
           <tbody>
@@ -1232,9 +1391,14 @@
 
         <table class="rapor-table" style="margin:0;">
           <thead><tr><th>Catatan Wali Kelas</th></tr></thead>
-          <tbody><tr><td style="height:70px;">${st.note || "-"}</td></tr></tbody>
+          <tbody><tr><td style="height:64px;">${st.note || "-"}</td></tr></tbody>
         </table>
       </div>
+
+      <table class="rapor-table" style="margin-bottom:10px;">
+        <thead><tr><th>Tanggapan / Catatan Orang Tua / Wali</th></tr></thead>
+        <tbody><tr><td style="height:46px;">${st.parentNote && st.parentNote.trim() !== "" ? st.parentNote : "&nbsp;"}</td></tr></tbody>
+      </table>
 
       <table class="ttd-table">
         <tr>
@@ -1258,7 +1422,7 @@
       <head><meta charset='utf-8'><title>Rapor_${st.name}</title>
       <style>
         @page { size: 21.5cm 33.0cm; margin: 1.2cm 1.5cm; }
-        body { font-family: 'Times New Roman', serif; font-size: 10.5pt; }
+        body { font-family: 'Times New Roman', serif; font-size: 10.2pt; }
         table { border-collapse: collapse; width: 100%; }
         .rapor-table th, .rapor-table td { border: 1px solid #000; padding: 4px 6px; }
         .rapor-table th { background: #e2e8f0; }
