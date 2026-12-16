@@ -2224,6 +2224,442 @@
     syncGoogleSheet();
   }
 </script>
+<!-- ============================================================
+     TAMBAHAN: BUKU NILAI MODEL EXCEL PER SEMESTER (HARIAN, PTS, PAS)
+============================================================ -->
+<style>
+  .excel-wrapper { background: #fff; border: 1px solid #d1d5db; border-radius: 12px; padding: 20px; margin: 25px auto; max-width: 1200px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); font-family: 'Inter', Arial, sans-serif; }
+  .excel-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; background: #f0fdf4; padding: 15px; border-radius: 10px; border: 1px solid #bbf7d0; margin-bottom: 15px; }
+  .excel-field { display: flex; flex-direction: column; gap: 5px; min-width: 140px; flex: 1; }
+  .excel-field label { font-size: 11px; font-weight: bold; color: #0f5c40; text-transform: uppercase; }
+  .excel-field select { padding: 8px 10px; border: 1px solid #9ca3af; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fff; outline: none; }
+  .excel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; justify-content: space-between; }
+  .btn-xl { padding: 8px 14px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+  .btn-xl:hover { opacity: 0.9; }
+  .xl-scroll { overflow-x: auto; border: 1px solid #9ca3af; max-height: 550px; }
+  .xl-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1100px; }
+  .xl-table th { background: #0f5c40; color: #fff; border: 1px solid #0b4630; padding: 8px 6px; text-align: center; position: sticky; top: 0; z-index: 2; font-size: 12px; }
+  .xl-table th.sub-th { background: #157347; top: 31px; font-size: 11px; }
+  .xl-table td { border: 1px solid #cbd5e1; padding: 0; height: 34px; }
+  .xl-table tr:nth-child(even) { background: #f8fafc; }
+  .xl-table tr:hover { background: #ecfdf5; }
+  .xl-cell-no { text-align: center; font-weight: bold; background: #f1f5f9; width: 40px; color: #475569; }
+  .xl-cell-nama { padding: 0 10px !important; font-weight: 600; white-space: nowrap; position: sticky; left: 0; background: inherit; z-index: 1; border-right: 2px solid #94a3b8 !important; }
+  .xl-input { width: 100%; height: 34px; border: none; background: transparent; text-align: center; font-size: 13px; font-weight: 600; color: #111; outline: none; }
+  .xl-input:focus { background: #fef9c3; box-shadow: inset 0 0 0 2px #0f5c40; }
+  .xl-input::-webkit-outer-spin-button, .xl-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .xl-calc { text-align: center; font-weight: bold; background: #f0fdf4; color: #0f5c40; width: 65px; }
+  .xl-final { text-align: center; font-weight: 800; background: #dcfce7; color: #14532d; width: 75px; font-size: 14px; }
+  .xl-bobot-bar { display: flex; gap: 12px; align-items: center; font-size: 12px; background: #fffbeb; border: 1px solid #fde68a; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .xl-bobot-bar input { width: 48px; padding: 3px; text-align: center; border: 1px solid #d97706; border-radius: 4px; font-weight: bold; }
+</style>
 
+<div class="excel-wrapper" id="modul-buku-nilai-excel">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+    <div>
+      <h3 style="margin:0; color:#0f5c40; font-size:1.2rem;">📊 Buku Nilai Lengkap Model Excel (Harian, Tugas, STS/PTS, SAS/PAS)</h3>
+      <p style="margin:3px 0 0 0; font-size:0.85rem; color:#555;">Tersimpan otomatis per Tahun Ajaran &amp; Semester — mendukung tombol panah keyboard dan <b>Ctrl+V</b> langsung dari Excel.</p>
+    </div>
+    <span id="xl-status-simpan" style="font-size:12px; font-weight:bold; color:#0f5c40; background:#e8f5e9; padding:6px 12px; border-radius:20px;">
+      ✔ Siap digunakan
+    </span>
+  </div>
+
+  <!-- FILTER TAHUN AJARAN, SEMESTER, KELAS, MAPEL -->
+  <div class="excel-toolbar">
+    <div class="excel-field">
+      <label>Tahun Ajaran</label>
+      <select id="xl-ta" onchange="muatSheetExcel()">
+        <option value="2025/2026">2025/2026</option>
+        <option value="2026/2027" selected>2026/2027</option>
+        <option value="2027/2028">2027/2028</option>
+      </select>
+    </div>
+    <div class="excel-field">
+      <label>Semester</label>
+      <select id="xl-semester" onchange="muatSheetExcel()">
+        <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
+        <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
+      </select>
+    </div>
+    <div class="excel-field">
+      <label>Pilih Kelas</label>
+      <select id="xl-kelas" onchange="muatSheetExcel()">
+        <option value="1">Kelas 1</option>
+        <option value="2">Kelas 2</option>
+        <option value="3">Kelas 3</option>
+        <option value="4">Kelas 4</option>
+        <option value="5" selected>Kelas 5</option>
+        <option value="6">Kelas 6</option>
+      </select>
+    </div>
+    <div class="excel-field" style="flex:1.5;">
+      <label>Mata Pelajaran</label>
+      <select id="xl-mapel" onchange="muatSheetExcel()">
+        <option value="Pendidikan Agama Islam dan Budi Pekerti">Pendidikan Agama Islam dan Budi Pekerti</option>
+        <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+        <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+        <option value="Matematika">Matematika (KKM 65)</option>
+        <option value="IPAS">IPAS</option>
+        <option value="PJOK">PJOK</option>
+        <option value="Seni Rupa">Seni Rupa</option>
+        <option value="Seni Musik">Seni Musik</option>
+        <option value="Bahasa Inggris">Bahasa Inggris</option>
+        <option value="Bahasa Madura">Bahasa Madura</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- PENGATURAN BOBOT RUMUS NILAI AKHIR -->
+  <div class="xl-bobot-bar">
+    <strong>🧮 Bobot Nilai Akhir:</strong>
+    <span>Harian &amp; Tugas: <input type="number" id="bobot-harian" value="50" onchange="hitungSemuaBarisExcel()">%</span>
+    <span>STS / PTS: <input type="number" id="bobot-pts" value="25" onchange="hitungSemuaBarisExcel()">%</span>
+    <span>SAS / PAS: <input type="number" id="bobot-pas" value="25" onchange="hitungSemuaBarisExcel()">%</span>
+    <span style="color:#666; font-style:italic;">(Jika kolom PTS kosong, otomatis dibagi proporsional antara Harian &amp; PAS)</span>
+  </div>
+
+  <!-- TOMBOL AKSI -->
+  <div class="excel-actions">
+    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+      <button type="button" class="btn-xl" style="background:#0f5c40;" onclick="simpanSheetExcel(true)">
+        💾 Simpan Nilai Semester Ini
+      </button>
+      <button type="button" class="btn-xl" style="background:#1d6f42;" onclick="exportSheetKeExcel()">
+        📥 Download Excel (.xls)
+      </button>
+      <button type="button" class="btn-xl" style="background:#0284c7;" onclick="muatSheetExcel()">
+        🔄 Segarkan Daftar Siswa
+      </button>
+    </div>
+    <div style="font-size:12px; color:#555;">
+      💡 Klik sel lalu tekan <b>Panah Keyboard</b> untuk pindah atau <b>Ctrl+V</b> untuk tempel dari Excel.
+    </div>
+  </div>
+
+  <!-- TABEL GRID ALA EXCEL -->
+  <div class="xl-scroll">
+    <table class="xl-table" id="tabel-sheet-excel">
+      <thead>
+        <tr>
+          <th rowspan="2" style="width:40px;">NO</th>
+          <th rowspan="2" style="min-width:210px; text-align:left; padding-left:10px; position:sticky; left:0; z-index:3;">NAMA SISWA</th>
+          <th colspan="4">NILAI HARIAN (UH / FORMATIF)</th>
+          <th colspan="2">TUGAS / PR</th>
+          <th rowspan="2" style="width:65px;">RATA<br>HARIAN</th>
+          <th rowspan="2" style="width:65px;">NILAI<br>STS/PTS</th>
+          <th rowspan="2" style="width:65px;">NILAI<br>SAS/PAS</th>
+          <th rowspan="2" style="width:75px; background:#0b4630;">NILAI<br>AKHIR</th>
+          <th rowspan="2" style="width:85px;">KET.<br>KKM</th>
+        </tr>
+        <tr>
+          <th class="sub-th">UH 1</th>
+          <th class="sub-th">UH 2</th>
+          <th class="sub-th">UH 3</th>
+          <th class="sub-th">UH 4</th>
+          <th class="sub-th">TGS 1</th>
+          <th class="sub-th">TGS 2</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-sheet-excel"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const KOLOM_EXCEL = ['uh1', 'uh2', 'uh3', 'uh4', 'tgs1', 'tgs2', 'pts', 'pas'];
+let timerSimpanExcel = null;
+
+function getKodeSekolahExcel() {
+    const p = new URLSearchParams(window.location.search);
+    return p.get('sekolah') || 'sdn_bandang_laok_3';
+}
+
+function getKeyStorageExcel() {
+    const sek = getKodeSekolahExcel();
+    const ta = document.getElementById('xl-ta').value.replace('/', '_');
+    const sem = document.getElementById('xl-semester').value.replace(/[^a-zA-Z0-9]/g, '_');
+    const kelas = document.getElementById('xl-kelas').value;
+    const mapel = document.getElementById('xl-mapel').value.replace(/[^a-zA-Z0-9]/g, '_');
+    return `BukuNilaiExcel_${sek}_${ta}_${sem}_Kls${kelas}_${mapel}`;
+}
+
+// Mengambil daftar siswa otomatis dari appData (sistem rapor_kurmer.html)
+function ambilDaftarSiswaUntukExcel(kelasVal) {
+    let list = [];
+    if (typeof appData !== 'undefined' && appData) {
+        // Cek beberapa kemungkinan struktur array siswa di appData
+        const sumber = appData.students || appData.siswa || (appData.classes && appData.classes[kelasVal]) || [];
+        if (Array.isArray(sumber)) {
+            list = sumber.filter(s => {
+                if (!s.kelas && !s.class) return true;
+                const k = String(s.kelas || s.class).replace(/[^0-9]/g, '');
+                return k === String(kelasVal);
+            });
+        }
+    }
+    // Cadangan: ambil dari dropdown pilih siswa di atas jika ada
+    if (list.length === 0) {
+        const selectSiswaUtama = document.querySelector('select[id*="student"], select[id*="siswa"]');
+        if (selectSiswaUtama && selectSiswaUtama.options.length > 0) {
+            Array.from(selectSiswaUtama.options).forEach((opt, idx) => {
+                if (opt.value) {
+                    const namaBersih = opt.text.replace(/^\d+\.\s*/, '').split('(')[0].trim();
+                    list.push({ nisn: opt.value || ('ID_' + idx), nama: namaBersih });
+                }
+            });
+        }
+    }
+    return list;
+}
+
+function muatSheetExcel() {
+    const kelas = document.getElementById('xl-kelas').value;
+    const tbody = document.getElementById('tbody-sheet-excel');
+    const statusEl = document.getElementById('xl-status-simpan');
+    const daftarSiswa = ambilDaftarSiswaUntukExcel(kelas);
+
+    if (daftarSiswa.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="13" style="text-align:center; padding:25px; color:#d97706;">Belum ada data siswa di Kelas ${kelas}. Pastikan data siswa sudah dimuat atau klik tombol <b>Segarkan Daftar Siswa</b>.</td></tr>`;
+        return;
+    }
+
+    const storageKey = getKeyStorageExcel();
+    const savedData = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    const nilaiSiswaMap = savedData.siswa || {};
+
+    if (savedData.bobot) {
+        document.getElementById('bobot-harian').value = savedData.bobot.harian ?? 50;
+        document.getElementById('bobot-pts').value = savedData.bobot.pts ?? 25;
+        document.getElementById('bobot-pas').value = savedData.bobot.pas ?? 25;
+    }
+
+    let html = '';
+    daftarSiswa.forEach((s, rIdx) => {
+        const idSiswa = String(s.nisn || s.nis || s.id || rIdx);
+        const namaSiswa = s.nama || s.name || 'Siswa ' + (rIdx + 1);
+        const d = nilaiSiswaMap[idSiswa] || {};
+
+        html += `<tr data-id="${idSiswa}" data-nama="${namaSiswa}">`;
+        html += `<td class="xl-cell-no">${rIdx + 1}</td>`;
+        html += `<td class="xl-cell-nama">${namaSiswa.toUpperCase()}</td>`;
+
+        KOLOM_EXCEL.forEach((kol, cIdx) => {
+            const val = (d[kol] !== undefined && d[kol] !== '') ? d[kol] : '';
+            html += `<td><input type="number" min="0" max="100" class="xl-input" data-row="${rIdx}" data-col="${cIdx}" data-key="${kol}" value="${val}" oninput="onInputSelExcel(this)"></td>`;
+        });
+
+        html += `<td class="xl-calc" id="xl-rata-${rIdx}">-</td>`;
+        html += `<td class="xl-final" id="xl-akhir-${rIdx}">-</td>`;
+        html += `<td style="text-align:center; font-size:11px; font-weight:bold;" id="xl-ket-${rIdx}">-</td>`;
+        html += `</tr>`;
+    });
+
+    tbody.innerHTML = html;
+    hitungSemuaBarisExcel();
+
+    statusEl.innerHTML = savedData.updatedAt
+        ? `✔ Data semester dimuat (Bisa diedit kapan saja)`
+        : `📝 Sheet baru siap diisi`;
+}
+
+function onInputSelExcel(inp) {
+    const rIdx = parseInt(inp.getAttribute('data-row'));
+    hitungBarisExcel(rIdx);
+
+    clearTimeout(timerSimpanExcel);
+    document.getElementById('xl-status-simpan').innerHTML = "⏳ Menyimpan otomatis...";
+    timerSimpanExcel = setTimeout(() => simpanSheetExcel(false), 1000);
+}
+
+function hitungBarisExcel(rIdx) {
+    const tr = document.querySelector(`#tbody-sheet-excel tr:nth-child(${rIdx + 1})`);
+    if (!tr) return;
+
+    const getVal = (key) => {
+        const el = tr.querySelector(`input[data-key="${key}"]`);
+        return (el && el.value !== '') ? parseFloat(el.value) : null;
+    };
+
+    const komponenHarian = ['uh1', 'uh2', 'uh3', 'uh4', 'tgs1', 'tgs2']
+        .map(getVal)
+        .filter(v => v !== null && !isNaN(v));
+
+    const rataHarian = komponenHarian.length > 0
+        ? (komponenHarian.reduce((a, b) => a + b, 0) / komponenHarian.length)
+        : null;
+
+    const pts = getVal('pts');
+    const pas = getVal('pas');
+
+    document.getElementById(`xl-rata-${rIdx}`).innerText = rataHarian !== null ? rataHarian.toFixed(1) : '-';
+
+    const bHarian = parseFloat(document.getElementById('bobot-harian').value) || 0;
+    const bPts = parseFloat(document.getElementById('bobot-pts').value) || 0;
+    const bPas = parseFloat(document.getElementById('bobot-pas').value) || 0;
+
+    let totalSkor = 0;
+    let totalBobot = 0;
+
+    if (rataHarian !== null) { totalSkor += rataHarian * bHarian; totalBobot += bHarian; }
+    if (pts !== null) { totalSkor += pts * bPts; totalBobot += bPts; }
+    if (pas !== null) { totalSkor += pas * bPas; totalBobot += bPas; }
+
+    const elAkhir = document.getElementById(`xl-akhir-${rIdx}`);
+    const elKet = document.getElementById(`xl-ket-${rIdx}`);
+
+    if (totalBobot > 0) {
+        const nilaiAkhir = Math.round(totalSkor / totalBobot);
+        elAkhir.innerText = nilaiAkhir;
+
+        const mapel = document.getElementById('xl-mapel').value.toLowerCase();
+        const kkm = mapel.includes('matematika') ? 65 : 70;
+
+        elKet.innerHTML = (nilaiAkhir >= kkm)
+            ? `<span style="color:#0f5c40;">Tuntas</span>`
+            : `<span style="color:#dc2626;">Remedial</span>`;
+    } else {
+        elAkhir.innerText = '-';
+        elKet.innerText = '-';
+    }
+}
+
+function hitungSemuaBarisExcel() {
+    const rows = document.querySelectorAll('#tbody-sheet-excel tr[data-id]');
+    rows.forEach((_, idx) => hitungBarisExcel(idx));
+}
+
+function simpanSheetExcel(tampilkanAlert = false) {
+    const storageKey = getKeyStorageExcel();
+    const rows = document.querySelectorAll('#tbody-sheet-excel tr[data-id]');
+    if (rows.length === 0) return;
+
+    const dataSiswa = {};
+    rows.forEach((tr, rIdx) => {
+        const idSiswa = tr.getAttribute('data-id');
+        const nama = tr.getAttribute('data-nama');
+        const rowObj = { nama: nama };
+
+        KOLOM_EXCEL.forEach(kol => {
+            const el = tr.querySelector(`input[data-key="${kol}"]`);
+            rowObj[kol] = (el && el.value !== '') ? parseFloat(el.value) : '';
+        });
+
+        const akhirText = document.getElementById(`xl-akhir-${rIdx}`).innerText;
+        rowObj.nilaiAkhir = akhirText !== '-' ? parseInt(akhirText) : '';
+        dataSiswa[idSiswa] = rowObj;
+    });
+
+    const payload = {
+        updatedAt: new Date().toISOString(),
+        bobot: {
+            harian: parseFloat(document.getElementById('bobot-harian').value) || 50,
+            pts: parseFloat(document.getElementById('bobot-pts').value) || 25,
+            pas: parseFloat(document.getElementById('bobot-pas').value) || 25
+        },
+        siswa: dataSiswa
+    };
+
+    localStorage.setItem(storageKey, JSON.stringify(payload));
+    const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('xl-status-simpan').innerHTML = `✔ Tersimpan aman (${jam})`;
+
+    if (tampilkanAlert) {
+        alert("Semua nilai Harian, Tugas, PTS, dan PAS/SAS semester ini berhasil disimpan!");
+    }
+}
+
+// NAVIGASI PANAH KEYBOARD & ENTER ALA EXCEL
+document.addEventListener('keydown', function(e) {
+    if (!e.target.classList.contains('xl-input')) return;
+    const r = parseInt(e.target.getAttribute('data-row'));
+    const c = parseInt(e.target.getAttribute('data-col'));
+    let target = null;
+
+    if (e.key === 'ArrowDown' || e.key === 'Enter') {
+        e.preventDefault();
+        target = document.querySelector(`.xl-input[data-row="${r + 1}"][data-col="${c}"]`);
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        target = document.querySelector(`.xl-input[data-row="${r - 1}"][data-col="${c}"]`);
+    } else if (e.key === 'ArrowRight' && e.target.selectionStart === e.target.value.length) {
+        e.preventDefault();
+        target = document.querySelector(`.xl-input[data-row="${r}"][data-col="${c + 1}"]`);
+    } else if (e.key === 'ArrowLeft' && e.target.selectionEnd === 0) {
+        e.preventDefault();
+        target = document.querySelector(`.xl-input[data-row="${r}"][data-col="${c - 1}"]`);
+    }
+
+    if (target) {
+        target.focus();
+        setTimeout(() => target.select(), 10);
+    }
+});
+
+// COPY-PASTE BLOK LANGSUNG DARI MICROSOFT EXCEL
+document.addEventListener('paste', function(e) {
+    if (!e.target.classList.contains('xl-input')) return;
+    e.preventDefault();
+
+    const pasteText = (e.clipboardData || window.clipboardData).getData('text');
+    const rows = pasteText.split(/\r\n|\n|\r/);
+    const startRow = parseInt(e.target.getAttribute('data-row'));
+    const startCol = parseInt(e.target.getAttribute('data-col'));
+
+    rows.forEach((rowStr, rOffset) => {
+        if (!rowStr.trim() && rOffset === rows.length - 1) return;
+        const cols = rowStr.split('\t');
+        cols.forEach((cellVal, cOffset) => {
+            const targetInput = document.querySelector(`.xl-input[data-row="${startRow + rOffset}"][data-col="${startCol + cOffset}"]`);
+            if (targetInput) {
+                const num = parseFloat(cellVal.trim().replace(',', '.'));
+                if (!isNaN(num) && num >= 0 && num <= 100) {
+                    targetInput.value = num;
+                }
+            }
+        });
+        hitungBarisExcel(startRow + rOffset);
+    });
+
+    simpanSheetExcel(false);
+});
+
+// EXPORT KE FILE EXCEL (.XLS)
+function exportSheetKeExcel() {
+    const kelas = document.getElementById('xl-kelas').value;
+    const mapel = document.getElementById('xl-mapel').value;
+    const sem = document.getElementById('xl-semester').value;
+    const ta = document.getElementById('xl-ta').value;
+
+    let tableHTML = `<table border="1">
+        <tr><th colspan="13">DAFTAR NILAI ${mapel.toUpperCase()} - KELAS ${kelas} (${sem} TA ${ta})</th></tr>
+        <tr><th>No</th><th>ID/NISN</th><th>Nama Siswa</th><th>UH 1</th><th>UH 2</th><th>UH 3</th><th>UH 4</th><th>Tugas 1</th><th>Tugas 2</th><th>Rata Harian</th><th>STS/PTS</th><th>SAS/PAS</th><th>Nilai Akhir</th></tr>`;
+
+    const rows = document.querySelectorAll('#tbody-sheet-excel tr[data-id]');
+    rows.forEach((tr, idx) => {
+        const idSiswa = tr.getAttribute('data-id');
+        const nama = tr.getAttribute('data-nama');
+        const vals = KOLOM_EXCEL.map(k => tr.querySelector(`input[data-key="${k}"]`).value || '');
+        const rata = document.getElementById(`xl-rata-${idx}`).innerText;
+        const akhir = document.getElementById(`xl-akhir-${idx}`).innerText;
+
+        tableHTML += `<tr><td>${idx + 1}</td><td>'${idSiswa}</td><td>${nama}</td>
+            <td>${vals[0]}</td><td>${vals[1]}</td><td>${vals[2]}</td><td>${vals[3]}</td>
+            <td>${vals[4]}</td><td>${vals[5]}</td><td>${rata}</td>
+            <td>${vals[6]}</td><td>${vals[7]}</td><td><b>${akhir}</b></td></tr>`;
+    });
+    tableHTML += `</table>`;
+
+    const blob = new Blob(['\ufeff', tableHTML], { type: 'application/vnd.ms-excel' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `Buku_Nilai_Kls${kelas}_${mapel}_${sem}.xls`.replace(/\s+/g, '_');
+    link.click();
+}
+
+// Otomatis muat tabel saat halaman selesai dibuka (menunggu syncGoogleSheet selesai)
+setTimeout(muatSheetExcel, 1500);
+</script>
+  
 </body>
 </html>
