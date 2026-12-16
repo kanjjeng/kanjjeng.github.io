@@ -142,6 +142,7 @@
 
     input[type="checkbox"] {
       width: auto;
+      cursor: pointer;
     }
 
     textarea {
@@ -166,6 +167,7 @@
     .btn-green { background: #16a34a; color: white; }
     .btn-word { background: #1d4ed8; color: white; }
     .btn-danger { background: #dc2626; color: white; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-danger-outline { background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; padding: 6px 11px; font-size: 0.82rem; }
     .btn-sm { padding: 6px 10px; font-size: 0.82rem; }
 
     .import-box {
@@ -188,6 +190,25 @@
       border-radius: 12px;
       padding: 14px;
       margin-top: 12px;
+    }
+
+    .delete-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+
+    .delete-toolbar span {
+      font-size: 0.83rem;
+      color: #9f1239;
+      font-weight: 700;
     }
 
     .excel-toolbar {
@@ -506,10 +527,22 @@
       </div>
     </details>
 
+    <!-- MENU HAPUS DATA MURID (SATUAN / TERPILIH / SEMUA) -->
+    <div class="delete-toolbar">
+      <span id="student-count-label">📋 Total Murid Kelas Ini: 0 siswa</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-danger-outline" onclick="deleteSelectedStudents()">🗑️ Hapus Murid Terpilih (<span id="selected-count">0</span>)</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteAllStudentsInClass()">🗑️ Hapus Semua Murid Kelas Ini</button>
+      </div>
+    </div>
+
     <div style="overflow-x:auto;">
       <table class="data-table">
         <thead>
           <tr>
+            <th style="width:36px; text-align:center;">
+              <input type="checkbox" id="check-all-students" onchange="toggleSelectAllStudents(this.checked)" title="Pilih / Batal Pilih Semua">
+            </th>
             <th>No</th>
             <th>NIS / NISN</th>
             <th>Nama Lengkap</th>
@@ -518,7 +551,7 @@
             <th>Tempat Lahir</th>
             <th>Tanggal Lahir</th>
             <th>Nama Orang Tua / Wali</th>
-            <th>Aksi</th>
+            <th style="text-align:center;">Delete</th>
           </tr>
         </thead>
         <tbody id="student-table-body"></tbody>
@@ -864,7 +897,6 @@
       tabSel.add(new Option(displayName, item.id));
     });
 
-    // Opsi pintasan di paling bawah dropdown untuk menambah sekolah kecamatan lain
     topSel.add(new Option("➕ Tambah Sekolah Baru (Kecamatan / Daerah Lain)...", "__ADD_NEW__"));
     tabSel.add(new Option("➕ Tambah Sekolah Baru (Kecamatan / Daerah Lain)...", "__ADD_NEW__"));
 
@@ -1339,15 +1371,51 @@
     XLSX.writeFile(wb, "Template_Data_Siswa_eRapor.xlsx");
   }
 
+  function updateStudentSelectionUI() {
+    const k = document.getElementById("active-kelas").value;
+    const list = appData.classes[k] || [];
+    const checkboxes = document.querySelectorAll(".student-row-check");
+    const checkedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+
+    const countLabel = document.getElementById("student-count-label");
+    if (countLabel) {
+      countLabel.textContent = `📋 Total Murid Kelas ${k}: ${list.length} siswa`;
+    }
+    const selSpan = document.getElementById("selected-count");
+    if (selSpan) {
+      selSpan.textContent = checkedCount;
+    }
+    const masterCheck = document.getElementById("check-all-students");
+    if (masterCheck) {
+      masterCheck.checked = list.length > 0 && checkedCount === list.length;
+    }
+  }
+
+  function toggleSelectAllStudents(checked) {
+    document.querySelectorAll(".student-row-check").forEach(cb => {
+      cb.checked = checked;
+    });
+    updateStudentSelectionUI();
+  }
+
   function renderStudentTable() {
     const k = document.getElementById("active-kelas").value;
     const list = appData.classes[k] || [];
     const tbody = document.getElementById("student-table-body");
     tbody.innerHTML = "";
 
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:16px; color:#64748b;">Belum ada data murid pada Kelas ${k} (${appData.school.name}). Silakan tarik dari Google Sheets, unggah Excel Dapodik, atau tambah manual.</td></tr>`;
+      updateStudentSelectionUI();
+      return;
+    }
+
     list.forEach((st, idx) => {
       const tr = document.createElement("tr");
       tr.innerHTML = `
+        <td style="text-align:center;">
+          <input type="checkbox" class="student-row-check" data-id="${st.id}" onchange="updateStudentSelectionUI()">
+        </td>
         <td style="text-align:center;">${idx + 1}</td>
         <td><input type="text" style="width:120px;" value="${st.nisn || ''}" onchange="editStudent('${st.id}', 'nisn', this.value)"></td>
         <td><input type="text" style="min-width:170px;" value="${st.name || ''}" onchange="editStudent('${st.id}', 'name', this.value)"></td>
@@ -1361,12 +1429,13 @@
         <td><input type="text" style="width:115px;" value="${st.pob || ''}" onchange="editStudent('${st.id}', 'pob', this.value)"></td>
         <td><input type="text" style="width:125px;" value="${st.dob || ''}" onchange="editStudent('${st.id}', 'dob', this.value)"></td>
         <td><input type="text" style="min-width:140px;" value="${st.parent || ''}" onchange="editStudent('${st.id}', 'parent', this.value)"></td>
-        <td style="text-align:center;">
-          <button class="btn btn-danger" onclick="deleteStudent('${st.id}')">🗑️</button>
+        <td style="text-align:center; white-space:nowrap;">
+          <button class="btn btn-danger" onclick="deleteStudent('${st.id}')" title="Hapus murid ini">🗑️ Delete</button>
         </td>
       `;
       tbody.appendChild(tr);
     });
+    updateStudentSelectionUI();
   }
 
   function addManualStudent() {
@@ -1392,6 +1461,7 @@
     ["m-nisn", "m-name", "m-nick", "m-pob", "m-dob", "m-parent"].forEach(id => document.getElementById(id).value = "");
     persistData();
     renderStudentTable();
+    populateStudentDropdowns();
   }
 
   function parsePastedExcel() {
@@ -1437,6 +1507,7 @@
     document.getElementById("paste-excel").value = "";
     persistData();
     renderStudentTable();
+    populateStudentDropdowns();
     alert(`${added} data siswa berhasil dimasukkan ke Kelas ${k} (${appData.school.name})!`);
   }
 
@@ -1447,11 +1518,57 @@
   }
 
   function deleteStudent(id) {
-    if (!confirm("Hapus data siswa ini?")) return;
     const k = document.getElementById("active-kelas").value;
+    const st = (appData.classes[k] || []).find(s => s.id === id);
+    const nama = st ? st.name : "murid ini";
+    if (!confirm(`Hapus data "${nama}" beserta seluruh nilainya?`)) return;
+
     appData.classes[k] = appData.classes[k].filter(s => s.id !== id);
     persistData();
     renderStudentTable();
+    populateStudentDropdowns();
+    renderGradeForm();
+    renderRaporPreview();
+  }
+
+  function deleteSelectedStudents() {
+    const k = document.getElementById("active-kelas").value;
+    const checkedIds = Array.from(document.querySelectorAll(".student-row-check"))
+      .filter(cb => cb.checked)
+      .map(cb => cb.getAttribute("data-id"));
+
+    if (checkedIds.length === 0) {
+      alert("Centang terlebih dahulu murid yang ingin dihapus pada kotak centang di sebelah kiri tabel.");
+      return;
+    }
+
+    if (!confirm(`Hapus ${checkedIds.length} murid yang dipilih dari Kelas ${k} (${appData.school.name})?`)) return;
+
+    const idSet = new Set(checkedIds);
+    appData.classes[k] = (appData.classes[k] || []).filter(s => !idSet.has(s.id));
+    persistData();
+    renderStudentTable();
+    populateStudentDropdowns();
+    renderGradeForm();
+    renderRaporPreview();
+  }
+
+  function deleteAllStudentsInClass() {
+    const k = document.getElementById("active-kelas").value;
+    const list = appData.classes[k] || [];
+    if (list.length === 0) {
+      alert(`Data murid pada Kelas ${k} sudah kosong.`);
+      return;
+    }
+
+    if (!confirm(`PERINGATAN: Hapus SEMUA (${list.length}) data murid dan nilai di Kelas ${k} (${appData.school.name})?`)) return;
+
+    appData.classes[k] = [];
+    persistData();
+    renderStudentTable();
+    populateStudentDropdowns();
+    renderGradeForm();
+    renderRaporPreview();
   }
 
   function populateStudentDropdowns() {
