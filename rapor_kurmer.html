@@ -2278,8 +2278,8 @@
         <tbody><tr><td style="height:46px;">${st.parentNote && st.parentNote.trim() !== "" ? st.parentNote : "&nbsp;"}</td></tr></tbody>
       </table>
 
-      <table class="ttd-table">
-        <tr>
+      <table class="ttd-table" style="page-break-inside: avoid; break-inside: avoid;">
+  <tr style="page-break-inside: avoid; break-inside: avoid;">
           <td style="width:33%;">Mengetahui,<br>Orang Tua / Wali,<br><br><br><br><u><b>${st.parent && st.parent !== "-" ? st.parent : "( .................................... )"}</b></u></td>
           <td style="width:34%;">Mengetahui,<br>Kepala Sekolah,<br><br><br><br><u><b>${s.principal || "( .................................... )"}</b></u><br>NIP. ${s.principalNip || "-"}</td>
           <td style="width:33%;">${s.date}<br>Wali Kelas ${k},<br><br><br><br><u><b>${namaWali}</b></u><br>NIP. ${nipWali}</td>
