@@ -1348,21 +1348,28 @@
     return "Fase C";
   }
 
-  function getPredikatFromAvg(avgVal) {
-    const n = parseFloat(avgVal);
-    if (isNaN(n)) return "-";
-    if (n >= 88) return "A (Sangat Baik)";
-    if (n >= 75) return "B (Baik)";
-    if (n >= 60) return "C (Cukup)";
-    return "D (Perlu Bimbingan)";
-  }
+  function getKKMByMapel(mapelKey) {
+  const k = String(mapelKey || '').toLowerCase();
+  return (k === 'mtk' || k.includes('matematika')) ? 65 : 70;
+}
 
-  function makeAutoDesc(score, topic) {
-    const n = parseInt(score);
-    if (isNaN(n)) return "";
-    if (n >= 88) return `Menunjukkan penguasaan yang sangat baik dalam ${topic}, serta mampu menerapkannya secara mandiri.`;
-    if (n >= 75) return `Menunjukkan penguasaan yang baik dalam ${topic}, dan terus berkembang dalam ketelitian.`;
-    return `Mulai memahami ${topic}, namun masih memerlukan bimbingan dan latihan lebih lanjut.`;
+function getPredikatFromAvg(avgVal) {
+  const n = parseFloat(avgVal);
+  if (isNaN(n)) return "-";
+  if (n >= 88) return "A (Sangat Baik)";
+  if (n >= 78) return "B (Baik)";
+  if (n >= 70) return "C (Cukup)";
+  return "D (Perlu Bimbingan)";
+}
+
+function makeAutoDesc(score, topic, mapelKey) {
+  const n = parseInt(score);
+  if (isNaN(n)) return "";
+  const kkm = getKKMByMapel(mapelKey);
+  if (n >= 88) return `Menunjukkan penguasaan yang sangat baik dalam ${topic}, serta mampu menerapkannya secara mandiri.`;
+  if (n >= kkm) return `Menunjukkan penguasaan yang baik dalam ${topic}, dan terus berkembang dalam ketelitian.`;
+  return `Mulai memahami ${topic}, namun masih memerlukan bimbingan dan latihan lebih lanjut.`;
+}
   }
 
   function getStudentStats(kelas, studentId) {
