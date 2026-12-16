@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Induk Siswa Cloud - UPTD SDN Bandang Laok 3</title>
+  <style>
+    :root { --primary: #0f766e; --primary-dark: #065f46; --bg: #f1f5f9; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1e293b; padding: 16px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .btn-back { text-decoration: none; background: #334155; color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; }
+    .banner { background: linear-gradient(135deg, #0f766e, #047857); color: #fff; padding: 22px 24px; border-radius: 14px; margin-bottom: 18px; box-shadow: 0 4px 12px rgba(15,118,110,0.2); }
+    .banner h1 { margin: 0; font-size: 1.45rem; }
+    .banner p { margin: 5px 0 0 0; font-size: 0.9rem; opacity: 0.92; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 18px; border: 1px solid #e2e8f0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .btn { border: none; padding: 9px 14px; border-radius: 7px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
+    .btn:hover { opacity: 0.92; }
+    .btn-teal { background: #0f766e; }
+    .btn-blue { background: #0284c7; }
+    .btn-green { background: #15803d; }
+    .btn-indigo { background: #4f46e5; }
+    .btn-slate { background: #475569; }
+    .btn-amber { background: #d97706; padding: 5px 9px; font-size: 11.5px; }
+    .btn-red { background: #dc2626; padding: 5px 9px; font-size: 11.5px; }
+    select, input[type="text"], input[type="date"], textarea {
+      padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 13px; outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: #0f766e; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 12px; }
+    .grid-form label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .grid-form input, .grid-form select { width: 100%; }
+    .table-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 900px; }
+    th { background: #0f766e; color: #fff; padding: 10px 8px; border: 1px solid #0d9488; text-align: center; }
+    td { padding: 8px; border: 1px solid #cbd5e1; }
+    tr:nth-child(even) { background: #f8fafc; }
+    tr:hover { background: #f0fdfa; }
+    .badge-status { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 20px; background: #e0f2fe; color: #0369a1; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      th { background: #dbeafe !important; color: #000 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="top-bar no-print">
+    <a href="index.html" class="btn-back">⬅ Kembali ke Portal Utama</a>
+    <span class="badge-status" id="status-cloud">⏳ Menghubungkan ke Firebase...</span>
+  </div>
+
+  <div class="banner no-print">
+    <h1>👨‍🎓 Database Induk Siswa (Cloud Firebase)</h1>
+    <p>UPTD SDN Bandang Laok 3 • Sinkron Otomatis HP &amp; Laptop • Lihat, Kelola, dan Download Data Siswa Per Kelas</p>
+  </div>
+
+  <!-- KONTROL FILTER & DOWNLOAD PER KELAS -->
+  <div class="card no-print">
+    <div class="toolbar">
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <div>
+          <label style="font-size:11px; font-weight:bold; color:#0f766e; display:block;">PILIH KELAS</label>
+          <select id="filter-kelas" onchange="renderTabel()" style="font-weight:700; min-width:170px;">
+            <option value="ALL">Semua Kelas (1 - 6)</option>
+            <option value="Kelas 1">Kelas 1</option>
+            <option value="Kelas 2">Kelas 2</option>
+            <option value="Kelas 3">Kelas 3</option>
+            <option value="Kelas 4">Kelas 4</option>
+            <option value="Kelas 5" selected>Kelas 5</option>
+            <option value="Kelas 6">Kelas 6</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px; font-weight:bold; color:#0f766e; display:block;">CARI SISWA</label>
+          <input type="text" id="cari-siswa" onkeyup="renderTabel()" placeholder="Ketik Nama / NISN / NIPD..." style="min-width:220px;">
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-blue" onclick="toggleForm()">➕ Tambah Siswa</button>
+        <button type="button" class="btn btn-green" onclick="downloadExcelPerKelas()">📥 Download Excel (.xls)</button>
+        <button type="button" class="btn btn-slate" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+        <button type="button" class="btn btn-teal" onclick="muatDataFirebase(true)">🔄 Segarkan</button>
+      </div>
+    </div>
+
+    <!-- FORM INPUT / EDIT SISWA -->
+    <div id="box-form" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid #cbd5e1;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="color:#0f766e; font-size:14px;" id="form-judul">➕ Tambah Data Siswa Baru</strong>
+        <button type="button" onclick="resetForm()" style="background:#e2e8f0; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-size:12px;">Reset</button>
+      </div>
+      <input type="hidden" id="edit-index" value="-1">
+      <div class="grid-form">
+        <div><label>Nama Lengkap *</label><input type="text" id="in-nama" placeholder="NAMA LENGKAP SISWA"></div>
+        <div><label>Nama Panggilan</label><input type="text" id="in-panggilan" placeholder="Panggilan"></div>
+        <div>
+          <label>Kelas *</label>
+          <select id="in-kelas">
+            <option value="Kelas 1">Kelas 1</option>
+            <option value="Kelas 2">Kelas 2</option>
+            <option value="Kelas 3">Kelas 3</option>
+            <option value="Kelas 4">Kelas 4</option>
+            <option value="Kelas 5" selected>Kelas 5</option>
+            <option value="Kelas 6">Kelas 6</option>
+          </select>
+        </div>
+        <div>
+          <label>Jenis Kelamin</label>
+          <select id="in-jk">
+            <option value="L">Laki-laki (L)</option>
+            <option value="P">Perempuan (P)</option>
+          </select>
+        </div>
+        <div><label>NIPD / NIS</label><input type="text" id="in-nipd" placeholder="Nomor Induk"></div>
+        <div><label>NISN</label><input type="text" id="in-nisn" placeholder="10 digit NISN"></div>
+        <div><label>NIK</label><input type="text" id="in-nik" placeholder="16 digit NIK"></div>
+        <div><label>Tempat Lahir</label><input type="text" id="in-tempat" placeholder="Bangkalan"></div>
+        <div><label>Tanggal Lahir</label><input type="date" id="in-tanggal"></div>
+        <div><label>Agama</label><input type="text" id="in-agama" value="Islam"></div>
+        <div><label>Nama Ayah</label><input type="text" id="in-ayah" placeholder="Nama Ayah"></div>
+        <div><label>Nama Ibu</label><input type="text" id="in-ibu" placeholder="Nama Ibu"></div>
+        <div><label>Alamat</label><input type="text" id="in-alamat" placeholder="Dusun / Desa"></div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-teal" onclick="simpanSiswa()">💾 Simpan ke Cloud Firebase</button>
+        <button type="button" class="btn btn-indigo" onclick="toggleImport()">📋 Import Copy-Paste dari Excel</button>
+      </div>
+
+      <div id="box-import" style="display:none; margin-top:12px; background:#eef2ff; padding:12px; border-radius:8px; border:1px solid #c7d2fe;">
+        <p style="margin:0 0 6px 0; font-size:12px; color:#3730a3; font-weight:bold;">
+          Tempel (Ctrl+V) dari Excel dengan urutan kolom: <code>Nama [Tab] NIPD [Tab] NISN [Tab] L/P [Tab] Kelas (Contoh: Kelas 5)</code>
+        </p>
+        <textarea id="paste-excel" rows="4" style="width:100%; font-family:monospace;" placeholder="ABIDA SALAMAH&#9;1146&#9;3157485031&#9;P&#9;Kelas 5"></textarea>
+        <button type="button" class="btn btn-indigo" style="margin-top:8px;" onclick="prosesImport()">🚀 Unggah Data ke Firebase</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL DATA SISWA -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <h3 style="margin:0; color:#0f766e;" id="judul-tabel">Daftar Siswa</h3>
+      <span id="rekap-jumlah" style="font-size:12.5px; font-weight:700; color:#475569;">Total: 0 Siswa</span>
+    </div>
+
+    <div class="table-wrap">
+      <table id="tabel-siswa">
+        <thead>
+          <tr>
+            <th style="width:36px;">No</th>
+            <th style="text-align:left;">Nama Lengkap</th>
+            <th>Kelas</th>
+            <th>L/P</th>
+            <th>NIPD</th>
+            <th>NISN</th>
+            <th>Tempat, Tgl Lahir</th>
+            <th>Nama Ayah &amp; Ibu</th>
+            <th>Alamat</th>
+            <th class="no-print" style="width:115px;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-siswa">
+          <tr><td colspan="10" style="text-align:center; padding:20px;">Memuat data dari Firebase...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FIREBASE_URL = "https://kanjjeng-edukasi-default-rtdb.firebaseio.com";
+  let dataSiswaList = [];
+
+  function toggleForm() {
+    const el = document.getElementById('box-form');
+    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+  }
+
+  function toggleImport() {
+    const el = document.getElementById('box-import');
+    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+  }
+
+  function resetForm() {
+    document.getElementById('edit-index').value = '-1';
+    document.getElementById('form-judul').innerText = '➕ Tambah Data Siswa Baru';
+    ['in-nama','in-panggilan','in-nipd','in-nisn','in-nik','in-tempat','in-tanggal','in-ayah','in-ibu','in-alamat'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('in-agama').value = 'Islam';
+  }
+
+  async function muatDataFirebase(notif = false) {
+    const st = document.getElementById('status-cloud');
+    st.innerHTML = '⏳ Memuat data...';
+    try {
+      const res = await fetch(`${FIREBASE_URL}/DataSiswa.json?t=${Date.now()}`);
+      const raw = await res.json();
+      if (Array.isArray(raw)) dataSiswaList = raw.filter(x => x && x.nama);
+      else if (raw && typeof raw === 'object') dataSiswaList = Object.values(raw).filter(x => x && x.nama);
+      else dataSiswaList = [];
+
+      renderTabel();
+      st.style.background = '#dcfce7';
+      st.style.color = '#166534';
+      st.innerHTML = `✅ Tersinkron (${dataSiswaList.length} Siswa)`;
+      if (notif) alert(`Data berhasil disinkronkan! Total ${dataSiswaList.length} siswa.`);
+    } catch (e) {
+      st.style.background = '#fee2e2';
+      st.style.color = '#991b1b';
+      st.innerHTML = '⚠️ Gagal terhubung ke Firebase';
+    }
+  }
+
+  function getFilteredSiswa() {
+    const kls = document.getElementById('filter-kelas').value;
+    const key = document.getElementById('cari-siswa').value.toLowerCase().trim();
+    return dataSiswaList
+      .map((s, idx) => ({ ...s, _idx: idx }))
+      .filter(s => {
+        const okKelas = (kls === 'ALL') || (String(s.kelas || '').trim().toLowerCase() === kls.toLowerCase());
+        const okCari = !key ||
+          String(s.nama || '').toLowerCase().includes(key) ||
+          String(s.nisn || '').toLowerCase().includes(key) ||
+          String(s.nipd || '').toLowerCase().includes(key);
+        return okKelas && okCari;
+      });
+  }
+
+  function renderTabel() {
+    const kls = document.getElementById('filter-kelas').value;
+    document.getElementById('judul-tabel').innerText = (kls === 'ALL') ? 'Daftar Seluruh Siswa (Kelas 1 - 6)' : `Daftar Siswa ${kls}`;
+    const list = getFilteredSiswa();
+
+    const jmlL = list.filter(s => String(s.jk).toUpperCase() === 'L').length;
+    const jmlP = list.filter(s => String(s.jk).toUpperCase() === 'P').length;
+    document.getElementById('rekap-jumlah').innerText = `Total: ${list.length} Siswa (L: ${jmlL}, P: ${jmlP})`;
+
+    const tbody = document.getElementById('tbody-siswa');
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:#64748b;">Belum ada data siswa pada kelas ini.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map((s, i) => `
+      <tr>
+        <td style="text-align:center; font-weight:bold;">${i + 1}</td>
+        <td><strong>${s.nama || '-'}</strong></td>
+        <td style="text-align:center; font-weight:bold; color:#0f766e;">${s.kelas || '-'}</td>
+        <td style="text-align:center;">${s.jk || '-'}</td>
+        <td style="text-align:center;">${s.nipd || '-'}</td>
+        <td style="text-align:center;">${s.nisn || '-'}</td>
+        <td>${(s.tempat || '') + (s.tanggal ? ', ' + s.tanggal : '') || '-'}</td>
+        <td>Ayah: ${s.ayah || '-'}<br>Ibu: ${s.ibu || '-'}</td>
+        <td>${s.alamat || '-'}</td>
+        <td class="no-print" style="text-align:center;">
+          <button type="button" class="btn btn-amber" onclick="editSiswa(${s._idx})">Edit</button>
+          <button type="button" class="btn btn-red" onclick="hapusSiswa(${s._idx})">Hapus</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function editSiswa(idx) {
+    const s = dataSiswaList[idx];
+    if (!s) return;
+    document.getElementById('box-form').style.display = 'block';
+    document.getElementById('edit-index').value = idx;
+    document.getElementById('form-judul').innerText = `✏️ Edit Siswa: ${s.nama}`;
+    document.getElementById('in-nama').value = s.nama || '';
+    document.getElementById('in-panggilan').value = s.panggilan || '';
+    document.getElementById('in-kelas').value = s.kelas || 'Kelas 5';
+    document.getElementById('in-jk').value = s.jk || 'L';
+    document.getElementById('in-nipd').value = s.nipd || '';
+    document.getElementById('in-nisn').value = s.nisn || '';
+    document.getElementById('in-nik').value = s.nik || '';
+    document.getElementById('in-tempat').value = s.tempat || '';
+    document.getElementById('in-tanggal').value = s.tanggal || '';
+    document.getElementById('in-agama').value = s.agama || 'Islam';
+    document.getElementById('in-ayah').value = s.ayah || '';
+    document.getElementById('in-ibu').value = s.ibu || '';
+    document.getElementById('in-alamat').value = s.alamat || '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function simpanSiswa() {
+    const nama = document.getElementById('in-nama').value.trim().toUpperCase();
+    if (!nama) return alert('Nama Lengkap wajib diisi!');
+
+    const obj = {
+      nama,
+      panggilan: document.getElementById('in-panggilan').value.trim(),
+      kelas: document.getElementById('in-kelas').value,
+      jk: document.getElementById('in-jk').value,
+      nipd: document.getElementById('in-nipd').value.trim(),
+      nisn: document.getElementById('in-nisn').value.trim(),
+      nik: document.getElementById('in-nik').value.trim(),
+      tempat: document.getElementById('in-tempat').value.trim(),
+      tanggal: document.getElementById('in-tanggal').value,
+      agama: document.getElementById('in-agama').value.trim() || 'Islam',
+      ayah: document.getElementById('in-ayah').value.trim().toUpperCase(),
+      ibu: document.getElementById('in-ibu').value.trim().toUpperCase(),
+      alamat: document.getElementById('in-alamat').value.trim()
+    };
+
+    const idx = parseInt(document.getElementById('edit-index').value);
+    if (idx >= 0) dataSiswaList[idx] = obj;
+    else dataSiswaList.push(obj);
+
+    await unggahKeFirebase('Data siswa berhasil disimpan!');
+    resetForm();
+  }
+
+  async function hapusSiswa(idx) {
+    const s = dataSiswaList[idx];
+    if (!s || !confirm(`Hapus siswa "${s.nama}" dari database?`)) return;
+    dataSiswaList.splice(idx, 1);
+    await unggahKeFirebase('Data siswa berhasil dihapus.');
+  }
+
+  async function prosesImport() {
+    const teks = document.getElementById('paste-excel').value.trim();
+    if (!teks) return alert('Tempel data Excel terlebih dahulu!');
+    let count = 0;
+    teks.split(/\r\n|\n|\r/).forEach(line => {
+      if (!line.trim()) return;
+      const c = line.split('\t');
+      const nama = (c[0] || '').trim().toUpperCase();
+      if (!nama) return;
+      let kls = (c[4] || document.getElementById('in-kelas').value).trim();
+      if (/^[1-6]$/.test(kls)) kls = 'Kelas ' + kls;
+      dataSiswaList.push({
+        nama,
+        panggilan: nama.split(' ')[0],
+        nipd: (c[1] || '').trim(),
+        nisn: (c[2] || '').trim(),
+        nik: '',
+        jk: (c[3] || 'L').trim().toUpperCase().startsWith('P') ? 'P' : 'L',
+        kelas: kls,
+        tempat: '', tanggal: '', agama: 'Islam', ayah: '', ibu: '', alamat: ''
+      });
+      count++;
+    });
+    if (count > 0) {
+      document.getElementById('paste-excel').value = '';
+      toggleImport();
+      await unggahKeFirebase(`Berhasil mengunggah ${count} siswa!`);
+    }
+  }
+
+  async function unggahKeFirebase(msg) {
+    document.getElementById('status-cloud').innerHTML = '⏳ Menyimpan ke Cloud...';
+    await fetch(`${FIREBASE_URL}/DataSiswa.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dataSiswaList)
+    });
+    await muatDataFirebase(false);
+    alert(msg);
+  }
+
+  function downloadExcelPerKelas() {
+    const kls = document.getElementById('filter-kelas').value;
+    const list = getFilteredSiswa();
+    if (list.length === 0) return alert('Tidak ada data siswa untuk di-download.');
+
+    const judul = (kls === 'ALL') ? 'SEMUA KELAS (1-6)' : kls.toUpperCase();
+    let html = `<table border="1">
+      <tr><th colspan="12">DATA INDUK SISWA - ${judul} - UPTD SDN BANDANG LAOK 3</th></tr>
+      <tr><th>No</th><th>Nama Lengkap</th><th>Kelas</th><th>L/P</th><th>NIPD</th><th>NISN</th><th>NIK</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Nama Ayah</th><th>Nama Ibu</th><th>Alamat</th></tr>`;
+
+    list.forEach((s, i) => {
+      html += `<tr>
+        <td>${i + 1}</td><td>${s.nama || ''}</td><td>${s.kelas || ''}</td><td>${s.jk || ''}</td>
+        <td>'${s.nipd || ''}</td><td>'${s.nisn || ''}</td><td>'${s.nik || ''}</td>
+        <td>${s.tempat || ''}</td><td>${s.tanggal || ''}</td>
+        <td>${s.ayah || ''}</td><td>${s.ibu || ''}</td><td>${s.alamat || ''}</td>
+      </tr>`;
+    });
+    html += `</table>`;
+
+    const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Data_Siswa_${kls.replace(/\s+/g, '_')}.xls`;
+    a.click();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => muatDataFirebase(false));
+</script>
+</body>
+</html>
