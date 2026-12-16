@@ -28,12 +28,18 @@
     .btn-blue { background: #0284c7; }
     .btn-slate { background: #475569; }
     .table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 8px; max-height: 540px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 960px; }
-    th { background: #0f5c40; color: #fff; padding: 8px 6px; border: 1px solid #166534; text-align: center; position: sticky; top: 0; z-index: 2; }
-    td { padding: 4px; border: 1px solid #cbd5e1; text-align: center; }
-    td.nama-col { text-align: left; padding: 6px 10px; font-weight: 600; white-space: nowrap; background: #fff; position: sticky; left: 0; z-index: 1; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; min-width: 960px; }
+    th { background: #0f5c40; color: #fff; padding: 7px 6px; border-right: 1px solid #166534; border-bottom: 1px solid #166534; text-align: center; position: sticky; top: 0; z-index: 3; }
+    thead tr:nth-child(2) th { top: 30px; background: #146c4b; z-index: 3; }
+    th:first-child, td:first-child { position: sticky; left: 0; z-index: 2; }
+    thead th:first-child { z-index: 5; }
+    thead th:nth-child(2) { left: 36px; z-index: 5; }
+    td { padding: 4px; border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; text-align: center; background: #fff; }
+    td:first-child { background: #fff; font-weight: bold; }
+    tr:nth-child(even) td:first-child { background: #f8fafc; }
+    td.nama-col { text-align: left; padding: 6px 10px; font-weight: 600; white-space: nowrap; background: #fff; position: sticky; left: 36px; z-index: 2; }
     tr:nth-child(even) td.nama-col { background: #f8fafc; }
-    tr:nth-child(even) { background: #f8fafc; }
+    tr:nth-child(even) td { background: #f8fafc; }
     input.nilai-in { width: 48px; padding: 5px 3px; border: 1px solid transparent; border-radius: 4px; text-align: center; font-size: 12px; background: transparent; }
     input.nilai-in:focus { border-color: #0f5c40; background: #fff; outline: none; box-shadow: 0 0 0 2px rgba(15,92,64,0.15); }
     .col-calc { background: #ecfdf5 !important; font-weight: 700; color: #065f46; }
