@@ -348,8 +348,14 @@
       </div>
       <div><label>Tahun Ajaran</label><input type="text" id="sch-year" oninput="saveSchoolInfo()"></div>
       <div><label>Tempat & Tanggal Rapor</label><input type="text" id="sch-date" oninput="saveSchoolInfo()"></div>
-      <div><label>Nama Wali Kelas</label><input type="text" id="sch-teacher" oninput="saveSchoolInfo()"></div>
-      <div><label>NIP Wali Kelas</label><input type="text" id="sch-teacher-nip" oninput="saveSchoolInfo()"></div>
+      <div>
+        <label id="lbl-sch-teacher" style="color:#0f766e;">Nama Wali Kelas 5</label>
+        <input type="text" id="sch-teacher" placeholder="Nama lengkap & gelar wali kelas" oninput="saveSchoolInfo()">
+      </div>
+      <div>
+        <label id="lbl-sch-teacher-nip" style="color:#0f766e;">NIP Wali Kelas 5</label>
+        <input type="text" id="sch-teacher-nip" placeholder="NIP atau tanda -" oninput="saveSchoolInfo()">
+      </div>
       <div><label>Nama Kepala Sekolah</label><input type="text" id="sch-principal" oninput="saveSchoolInfo()"></div>
       <div><label>NIP Kepala Sekolah</label><input type="text" id="sch-principal-nip" oninput="saveSchoolInfo()"></div>
     </div>
@@ -522,10 +528,16 @@
       semester: "1 (Ganjil)",
       year: "2026 / 2027",
       date: "Bangkalan, 19 Desember 2026",
-      teacher: "Busilan, S.Pd.",
-      teacherNip: "-",
       principal: "Adi Suryo, S.Pd.",
-      principalNip: "-"
+      principalNip: "-",
+      teachers: {
+        "1": { name: "", nip: "-" },
+        "2": { name: "", nip: "-" },
+        "3": { name: "", nip: "-" },
+        "4": { name: "", nip: "-" },
+        "5": { name: "Busilan, S.Pd.", nip: "-" },
+        "6": { name: "", nip: "-" }
+      }
     },
     classes: {
       "1": [
@@ -564,6 +576,29 @@
 
   let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultData));
 
+  // Pastikan struktur wali kelas per kelas selalu tersedia (migrasi otomatis dari data versi lama)
+  function ensureTeachersStructure() {
+    if (!appData.school) appData.school = JSON.parse(JSON.stringify(defaultData.school));
+    if (!appData.school.teachers) {
+      const legacyName = appData.school.teacher || "";
+      const legacyNip = appData.school.teacherNip || "-";
+      appData.school.teachers = {
+        "1": { name: "", nip: "-" },
+        "2": { name: "", nip: "-" },
+        "3": { name: "", nip: "-" },
+        "4": { name: "", nip: "-" },
+        "5": { name: legacyName, nip: legacyNip },
+        "6": { name: "", nip: "-" }
+      };
+    }
+    ["1", "2", "3", "4", "5", "6"].forEach(k => {
+      if (!appData.school.teachers[k]) {
+        appData.school.teachers[k] = { name: "", nip: "-" };
+      }
+    });
+  }
+  ensureTeachersStructure();
+
   function persistData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
     const ind = document.getElementById("save-indicator");
@@ -593,13 +628,18 @@
     document.getElementById(tabId).style.display = "block";
     btn.classList.add("active");
 
+    if (tabId === "tab-sekolah") loadSchoolInfo();
     if (tabId === "tab-siswa") renderStudentTable();
     if (tabId === "tab-nilai") { populateStudentDropdowns(); renderGradeForm(); }
     if (tabId === "tab-cetak") { populateStudentDropdowns(); renderRaporPreview(); }
   }
 
   function loadSchoolInfo() {
+    ensureTeachersStructure();
     const s = appData.school;
+    const k = document.getElementById("active-kelas").value;
+    const wali = s.teachers[k] || { name: "", nip: "-" };
+
     document.getElementById("sch-name").value = s.name;
     document.getElementById("sch-npsn").value = s.npsn;
     document.getElementById("sch-address").value = s.address;
@@ -607,27 +647,37 @@
     document.getElementById("sch-semester").value = s.semester;
     document.getElementById("sch-year").value = s.year;
     document.getElementById("sch-date").value = s.date;
-    document.getElementById("sch-teacher").value = s.teacher;
-    document.getElementById("sch-teacher-nip").value = s.teacherNip;
+
+    document.getElementById("lbl-sch-teacher").textContent = `Nama Wali Kelas ${k}`;
+    document.getElementById("lbl-sch-teacher-nip").textContent = `NIP Wali Kelas ${k}`;
+    document.getElementById("sch-teacher").value = wali.name || "";
+    document.getElementById("sch-teacher-nip").value = wali.nip || "";
+
     document.getElementById("sch-principal").value = s.principal;
     document.getElementById("sch-principal-nip").value = s.principalNip;
     document.getElementById("gsheet-url").value = appData.sheetUrl || "";
   }
 
   function saveSchoolInfo() {
-    appData.school = {
-      name: document.getElementById("sch-name").value,
-      npsn: document.getElementById("sch-npsn").value,
-      address: document.getElementById("sch-address").value,
-      region: document.getElementById("sch-region").value,
-      semester: document.getElementById("sch-semester").value,
-      year: document.getElementById("sch-year").value,
-      date: document.getElementById("sch-date").value,
-      teacher: document.getElementById("sch-teacher").value,
-      teacherNip: document.getElementById("sch-teacher-nip").value,
-      principal: document.getElementById("sch-principal").value,
-      principalNip: document.getElementById("sch-principal-nip").value
+    ensureTeachersStructure();
+    const k = document.getElementById("active-kelas").value;
+
+    appData.school.name = document.getElementById("sch-name").value;
+    appData.school.npsn = document.getElementById("sch-npsn").value;
+    appData.school.address = document.getElementById("sch-address").value;
+    appData.school.region = document.getElementById("sch-region").value;
+    appData.school.semester = document.getElementById("sch-semester").value;
+    appData.school.year = document.getElementById("sch-year").value;
+    appData.school.date = document.getElementById("sch-date").value;
+    appData.school.principal = document.getElementById("sch-principal").value;
+    appData.school.principalNip = document.getElementById("sch-principal-nip").value;
+
+    // Simpan Wali Kelas & NIP khusus untuk kelas yang sedang aktif
+    appData.school.teachers[k] = {
+      name: document.getElementById("sch-teacher").value,
+      nip: document.getElementById("sch-teacher-nip").value
     };
+
     persistData();
   }
 
@@ -635,6 +685,7 @@
     const k = document.getElementById("active-kelas").value;
     document.getElementById("fase-badge").textContent = `${getFaseLabel(k)} • Kurikulum Merdeka`;
     document.getElementById("title-kelas-siswa").textContent = `Kelas ${k}`;
+    loadSchoolInfo();
     renderStudentTable();
     populateStudentDropdowns();
     renderGradeForm();
@@ -680,7 +731,7 @@
     }
   }
 
- // --- IMPOR FILE EXCEL UNDUHAN DAPODIK (.xlsx / .xls / .csv) ---
+  // --- IMPOR FILE EXCEL UNDUHAN DAPODIK (.xlsx / .xls / .csv) ---
   function importDapodikExcel(event) {
     const file = event.target.files[0];
     const statusEl = document.getElementById("dapodik-status");
@@ -746,14 +797,13 @@
     reader.readAsArrayBuffer(file);
   }
 
- // Mengubah nomor seri tanggal Excel/Google Sheets (mis. 42298.29) menjadi format "21 Oktober 2015"
+  // Mengubah nomor seri tanggal Excel/Google Sheets (mis. 42298.29) menjadi format "21 Oktober 2015"
   function formatExcelDate(val) {
     if (!val || val === "-") return "-";
     const str = String(val).trim();
-    // Jika berupa angka seri Excel (5 digit, misalnya 42298 atau 42298.2916)
     if (/^\d{4,5}(\.\d+)?$/.test(str)) {
       const serial = Math.floor(parseFloat(str));
-      const utcDays = serial - 25569; // Selisih hari 1900-01-01 ke 1970-01-01
+      const utcDays = serial - 25569;
       const dateObj = new Date(utcDays * 86400 * 1000);
       if (!isNaN(dateObj.getTime())) {
         const bulan = [
@@ -789,7 +839,6 @@
       const name = findVal(["nama lengkap", "nama peserta", "nama siswa", "nama"], ["ayah", "ibu", "wali", "panggilan"]);
       if (!name || name.toLowerCase() === "nama") return;
 
-     // Baca kolom NIPD / NIS / Nomor Induk secara terpisah dari kolom NISN
       const nisVal = findVal(["nipd", "nis", "no induk", "nomor induk"], ["nisn", "jenis"]);
       const nisnVal = findVal(["nisn"]);
       const combinedNis = (nisVal && nisnVal && nisVal !== nisnVal)
@@ -803,7 +852,6 @@
       const dobRaw = findVal(["tanggal lahir", "tgl lahir"], ["tempat"]);
       const dob = formatExcelDate(dobRaw);
 
-      // Cari Nama Ayah terlebih dahulu; jika kosong baru ambil Nama Ibu atau Wali
       const ayah = findVal(["data ayah nama", "nama ayah", "ayah"], ["tahun", "jenjang", "pekerjaan", "penghasilan", "nik"]);
       const ibu = findVal(["data ibu nama", "nama ibu", "ibu"], ["tahun", "jenjang", "pekerjaan", "penghasilan", "nik"]);
       const wali = findVal(["data wali nama", "nama wali", "orang tua", "ortu"], ["tahun", "jenjang", "pekerjaan", "penghasilan", "nik"]);
@@ -1086,6 +1134,7 @@
   }
 
   function renderRaporPreview() {
+    ensureTeachersStructure();
     const k = document.getElementById("active-kelas").value;
     const faseHuruf = k <= 2 ? "A" : (k <= 4 ? "B" : "C");
     const stId = document.getElementById("select-student-cetak").value;
@@ -1098,6 +1147,9 @@
     }
 
     const s = appData.school;
+    const wali = s.teachers[k] || { name: "", nip: "-" };
+    const namaWali = wali.name && wali.name.trim() !== "" ? wali.name : "( .................................... )";
+    const nipWali = wali.nip && wali.nip.trim() !== "" ? wali.nip : "-";
     const subjects = getSubjectsByClass(k);
 
     let rowsHTML = "";
@@ -1188,7 +1240,7 @@
         <tr>
           <td style="width:33%;">Mengetahui,<br>Orang Tua / Wali,<br><br><br><br><u><b>${st.parent && st.parent !== "-" ? st.parent : "( .................................... )"}</b></u></td>
           <td style="width:34%;">Mengetahui,<br>Kepala Sekolah,<br><br><br><br><u><b>${s.principal}</b></u><br>NIP. ${s.principalNip}</td>
-          <td style="width:33%;">${s.date}<br>Wali Kelas ${k},<br><br><br><br><u><b>${s.teacher}</b></u><br>NIP. ${s.teacherNip}</td>
+          <td style="width:33%;">${s.date}<br>Wali Kelas ${k},<br><br><br><br><u><b>${namaWali}</b></u><br>NIP. ${nipWali}</td>
         </tr>
       </table>
     `;
@@ -1245,6 +1297,7 @@
         const parsed = JSON.parse(e.target.result);
         if (parsed.school && parsed.classes) {
           appData = parsed;
+          ensureTeachersStructure();
           persistData();
           loadSchoolInfo();
           changeKelas();
