@@ -366,6 +366,11 @@
     }
 
     @media print {
+      .rapor-table th, .rapor-table thead tr {
+        background-color: #dbeafe !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body * { visibility: hidden; }
       #rapor-print-area, #rapor-print-area * { visibility: visible; }
       #rapor-print-area {
@@ -2074,12 +2079,13 @@
 
       <table class="rapor-table">
         <thead>
-          <tr>
-            <th style="width:35px;">No</th>
-            <th style="width:230px;">Mata Pelajaran</th>
-            <th style="width:72px;">Nilai Akhir</th>
-            <th>Capaian Kompetensi</th>
-          </tr>
+          <tr style="background-color: #dbeafe !important;">
+              <th style="width:35px; background-color: #dbeafe !important;">No</th>
+              <th style="width:230px; background-color: #dbeafe !important;">Mata Pelajaran</th>
+              <th style="width:72px; background-color: #dbeafe !important;">Nilai Akhir</th>
+              <th style="background-color: #dbeafe !important;">Capaian Kompetensi</th>
+            </tr>
+          
         </thead>
         <tbody>
           ${rowsHTML}
