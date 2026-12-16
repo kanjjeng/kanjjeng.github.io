@@ -3114,16 +3114,60 @@ async function muatDataSiswaDariFirebase(tampilkanNotif = false) {
 
         daftarSiswaCloud = list;
 
-        if (typeof appData !== 'undefined' && appData) {
+       if (typeof appData !== 'undefined' && appData) {
             appData.students = daftarSiswaCloud;
             appData.siswa = daftarSiswaCloud;
+
+            // Sinkronkan ke struktur data kelas ("1".."6") milik e-Rapor atas
+            const targetObj = appData.classes || appData.kelasData || appData.studentsByClass || (appData["5"] ? appData : null);
+            if (targetObj) {
+                ["1", "2", "3", "4", "5", "6"].forEach(klsNum => {
+                    const siswaKelasIni = daftarSiswaCloud.filter(s => {
+                        const k = String(s.kelas || '').replace(/kelas\s*/i, '').trim();
+                        return k === klsNum;
+                    });
+                    if (siswaKelasIni.length > 0) {
+                        const lamaList = Array.isArray(targetObj[klsNum]) ? targetObj[klsNum] : [];
+                        targetObj[klsNum] = siswaKelasIni.map((s, idx) => {
+                            const existing = lamaList.find(old =>
+                                (old.nisn && s.nisn && String(old.nisn) === String(s.nisn)) ||
+                                (old.name && s.nama && old.name.toUpperCase() === s.nama.toUpperCase())
+                            );
+                            const ortu = [s.ayah, s.ibu].filter(Boolean).join(' / ');
+                            return {
+                                id: existing?.id || `fb_${klsNum}_${idx + 1}`,
+                                nisn: s.nisn || s.nipd || '',
+                                name: s.nama || '',
+                                nick: s.panggilan || (s.nama ? s.nama.split(' ')[0] : ''),
+                                jk: s.jk || 'L',
+                                pob: s.tempat || '',
+                                dob: s.tanggal || '',
+                                parent: existing?.parent || ortu || '',
+                                address: s.alamat || '',
+                                grades: existing?.grades || {},
+                                desc: existing?.desc || {},
+                                ekskull1: existing?.ekskull1 || '',
+                                ekskull2: existing?.ekskull2 || '',
+                                sakit: existing?.sakit ?? 0,
+                                izin: existing?.izin ?? 0,
+                                alpa: existing?.alpa ?? 0,
+                                customPredicate: existing?.customPredicate || '',
+                                note: existing?.note || '',
+                                parentNote: existing?.parentNote || ''
+                            };
+                        });
+                    }
+                });
+            }
+
             if (typeof saveData === 'function') saveData();
+            if (typeof updateStudentSelectionUI === 'function') updateStudentSelectionUI();
             if (typeof changeKelas === 'function') changeKelas();
+            if (typeof renderRapor === 'function') renderRapor();
         }
         if (typeof muatSheetExcel === 'function') {
             muatSheetExcel();
         }
-
         renderTabelSiswaFB();
 
         if (statusEl) {
