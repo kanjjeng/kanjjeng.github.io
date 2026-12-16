@@ -2237,7 +2237,7 @@
   .btn-xl { padding: 8px 14px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #fff; }
   .btn-xl:hover { opacity: 0.9; }
   .xl-scroll { overflow-x: auto; border: 1px solid #9ca3af; max-height: 550px; }
-  .xl-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1100px; }
+  .xl-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1100px; user-select: none; -webkit-user-select: none; }
   .xl-table th { background: #0f5c40; color: #fff; border: 1px solid #0b4630; padding: 8px 6px; text-align: center; position: sticky; top: 0; z-index: 2; font-size: 12px; }
   .xl-table th.sub-th { background: #157347; top: 31px; font-size: 11px; }
   .xl-table td { border: 1px solid #cbd5e1; padding: 0; height: 34px; }
@@ -2658,9 +2658,10 @@ function exportSheetKeExcel() {
     link.click();
 }
 // ============================================================
-// FITUR BLOK SEL DENGAN MOUSE (DRAG) & COPY (CTRL+C) ALA EXCEL
+// FITUR BLOK SEL PRESISI ALA EXCEL (DRAG, SHIFT+KLIK, CTRL+C)
 // ============================================================
 let isDraggingExcel = false;
+let hasDraggedExcel = false;
 let startCellExcel = null;
 let endCellExcel = null;
 
@@ -2686,36 +2687,74 @@ function tandaiAreaBlokExcel(start, end) {
 }
 
 document.addEventListener('mousedown', function(e) {
-    if (e.target.classList.contains('xl-input')) {
-        isDraggingExcel = true;
-        startCellExcel = {
-            r: parseInt(e.target.getAttribute('data-row')),
-            c: parseInt(e.target.getAttribute('data-col'))
+    const inputEl = e.target.classList.contains('xl-input')
+        ? e.target
+        : e.target.closest('#tbody-sheet-excel td')?.querySelector('.xl-input');
+
+    if (inputEl) {
+        const clickedPos = {
+            r: parseInt(inputEl.getAttribute('data-row')),
+            c: parseInt(inputEl.getAttribute('data-col'))
         };
+
+        if (e.shiftKey && startCellExcel) {
+            e.preventDefault();
+            endCellExcel = clickedPos;
+            tandaiAreaBlokExcel(startCellExcel, endCellExcel);
+            window.getSelection()?.removeAllRanges();
+            return;
+        }
+
+        isDraggingExcel = true;
+        hasDraggedExcel = false;
+        startCellExcel = clickedPos;
         endCellExcel = { ...startCellExcel };
         tandaiAreaBlokExcel(startCellExcel, endCellExcel);
     } else if (!e.target.closest('.btn-xl')) {
         bersihkanBlokExcel();
+        startCellExcel = null;
+        endCellExcel = null;
     }
 });
 
-document.addEventListener('mouseover', function(e) {
-    if (isDraggingExcel && e.target.classList.contains('xl-input')) {
-        endCellExcel = {
-            r: parseInt(e.target.getAttribute('data-row')),
-            c: parseInt(e.target.getAttribute('data-col'))
+document.addEventListener('mousemove', function(e) {
+    if (!isDraggingExcel) return;
+
+    const elUnderMouse = document.elementFromPoint(e.clientX, e.clientY);
+    if (!elUnderMouse) return;
+
+    const inputEl = elUnderMouse.classList.contains('xl-input')
+        ? elUnderMouse
+        : elUnderMouse.closest('#tbody-sheet-excel td')?.querySelector('.xl-input');
+
+    if (inputEl) {
+        const currentPos = {
+            r: parseInt(inputEl.getAttribute('data-row')),
+            c: parseInt(inputEl.getAttribute('data-col'))
         };
-        tandaiAreaBlokExcel(startCellExcel, endCellExcel);
+
+        if (currentPos.r !== endCellExcel.r || currentPos.c !== endCellExcel.c) {
+            hasDraggedExcel = true;
+            endCellExcel = currentPos;
+            window.getSelection()?.removeAllRanges();
+            if (document.activeElement && document.activeElement.classList.contains('xl-input')) {
+                document.activeElement.blur();
+            }
+            tandaiAreaBlokExcel(startCellExcel, endCellExcel);
+        }
     }
 });
 
 document.addEventListener('mouseup', function() {
+    if (isDraggingExcel && hasDraggedExcel) {
+        window.getSelection()?.removeAllRanges();
+    }
     isDraggingExcel = false;
 });
 
 function salinBlokExcel(tampilkanAlert = false) {
     const selected = document.querySelectorAll('.xl-input.xl-selected');
-    if (selected.length === 0) {
+    if (selected.length === 0 || !startCellExcel || !endCellExcel) {
         if (tampilkanAlert) alert("Tarik mouse di atas kotak nilai untuk memblok area yang ingin disalin terlebih dahulu.");
         return;
     }
@@ -2739,15 +2778,21 @@ function salinBlokExcel(tampilkanAlert = false) {
     navigator.clipboard.writeText(hasilCopy).then(() => {
         const statusEl = document.getElementById('xl-status-simpan');
         if (statusEl) statusEl.innerHTML = `📋 ${selected.length} sel disalin ke clipboard!`;
-        if (tampilkanAlert) alert(`Berhasil menyalin ${selected.length} kotak nilai! Silakan tekan Ctrl+V di Excel atau kolom lain.`);
+        if (tampilkanAlert) alert(`Berhasil menyalin ${selected.length} sel! Tekan Ctrl+V di Excel atau di baris tujuan.`);
     });
 }
 
-// Tangkap tombol Ctrl+C saat ada sel yang diblok
 document.addEventListener('keydown', function(e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
         const selected = document.querySelectorAll('.xl-input.xl-selected');
-        if (selected.length > 1) {
+        if (selected.length >= 1 && startCellExcel && endCellExcel) {
+            if (selected.length === 1 && document.activeElement === selected[0]) {
+                const startSel = selected[0].selectionStart;
+                const endSel = selected[0].selectionEnd;
+                if (startSel !== null && endSel !== null && (endSel - startSel) < selected[0].value.length && (endSel - startSel) > 0) {
+                    return;
+                }
+            }
             e.preventDefault();
             salinBlokExcel(false);
         }
