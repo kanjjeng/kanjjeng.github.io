@@ -2843,15 +2843,13 @@ document.addEventListener('copy', function(e) {
     }
 });
 
-  // ============================================================
+ // ============================================================
 // FITUR HAPUS BLOK SEKALIGUS (DELETE/BACKSPACE) & AUTO-SCROLL PANAH
 // ============================================================
 document.addEventListener('keydown', function(e) {
     // 1. Hapus massal saat area sel diblok dan menekan Delete atau Backspace
     if (e.key === 'Delete' || e.key === 'Backspace') {
         const selected = document.querySelectorAll('.xl-input.xl-selected');
-        
-        // Jalankan hapus massal jika lebih dari 1 sel terblok, atau jika 1 sel terblok tapi tidak sedang diketik (blur)
         if (selected.length > 1 || (selected.length === 1 && document.activeElement !== selected[0])) {
             e.preventDefault();
             const barisTerdampak = new Set();
@@ -2862,10 +2860,7 @@ document.addEventListener('keydown', function(e) {
                 if (!isNaN(r)) barisTerdampak.add(r);
             });
 
-            // Hitung ulang rata-rata & nilai akhir pada baris yang dihapus
             barisTerdampak.forEach(r => hitungBarisExcel(r));
-            
-            // Simpan perubahan otomatis
             simpanSheetExcel(false);
             
             const statusEl = document.getElementById('xl-status-simpan');
@@ -2876,39 +2871,30 @@ document.addEventListener('keydown', function(e) {
 
     // 2. Navigasi & Gulir Otomatis (Auto-Scroll) dengan Tombol Panah
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-        // Ambil sel aktif (baik yang sedang difokuskan atau sel pertama dari blok biru)
         let selAktif = document.activeElement && document.activeElement.classList.contains('xl-input')
             ? document.activeElement
             : document.querySelector('.xl-input.xl-selected');
 
         if (!selAktif) return;
 
+        // Cegah input type="number" menaik-turunkan angka saat tekan panah atas/bawah
+        e.preventDefault();
+
         const r = parseInt(selAktif.getAttribute('data-row'));
         const c = parseInt(selAktif.getAttribute('data-col'));
         let targetSel = null;
 
         if (e.key === 'ArrowDown') {
-            e.preventDefault();
             targetSel = document.querySelector(`.xl-input[data-row="${r + 1}"][data-col="${c}"]`);
         } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
             targetSel = document.querySelector(`.xl-input[data-row="${r - 1}"][data-col="${c}"]`);
         } else if (e.key === 'ArrowRight') {
-            // Pindah sel jika sedang tidak fokus mengetik, atau kursor sudah di paling kanan teks
-            if (document.activeElement !== selAktif || selAktif.selectionStart === selAktif.value.length) {
-                e.preventDefault();
-                targetSel = document.querySelector(`.xl-input[data-row="${r}"][data-col="${c + 1}"]`);
-            }
+            targetSel = document.querySelector(`.xl-input[data-row="${r}"][data-col="${c + 1}"]`);
         } else if (e.key === 'ArrowLeft') {
-            // Pindah sel jika sedang tidak fokus mengetik, atau kursor sudah di paling kiri teks
-            if (document.activeElement !== selAktif || selAktif.selectionEnd === 0) {
-                e.preventDefault();
-                targetSel = document.querySelector(`.xl-input[data-row="${r}"][data-col="${c - 1}"]`);
-            }
+            targetSel = document.querySelector(`.xl-input[data-row="${r}"][data-col="${c - 1}"]`);
         }
 
         if (targetSel) {
-            // Pindahkan sorotan biru ke sel tujuan
             bersihkanBlokExcel();
             const newPos = {
                 r: parseInt(targetSel.getAttribute('data-row')),
@@ -2921,8 +2907,26 @@ document.addEventListener('keydown', function(e) {
             targetSel.focus();
             setTimeout(() => targetSel.select(), 10);
 
-            // Gulir wadah tabel (.xl-scroll) secara otomatis mengikuti kursor panah
-            targetSel.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            // Gulir wadah tabel (.xl-scroll) mengikuti posisi sel aktif
+            const container = document.querySelector('.xl-scroll');
+            if (container) {
+                const cellRect = targetSel.getBoundingClientRect();
+                const contRect = container.getBoundingClientRect();
+
+                // Gulir vertikal (atas/bawah) dengan memperhitungkan header sticky (tinggi ~70px)
+                if (cellRect.top < contRect.top + 75) {
+                    container.scrollTop -= (contRect.top + 75 - cellRect.top + 10);
+                } else if (cellRect.bottom > contRect.bottom) {
+                    container.scrollTop += (cellRect.bottom - contRect.bottom + 10);
+                }
+
+                // Gulir horizontal (kiri/kanan) dengan memperhitungkan kolom Nama Siswa sticky (lebar ~255px)
+                if (cellRect.left < contRect.left + 260) {
+                    container.scrollLeft -= (contRect.left + 260 - cellRect.left + 15);
+                } else if (cellRect.right > contRect.right) {
+                    container.scrollLeft += (cellRect.right - contRect.right + 15);
+                }
+            }
         }
     }
 });
