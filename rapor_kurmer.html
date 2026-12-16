@@ -182,6 +182,25 @@
       margin-bottom: 8px;
     }
 
+    .excel-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .excel-toolbar span {
+      font-size: 0.82rem;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
     .data-table {
       width: 100%;
       border-collapse: collapse;
@@ -471,13 +490,31 @@
       </div>
     </div>
 
+    <!-- TOOLBAR COPY / PASTE EXCEL -->
+    <div class="excel-toolbar">
+      <span>💡 Tips Excel: Klik kotak nilai baris ke-1 lalu tekan <b>Ctrl+V</b> untuk tempel langsung dari Excel, atau gunakan tombol di samping:</span>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-accent btn-sm" onclick="copyAllGradesToClipboard()">📋 Salin Semua Nilai ke Excel</button>
+        <button class="btn btn-green btn-sm" onclick="togglePasteGradesBox()">📥 Tempel Nilai dari Excel</button>
+      </div>
+    </div>
+
+    <div id="paste-grades-box" class="import-box" style="display:none; background:#f0fdf4; border-color:#86efac;">
+      <label>Tempel deretan nilai dari Excel (bisa memanjang ke bawah 1 kolom maupun mendatar 1 baris sesuai urutan mapel di tabel):</label>
+      <textarea id="paste-grades-input" style="min-height:70px;" placeholder="Contoh: salin kolom nilai dari Excel lalu tekan Ctrl+V di sini..."></textarea>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn btn-green btn-sm" onclick="applyPastedGradesFromBox()">⚡ Terapkan Nilai ke Tabel</button>
+        <button class="btn btn-danger btn-sm" onclick="togglePasteGradesBox()">✖ Tutup</button>
+      </div>
+    </div>
+
     <div style="overflow-x:auto;">
       <table class="data-table">
         <thead>
           <tr>
             <th style="width:45px;">No</th>
             <th style="width:220px;">Mata Pelajaran</th>
-            <th style="width:95px;">Nilai (0-100)</th>
+            <th style="width:105px;">Nilai (0-100)</th>
             <th>Capaian Kompetensi (Otomatis & Bisa Diedit Manual)</th>
           </tr>
         </thead>
@@ -1159,7 +1196,7 @@
       tr.innerHTML = `
         <td style="text-align:center;">${idx + 1}</td>
         <td><b>${sub.name}</b></td>
-        <td><input type="number" min="0" max="100" value="${val}" oninput="updateGrade('${sub.id}', this.value, '${sub.topic.replace(/'/g, "\\'")}')"></td>
+        <td><input type="number" class="grade-input" data-idx="${idx}" min="0" max="100" value="${val}" oninput="updateGrade('${sub.id}', this.value, '${sub.topic.replace(/'/g, "\\'")}')" onpaste="handleGradePaste(event, ${idx})"></td>
         <td><textarea id="desc-${sub.id}" oninput="updateDesc('${sub.id}', this.value)">${descText}</textarea></td>
       `;
       tbody.appendChild(tr);
@@ -1175,6 +1212,115 @@
     document.getElementById("predikat-akhir").placeholder = stats.avg !== "-" ? `Otomatis: ${getPredikatFromAvg(stats.avg)}` : "Otomatis dari rata-rata, mis. A (Sangat Baik)";
     document.getElementById("catatan-wali").value = st.note || "";
     document.getElementById("catatan-ortu").value = st.parentNote || "";
+  }
+
+  // --- COPY & PASTE MASSAL NILAI DARI / KE EXCEL ---
+  function extractScoresFromText(rawText) {
+    // Mendukung pemisah baris (1 kolom dari Excel) maupun pemisah Tab/koma/titik koma (1 baris dari Excel)
+    const tokens = rawText.trim().split(/[\r\n\t,;]+/);
+    return tokens.map(t => {
+      const cleaned = t.trim().replace(",", ".");
+      if (cleaned === "" || cleaned === "-") return "";
+      const num = parseFloat(cleaned);
+      if (isNaN(num)) return null;
+      return Math.max(0, Math.min(100, Math.round(num)));
+    }).filter(v => v !== null);
+  }
+
+  function applyScoresList(scores, startIdx = 0) {
+    const k = document.getElementById("active-kelas").value;
+    const stId = document.getElementById("select-student-nilai").value;
+    const st = (appData.classes[k] || []).find(s => s.id === stId);
+    if (!st) return 0;
+
+    const subjects = getSubjectsByClass(k);
+    let applied = 0;
+    scores.forEach((val, offset) => {
+      const targetIdx = startIdx + offset;
+      if (targetIdx < subjects.length) {
+        const sub = subjects[targetIdx];
+        st.grades[sub.id] = val;
+        st.desc[sub.id] = val === "" ? "" : makeAutoDesc(val, sub.topic);
+        applied++;
+      }
+    });
+
+    if (applied > 0) {
+      persistData();
+      renderGradeForm();
+    }
+    return applied;
+  }
+
+  function handleGradePaste(event, startIdx) {
+    const pastedText = (event.clipboardData || window.clipboardData).getData("text");
+    if (!pastedText) return;
+
+    // Jika berisi lebih dari 1 angka (misal copy beberapa sel ke bawah atau ke samping dari Excel)
+    if (/[\r\n\t,;]/.test(pastedText.trim())) {
+      event.preventDefault();
+      const scores = extractScoresFromText(pastedText);
+      const count = applyScoresList(scores, startIdx);
+      if (count > 0) {
+        const ind = document.getElementById("save-indicator");
+        ind.textContent = `✅ ${count} nilai berhasil ditempel dari Excel!`;
+      }
+    }
+  }
+
+  function togglePasteGradesBox() {
+    const box = document.getElementById("paste-grades-box");
+    const isHidden = box.style.display === "none";
+    box.style.display = isHidden ? "block" : "none";
+    if (isHidden) {
+      const ta = document.getElementById("paste-grades-input");
+      ta.value = "";
+      ta.focus();
+    }
+  }
+
+  function applyPastedGradesFromBox() {
+    const raw = document.getElementById("paste-grades-input").value;
+    if (!raw.trim()) {
+      alert("Tempelkan terlebih dahulu daftar nilai dari Excel.");
+      return;
+    }
+    const scores = extractScoresFromText(raw);
+    const count = applyScoresList(scores, 0);
+    if (count > 0) {
+      document.getElementById("paste-grades-input").value = "";
+      document.getElementById("paste-grades-box").style.display = "none";
+      alert(`✅ Berhasil menempelkan ${count} nilai mata pelajaran dari Excel!`);
+    } else {
+      alert("Tidak ada angka nilai yang terbaca. Pastikan menyalin kolom/baris angka nilai dari Excel.");
+    }
+  }
+
+  async function copyAllGradesToClipboard() {
+    const k = document.getElementById("active-kelas").value;
+    const stId = document.getElementById("select-student-nilai").value;
+    const st = (appData.classes[k] || []).find(s => s.id === stId);
+    if (!st) return;
+
+    const subjects = getSubjectsByClass(k);
+    const lines = subjects.map(sub => {
+      const val = st.grades[sub.id];
+      return (val !== undefined && val !== "") ? val : "";
+    });
+    const textToCopy = lines.join("\n");
+
+    try {
+      await navigator.clipboard.writeText(textToCopy);
+      alert(`📋 Semua nilai ${st.name} (${subjects.length} mapel) berhasil disalin!\n\nSilakan buka Excel, klik sel pertama, lalu tekan Ctrl+V.`);
+    } catch (err) {
+      const temp = document.createElement("textarea");
+      temp.value = textToCopy;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      alert(`📋 Semua nilai ${st.name} berhasil disalin! Silakan tempel (Ctrl+V) di Excel.`);
+    }
   }
 
   function updateGrade(subId, val, topic) {
