@@ -2196,6 +2196,10 @@
         st.desc[sub.id] = makeAutoDesc(val, sub.topic, sub.id);
       }
     });
+    const stats = getStudentStats(k, st.id);
+    if (stats.avg !== "-") {
+      st.note = makeAutoTeacherNote(stats.avg, st.nick || st.name);
+    }
     persistData();
     renderGradeForm();
   }
