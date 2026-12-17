@@ -17,7 +17,7 @@
       --border: #cbd5e1;
     }
 
-- {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -786,47 +786,37 @@
         <button class="btn btn-green btn-sm" onclick="togglePasteGradesBox()">📥 Tempel Nilai dari Excel</button>
       </div>
     </div>
-<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; padding:10px 14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">
-  <!-- Pilih Tahun Ajaran ke Belakang & ke Depan -->
-  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-    <strong style="font-size:13px; color:#334155;">Tahun Ajaran:</strong>
-    <button type="button" class="btn btn-sm" onclick="geserTahunAjaran(-1)" style="background:#e2e8f0; color:#1e293b;" title="Tahun Sebelumnya">◀</button>
-    <select id="select-tahun-ajaran" onchange="gantiTahunAjaran()" style="padding:5px 8px; border-radius:6px; border:1px solid #94a3b8; font-weight:bold;">
-      <option value="2023/2024">2023/2024</option>
-      <option value="2024/2025">2024/2025</option>
-      <option value="2025/2026">2025/2026</option>
-      <option value="2026/2027" selected>2026/2027</option>
-      <option value="2027/2028">2027/2028</option>
-      <option value="2028/2029">2028/2029</option>
-      <option value="2029/2030">2029/2030</option>
-    </select>
-    <button type="button" class="btn btn-sm" onclick="geserTahunAjaran(1)" style="background:#e2e8f0; color:#1e293b;" title="Tahun Berikutnya">▶</button>
-<strong style="font-size:13px; color:#334155; margin-left:10px;">Semester:</strong>
-    <select id="select-semester-cepat" onchange="gantiSemesterCepat()" style="padding:5px 8px; border-radius:6px; border:1px solid #94a3b8; font-weight:bold;">
-      <option value="1 (Ganjil)">1 (Ganjil)</option>
-      <option value="2 (Genap)">2 (Genap)</option>
-    </select>
 
-   <!-- Khusus Semester 2 (Genap): Keputusan Kenaikan Kelas -->
-    <div id="box-kenaikan-kelas" style="display:none; align-items:center; gap:6px; margin-left:10px; flex-wrap:wrap;">
-      <strong style="font-size:13px; color:#0f766e;">Keputusan:</strong>
-      <select id="select-status-kenaikan" onchange="ubahPilihanKenaikan()" style="padding:5px 8px; border-radius:6px; border:1px solid #0d9488; background:#f0fdfa; font-weight:bold; color:#0f766e;">
-        <option value="Naik ke kelas">Naik ke kelas...</option>
-        <option value="Tetap di kelas">Tetap di kelas...</option>
-        <option value="Lulus">Lulus</option>
-      </select>
-      <input type="text" id="input-teks-kenaikan" oninput="simpanStatusKenaikan()" placeholder="Contoh: Naik ke kelas 6 (Enam)" style="padding:5px 8px; border-radius:6px; border:1px solid #0d9488; min-width:210px; font-weight:bold; color:#0f766e;" />
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; padding:10px 14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">
+      <!-- Pilih Tahun Ajaran ke Belakang & ke Depan + Semester -->
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <strong style="font-size:13px; color:#334155;">Tahun Ajaran:</strong>
+        <button type="button" class="btn btn-sm" onclick="geserTahunAjaran(-1)" style="background:#e2e8f0; color:#1e293b;" title="Tahun Sebelumnya">◀</button>
+        <select id="select-tahun-ajaran" onchange="gantiTahunAjaran()" style="width:auto; padding:5px 8px; border-radius:6px; border:1px solid #94a3b8; font-weight:bold;">
+          <option value="2023/2024">2023/2024</option>
+          <option value="2024/2025">2024/2025</option>
+          <option value="2025/2026">2025/2026</option>
+          <option value="2026/2027" selected>2026/2027</option>
+          <option value="2027/2028">2027/2028</option>
+          <option value="2028/2029">2028/2029</option>
+          <option value="2029/2030">2029/2030</option>
+        </select>
+        <button type="button" class="btn btn-sm" onclick="geserTahunAjaran(1)" style="background:#e2e8f0; color:#1e293b;" title="Tahun Berikutnya">▶</button>
+        <strong style="font-size:13px; color:#334155; margin-left:10px;">Semester:</strong>
+        <select id="select-semester-cepat" onchange="gantiSemesterCepat()" style="width:auto; padding:5px 8px; border-radius:6px; border:1px solid #94a3b8; font-weight:bold;">
+          <option value="1 (Ganjil)">1 (Ganjil)</option>
+          <option value="2 (Genap)">2 (Genap)</option>
+        </select>
+      </div>
+
+      <!-- Tombol Simpan, Edit, Hapus Nilai -->
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" onclick="simpanNilaiSiswa()" style="background:#16a34a; color:#fff;">💾 Simpan Nilai</button>
+        <button type="button" class="btn btn-sm" onclick="aktifkanModeEditNilai()" style="background:#f59e0b; color:#fff;">✏️ Edit Nilai</button>
+        <button type="button" class="btn btn-sm" onclick="hapusNilaiSiswa()" style="background:#dc2626; color:#fff;">🗑️ Hapus Nilai</button>
+      </div>
     </div>
-    
-  </div>
 
-  <!-- Tombol Simpan, Edit, Hapus Nilai -->
-  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-    <button type="button" class="btn btn-sm" onclick="simpanNilaiSiswa()" style="background:#16a34a; color:#fff;">💾 Simpan Nilai</button>
-    <button type="button" class="btn btn-sm" onclick="aktifkanModeEditNilai()" style="background:#f59e0b; color:#fff;">✏️ Edit Nilai</button>
-    <button type="button" class="btn btn-sm" onclick="hapusNilaiSiswa()" style="background:#dc2626; color:#fff;">🗑️ Hapus Nilai</button>
-  </div>
-</div>
     <div id="paste-grades-box" class="import-box" style="display:none; background:#f0fdf4; border-color:#86efac;">
       <label>Tempel deretan nilai dari Excel (bisa memanjang ke bawah 1 kolom maupun mendatar 1 baris sesuai urutan mapel di tabel):</label>
       <textarea id="paste-grades-input" style="min-height:70px;" placeholder="Contoh: salin kolom nilai dari Excel lalu tekan Ctrl+V di sini..."></textarea>
@@ -872,18 +862,18 @@
         <textarea id="catatan-ortu" placeholder="Kosongkan jika diisi tulisan tangan oleh orang tua saat pembagian rapor..." oninput="saveNonAcademic()"></textarea>
       </div>
     </div>
-   <div id="box-keputusan-cetak" style="display:none; margin-top:12px; padding:10px; background:#f0fdfa; border:1px solid #0d9488; border-radius:8px;">
-  <label style="font-weight:bold; color:#0f766e; display:block; margin-bottom:6px;">
-    Keputusan Kenaikan Kelas (Khusus Semester 2 / Genap — Bisa Diedit Manual)
-  </label>
-  <input
-    type="text"
-    id="input-keputusan-cetak"
-    oninput="simpanKeputusanManual()"
-    placeholder="Contoh: Naik ke kelas 6 (Enam) / Tetap di kelas 5 (Lima) / Lulus"
-    style="width:100%; padding:8px 10px; border:1px solid #0d9488; border-radius:6px; font-weight:bold; color:#0f766e;"
-  />
-</div>
+    <div id="box-keputusan-cetak" style="display:none; margin-top:12px; padding:10px; background:#f0fdfa; border:1px solid #0d9488; border-radius:8px;">
+      <label style="font-weight:bold; color:#0f766e; display:block; margin-bottom:6px;">
+        Keputusan Kenaikan Kelas (Khusus Semester 2 / Genap — Kelas 1 s.d. 5 — Bisa Diedit Manual)
+      </label>
+      <input
+        type="text"
+        id="input-keputusan-cetak"
+        oninput="simpanKeputusanManual()"
+        placeholder="Contoh: Naik ke kelas 6 (Enam) / Tetap di kelas 5 (Lima)"
+        style="width:100%; padding:8px 10px; border:1px solid #0d9488; border-radius:6px; font-weight:bold; color:#0f766e;"
+      />
+    </div>
   </div>
 
   <!-- TAB 4: CETAK & UNDUH RAPOR -->
@@ -1401,28 +1391,27 @@
   }
 
   function getKKMByMapel(mapelKey) {
-  const k = String(mapelKey || '').toLowerCase();
-  return (k === 'mtk' || k.includes('matematika')) ? 65 : 70;
-}
+    const k = String(mapelKey || '').toLowerCase();
+    return (k === 'mtk' || k.includes('matematika')) ? 65 : 70;
+  }
 
-function getPredikatFromAvg(avgVal) {
-  const n = parseFloat(avgVal);
-  if (isNaN(n)) return "-";
-  if (n >= 88) return "A (Sangat Baik)";
-  if (n >= 78) return "B (Baik)";
-  if (n >= 70) return "C (Cukup)";
-  return "D (Perlu Bimbingan)";
-}
+  function getPredikatFromAvg(avgVal) {
+    const n = parseFloat(avgVal);
+    if (isNaN(n)) return "-";
+    if (n >= 88) return "A (Sangat Baik)";
+    if (n >= 78) return "B (Baik)";
+    if (n >= 70) return "C (Cukup)";
+    return "D (Perlu Bimbingan)";
+  }
 
-function makeAutoDesc(score, topic, mapelKey) {
-  const n = parseInt(score);
-  if (isNaN(n)) return "";
-  const kkm = getKKMByMapel(mapelKey);
-  if (n >= 88) return `Menunjukkan penguasaan yang sangat baik dalam ${topic}, serta mampu menerapkannya secara mandiri.`;
-  if (n >= kkm) return `Menunjukkan penguasaan yang baik dalam ${topic}, dan terus berkembang dalam ketelitian.`;
-  return `Mulai memahami ${topic}, namun masih memerlukan bimbingan dan latihan lebih lanjut.`;
-}
-  
+  function makeAutoDesc(score, topic, mapelKey) {
+    const n = parseInt(score);
+    if (isNaN(n)) return "";
+    const kkm = getKKMByMapel(mapelKey);
+    if (n >= 88) return `Menunjukkan penguasaan yang sangat baik dalam ${topic}, serta mampu menerapkannya secara mandiri.`;
+    if (n >= kkm) return `Menunjukkan penguasaan yang baik dalam ${topic}, dan terus berkembang dalam ketelitian.`;
+    return `Mulai memahami ${topic}, namun masih memerlukan bimbingan dan latihan lebih lanjut.`;
+  }
 
   function getStudentStats(kelas, studentId) {
     const list = appData.classes[kelas] || [];
@@ -1459,6 +1448,13 @@ function makeAutoDesc(score, topic, mapelKey) {
     };
   }
 
+  // Helper terpadu: apakah kotak Keputusan harus tampil?
+  // Hanya tampil jika Semester 2 (Genap) DAN bukan Kelas 6
+  function shouldShowKeputusan(kelas) {
+    const smt = (appData && appData.school && appData.school.semester) ? String(appData.school.semester) : "";
+    return smt.includes("Genap") && String(kelas) !== "6";
+  }
+
   function openTab(tabId, btn) {
     document.querySelectorAll(".tab-content").forEach(el => el.style.display = "none");
     document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
@@ -1486,6 +1482,12 @@ function makeAutoDesc(score, topic, mapelKey) {
     document.getElementById("sch-year").value = s.year;
     document.getElementById("sch-date").value = s.date;
 
+    // Sinkronkan dropdown cepat semester & tahun ajaran di Tab 3
+    const selSmtCepat = document.getElementById("select-semester-cepat");
+    if (selSmtCepat) selSmtCepat.value = s.semester;
+    const selTaCepat = document.getElementById("select-tahun-ajaran");
+    if (selTaCepat && s.year) selTaCepat.value = s.year.replace(/\s+/g, '');
+
     document.getElementById("lbl-sch-teacher").textContent = `Nama Wali Kelas ${k}`;
     document.getElementById("lbl-sch-teacher-nip").textContent = `NIP Wali Kelas ${k}`;
     document.getElementById("sch-teacher").value = wali.name || "";
@@ -1511,6 +1513,9 @@ function makeAutoDesc(score, topic, mapelKey) {
     appData.school.principal = document.getElementById("sch-principal").value;
     appData.school.principalNip = document.getElementById("sch-principal-nip").value;
     appData.school.pin = document.getElementById("sch-pin").value.trim();
+
+    const selSmtCepat = document.getElementById("select-semester-cepat");
+    if (selSmtCepat) selSmtCepat.value = appData.school.semester;
 
     if (appData.school.pin !== "") {
       unlockedPinsSession.add(multiStore.activeSchoolId);
@@ -2004,12 +2009,19 @@ function makeAutoDesc(score, topic, mapelKey) {
     const tbody = document.getElementById("grade-table-body");
     tbody.innerHTML = "";
     updateSummaryBadge();
+
+    // Sinkronkan tampil/sembunyi kotak Keputusan Kenaikan Kelas
+    const boxKepCetak = document.getElementById("box-keputusan-cetak");
+    if (boxKepCetak) {
+      boxKepCetak.style.display = shouldShowKeputusan(k) ? "block" : "none";
+    }
+
     if (!st) return;
 
     const subjects = getSubjectsByClass(k);
     subjects.forEach((sub, idx) => {
       const val = st.grades[sub.id] !== undefined ? st.grades[sub.id] : "";
-     const autoText = val !== "" ? makeAutoDesc(val, sub.topic, sub.id) : "";
+      const autoText = val !== "" ? makeAutoDesc(val, sub.topic, sub.id) : "";
       const descText = st.desc[sub.id] !== undefined && st.desc[sub.id] !== "" ? st.desc[sub.id] : autoText;
 
       const tr = document.createElement("tr");
@@ -2032,8 +2044,12 @@ function makeAutoDesc(score, topic, mapelKey) {
     document.getElementById("predikat-akhir").placeholder = stats.avg !== "-" ? `Otomatis: ${getPredikatFromAvg(stats.avg)}` : "Otomatis dari rata-rata, mis. A (Sangat Baik)";
     document.getElementById("catatan-wali").value = st.note || "";
     document.getElementById("catatan-ortu").value = st.parentNote || "";
+
     const inpKep = document.getElementById("input-keputusan-cetak");
-        if (inpKep) inpKep.value = st.statusKenaikan || "Naik ke kelas berikutnya";
+    if (inpKep) {
+      const kelasAngka = parseInt(k) || 1;
+      inpKep.value = st.statusKenaikan || (kelasAngka >= 6 ? "" : `Naik ke kelas ${kelasAngka + 1}`);
+    }
   }
 
   // --- COPY & PASTE MASSAL NILAI DARI / KE EXCEL ---
@@ -2245,9 +2261,9 @@ function makeAutoDesc(score, topic, mapelKey) {
       rowsHTML += `
         <tr>
           <td style="text-align:center; vertical-align:middle;">${idx + 1}</td>
-        <td style="vertical-align:middle;">${sub.name}</td>
-        <td style="text-align:center; vertical-align:middle; font-weight:bold;">${nilai}</td>
-        <td style="vertical-align:middle;">${deskripsi}</td>
+          <td style="vertical-align:middle;">${sub.name}</td>
+          <td style="text-align:center; vertical-align:middle; font-weight:bold;">${nilai}</td>
+          <td style="vertical-align:middle;">${deskripsi}</td>
         </tr>
       `;
     });
@@ -2261,6 +2277,16 @@ function makeAutoDesc(score, topic, mapelKey) {
         <td colspan="2" style="font-weight:bold;">Predikat</td>
         <td colspan="2"><b>${stats.predicate}</b></td>
       </tr>
+    ` : "";
+
+    const keputusanHTML = shouldShowKeputusan(k) ? `
+      <div style="border:1.5px solid #000; padding:8px 10px; margin-bottom:10px; font-size:12px;">
+        <strong>Keputusan:</strong><br>
+        Berdasarkan pencapaian seluruh kompetensi pada semester ganjil dan genap, peserta didik ditetapkan:<br>
+        <div style="margin-top:4px; font-weight:bold; font-size:13px;">
+          ${st.statusKenaikan || `Naik ke kelas ${(parseInt(k) || 1) + 1}`}
+        </div>
+      </div>
     ` : "";
 
     area.innerHTML = `
@@ -2291,12 +2317,11 @@ function makeAutoDesc(score, topic, mapelKey) {
       <table class="rapor-table">
         <thead>
           <tr style="background-color: #dbeafe !important;">
-              <th style="width:35px; background-color: #dbeafe !important;">No</th>
-              <th style="width:230px; background-color: #dbeafe !important;">Mata Pelajaran</th>
-              <th style="width:72px; background-color: #dbeafe !important;">Nilai Akhir</th>
-              <th style="background-color: #dbeafe !important;">Capaian Kompetensi</th>
-            </tr>
-          
+            <th style="width:35px; background-color: #dbeafe !important;">No</th>
+            <th style="width:230px; background-color: #dbeafe !important;">Mata Pelajaran</th>
+            <th style="width:72px; background-color: #dbeafe !important;">Nilai Akhir</th>
+            <th style="background-color: #dbeafe !important;">Capaian Kompetensi</th>
+          </tr>
         </thead>
         <tbody>
           ${rowsHTML}
@@ -2338,17 +2363,11 @@ function makeAutoDesc(score, topic, mapelKey) {
         <thead><tr><th>Tanggapan / Catatan Orang Tua / Wali</th></tr></thead>
         <tbody><tr><td style="height:46px;">${st.parentNote && st.parentNote.trim() !== "" ? st.parentNote : "&nbsp;"}</td></tr></tbody>
       </table>
-${(appData.school.semester || "").includes("Genap") ? `
-          <div style="border:1.5px solid #000; padding:8px 10px; margin-bottom:10px; font-size:12px;">
-            <strong>Keputusan:</strong><br>
-            Berdasarkan pencapaian seluruh kompetensi pada semester ganjil dan genap, peserta didik ditetapkan:<br>
-            <div style="margin-top:4px; font-weight:bold; font-size:13px;">
-              ${st.statusKenaikan || "Naik ke kelas berikutnya"}
-            </div>
-          </div>
-        ` : ""}
+
+      ${keputusanHTML}
+
       <table class="ttd-table" style="page-break-inside: avoid; break-inside: avoid;">
-  <tr style="page-break-inside: avoid; break-inside: avoid;">
+        <tr style="page-break-inside: avoid; break-inside: avoid;">
           <td style="width:33%;">Mengetahui,<br>Orang Tua / Wali,<br><br><br><br><u><b>${st.parent && st.parent !== "-" ? st.parent : "( .................................... )"}</b></u></td>
           <td style="width:34%;">Mengetahui,<br>Kepala Sekolah,<br><br><br><br><u><b>${s.principal || "( .................................... )"}</b></u><br>NIP. ${s.principalNip || "-"}</td>
           <td style="width:33%;">${s.date}<br>Wali Kelas ${k},<br><br><br><br><u><b>${namaWali}</b></u><br>NIP. ${nipWali}</td>
@@ -2457,300 +2476,297 @@ const FIREBASE_DB_URL = "https://kanjjeng-edukasi-default-rtdb.firebaseio.com";
 let daftarSiswaCloud = [];
 
 function toggleKelolaSiswaFB() {
-    const box = document.getElementById('box-kelola-siswa-fb');
-    box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+  const box = document.getElementById('box-kelola-siswa-fb');
+  box.style.display = (box.style.display === 'none') ? 'block' : 'none';
 }
 
 function toggleImportExcelSiswaFB() {
-    const box = document.getElementById('box-import-excel-fb');
-    box.style.display = (box.style.display === 'none') ? 'block' : 'none';
+  const box = document.getElementById('box-import-excel-fb');
+  box.style.display = (box.style.display === 'none') ? 'block' : 'none';
 }
 
 function resetFormSiswaFB() {
-    document.getElementById('fb-edit-index').value = '-1';
-    document.getElementById('fb-form-title').innerText = '➕ Tambah Siswa Baru ke Cloud Firebase';
-    ['fb-nama', 'fb-panggilan', 'fb-nipd', 'fb-nisn', 'fb-tempat', 'fb-tanggal', 'fb-ayah', 'fb-ibu', 'fb-alamat'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-    });
-    document.getElementById('fb-agama').value = 'Islam';
+  document.getElementById('fb-edit-index').value = '-1';
+  document.getElementById('fb-form-title').innerText = '➕ Tambah Siswa Baru ke Cloud Firebase';
+  ['fb-nama', 'fb-panggilan', 'fb-nipd', 'fb-nisn', 'fb-tempat', 'fb-tanggal', 'fb-ayah', 'fb-ibu', 'fb-alamat'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('fb-agama').value = 'Islam';
 }
 
 async function muatDataSiswaDariFirebase(tampilkanNotif = false) {
-    const statusEl = document.getElementById('fb-siswa-status');
-    if (statusEl) statusEl.innerHTML = '⏳ Mengambil data dari Cloud...';
+  const statusEl = document.getElementById('fb-siswa-status');
+  if (statusEl) statusEl.innerHTML = '⏳ Mengambil data dari Cloud...';
 
-    try {
-        const res = await fetch(`${FIREBASE_DB_URL}/DataSiswa.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error('Gagal terhubung ke Firebase');
-        const rawData = await res.json();
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/DataSiswa.json?t=${Date.now()}`);
+    if (!res.ok) throw new Error('Gagal terhubung ke Firebase');
+    const rawData = await res.json();
 
-        let list = [];
-        if (Array.isArray(rawData)) {
-            list = rawData.filter(item => item && item.nama);
-        } else if (rawData && typeof rawData === 'object') {
-            list = Object.values(rawData).filter(item => item && item.nama);
-        }
-
-        daftarSiswaCloud = list;
-
-       if (typeof appData !== 'undefined' && appData) {
-            appData.students = daftarSiswaCloud;
-            appData.siswa = daftarSiswaCloud;
-
-            // Sinkronkan ke struktur data kelas ("1".."6") milik e-Rapor atas
-            const targetObj = appData.classes || appData.kelasData || appData.studentsByClass || (appData["5"] ? appData : null);
-            if (targetObj) {
-                ["1", "2", "3", "4", "5", "6"].forEach(klsNum => {
-                    const siswaKelasIni = daftarSiswaCloud.filter(s => {
-                        const k = String(s.kelas || '').replace(/kelas\s*/i, '').trim();
-                        return k === klsNum;
-                    });
-                    if (siswaKelasIni.length > 0) {
-                        const lamaList = Array.isArray(targetObj[klsNum]) ? targetObj[klsNum] : [];
-                        targetObj[klsNum] = siswaKelasIni.map((s, idx) => {
-                            const existing = lamaList.find(old =>
-                                (old.nisn && s.nisn && String(old.nisn) === String(s.nisn)) ||
-                                (old.name && s.nama && old.name.toUpperCase() === s.nama.toUpperCase())
-                            );
-                            const ortu = [s.ayah, s.ibu].filter(Boolean).join(' / ');
-                            return {
-                                id: existing?.id || `fb_${klsNum}_${idx + 1}`,
-                                nisn: s.nisn || s.nipd || '',
-                                name: s.nama || '',
-                                nick: s.panggilan || (s.nama ? s.nama.split(' ')[0] : ''),
-                                jk: s.jk || 'L',
-                                pob: s.tempat || '',
-                                dob: s.tanggal || '',
-                                parent: existing?.parent || ortu || '',
-                                address: s.alamat || '',
-                                grades: existing?.grades || {},
-                                desc: existing?.desc || {},
-                                ekskull1: existing?.ekskull1 || '',
-                                ekskull2: existing?.ekskull2 || '',
-                                sakit: existing?.sakit ?? 0,
-                                izin: existing?.izin ?? 0,
-                                alpa: existing?.alpa ?? 0,
-                                customPredicate: existing?.customPredicate || '',
-                                note: existing?.note || '',
-                                parentNote: existing?.parentNote || ''
-                            };
-                        });
-                    }
-                });
-            }
-
-            if (typeof saveData === 'function') saveData();
-            if (typeof updateStudentSelectionUI === 'function') updateStudentSelectionUI();
-            if (typeof changeKelas === 'function') changeKelas();
-            if (typeof renderRapor === 'function') renderRapor();
-        }
-        if (typeof muatSheetExcel === 'function') {
-            muatSheetExcel();
-        }
-        renderTabelSiswaFB();
-
-        if (statusEl) {
-            statusEl.style.background = '#dcfce7';
-            statusEl.style.color = '#166534';
-            statusEl.innerHTML = `✅ Tersinkron (${daftarSiswaCloud.length} Siswa di Cloud)`;
-        }
-        if (tampilkanNotif) {
-            alert(`Sinkronisasi berhasil! Ditemukan ${daftarSiswaCloud.length} data siswa dari Firebase.`);
-        }
-    } catch (err) {
-        console.error(err);
-        if (statusEl) {
-            statusEl.style.background = '#fee2e2';
-            statusEl.style.color = '#991b1b';
-            statusEl.innerHTML = '⚠️ Gagal terhubung ke Firebase (Periksa koneksi)';
-        }
+    let list = [];
+    if (Array.isArray(rawData)) {
+      list = rawData.filter(item => item && item.nama);
+    } else if (rawData && typeof rawData === 'object') {
+      list = Object.values(rawData).filter(item => item && item.nama);
     }
+
+    daftarSiswaCloud = list;
+
+    if (typeof appData !== 'undefined' && appData) {
+      appData.students = daftarSiswaCloud;
+      appData.siswa = daftarSiswaCloud;
+
+      const targetObj = appData.classes || appData.kelasData || appData.studentsByClass || (appData["5"] ? appData : null);
+      if (targetObj) {
+        ["1", "2", "3", "4", "5", "6"].forEach(klsNum => {
+          const siswaKelasIni = daftarSiswaCloud.filter(s => {
+            const k = String(s.kelas || '').replace(/kelas\s*/i, '').trim();
+            return k === klsNum;
+          });
+          if (siswaKelasIni.length > 0) {
+            const lamaList = Array.isArray(targetObj[klsNum]) ? targetObj[klsNum] : [];
+            targetObj[klsNum] = siswaKelasIni.map((s, idx) => {
+              const existing = lamaList.find(old =>
+                (old.nisn && s.nisn && String(old.nisn) === String(s.nisn)) ||
+                (old.name && s.nama && old.name.toUpperCase() === s.nama.toUpperCase())
+              );
+              const ortu = [s.ayah, s.ibu].filter(Boolean).join(' / ');
+              return {
+                id: existing?.id || `fb_${klsNum}_${idx + 1}`,
+                nisn: s.nisn || s.nipd || '',
+                name: s.nama || '',
+                nick: s.panggilan || (s.nama ? s.nama.split(' ')[0] : ''),
+                jk: s.jk || 'L',
+                pob: s.tempat || '',
+                dob: s.tanggal || '',
+                parent: existing?.parent || ortu || '',
+                address: s.alamat || '',
+                grades: existing?.grades || {},
+                desc: existing?.desc || {},
+                ekskul1: existing?.ekskul1 || '',
+                ekskul2: existing?.ekskul2 || '',
+                sakit: existing?.sakit ?? 0,
+                izin: existing?.izin ?? 0,
+                alpa: existing?.alpa ?? 0,
+                customPredicate: existing?.customPredicate || '',
+                note: existing?.note || '',
+                parentNote: existing?.parentNote || '',
+                statusKenaikan: existing?.statusKenaikan || ''
+              };
+            });
+          }
+        });
+      }
+
+      if (typeof persistData === 'function') persistData();
+      if (typeof updateStudentSelectionUI === 'function') updateStudentSelectionUI();
+      if (typeof changeKelas === 'function') changeKelas();
+    }
+
+    renderTabelSiswaFB();
+
+    if (statusEl) {
+      statusEl.style.background = '#dcfce7';
+      statusEl.style.color = '#166534';
+      statusEl.innerHTML = `✅ Tersinkron (${daftarSiswaCloud.length} Siswa di Cloud)`;
+    }
+    if (tampilkanNotif) {
+      alert(`Sinkronisasi berhasil! Ditemukan ${daftarSiswaCloud.length} data siswa dari Firebase.`);
+    }
+  } catch (err) {
+    console.error(err);
+    if (statusEl) {
+      statusEl.style.background = '#fee2e2';
+      statusEl.style.color = '#991b1b';
+      statusEl.innerHTML = '⚠️ Gagal terhubung ke Firebase (Periksa koneksi)';
+    }
+  }
 }
 
 function renderTabelSiswaFB() {
-    const tbody = document.getElementById('tbody-siswa-firebase');
-    if (!tbody) return;
+  const tbody = document.getElementById('tbody-siswa-firebase');
+  if (!tbody) return;
 
-    const filterKelas = document.getElementById('fb-filter-kelas')?.value || 'ALL';
-    const keyword = (document.getElementById('fb-cari-siswa')?.value || '').toLowerCase().trim();
+  const filterKelas = document.getElementById('fb-filter-kelas')?.value || 'ALL';
+  const keyword = (document.getElementById('fb-cari-siswa')?.value || '').toLowerCase().trim();
 
-    const filtered = daftarSiswaCloud
-        .map((s, idx) => ({ ...s, _origIndex: idx }))
-        .filter(s => {
-            const cocokKelas = (filterKelas === 'ALL') || (String(s.kelas).trim().toLowerCase() === filterKelas.toLowerCase());
-            const cocokCari = !keyword ||
-                String(s.nama || '').toLowerCase().includes(keyword) ||
-                String(s.nisn || '').toLowerCase().includes(keyword) ||
-                String(s.nipd || '').toLowerCase().includes(keyword);
-            return cocokKelas && cocokCari;
-        });
+  const filtered = daftarSiswaCloud
+    .map((s, idx) => ({ ...s, _origIndex: idx }))
+    .filter(s => {
+      const cocokKelas = (filterKelas === 'ALL') || (String(s.kelas).trim().toLowerCase() === filterKelas.toLowerCase());
+      const cocokCari = !keyword ||
+        String(s.nama || '').toLowerCase().includes(keyword) ||
+        String(s.nisn || '').toLowerCase().includes(keyword) ||
+        String(s.nipd || '').toLowerCase().includes(keyword);
+      return cocokKelas && cocokCari;
+    });
 
-    if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:15px; color:#64748b;">Tidak ada data siswa yang cocok.</td></tr>`;
-        return;
-    }
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:15px; color:#64748b;">Tidak ada data siswa yang cocok.</td></tr>`;
+    return;
+  }
 
-    tbody.innerHTML = filtered.map((s, i) => `
-        <tr style="border-bottom:1px solid #e2e8f0;">
-            <td style="padding:6px; border:1px solid #cbd5e1; text-align:center; font-weight:bold;">${i + 1}</td>
-            <td style="padding:6px; border:1px solid #cbd5e1;">
-                <strong>${s.nama || '-'}</strong>
-                ${s.panggilan ? `<span style="color:#64748b; font-size:11px;"> (${s.panggilan})</span>` : ''}
-            </td>
-            <td style="padding:6px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#0369a1;">${s.kelas || '-'}</td>
-            <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${s.jk || '-'}</td>
-            <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${s.nipd || '-'} / ${s.nisn || '-'}</td>
-            <td style="padding:6px; border:1px solid #cbd5e1; font-size:11px; color:#475569;">
-                Ayah: ${s.ayah || '-'} | Ibu: ${s.ibu || '-'}<br>Alamat: ${s.alamat || '-'}
-            </td>
-            <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">
-                <button type="button" onclick="editSiswaFB(${s._origIndex})" style="background:#f59e0b; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer; margin-right:3px;">Edit</button>
-                <button type="button" onclick="hapusSiswaFB(${s._origIndex})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;">Hapus</button>
-            </td>
-        </tr>
-    `).join('');
+  tbody.innerHTML = filtered.map((s, i) => `
+    <tr style="border-bottom:1px solid #e2e8f0;">
+      <td style="padding:6px; border:1px solid #cbd5e1; text-align:center; font-weight:bold;">${i + 1}</td>
+      <td style="padding:6px; border:1px solid #cbd5e1;">
+        <strong>${s.nama || '-'}</strong>
+        ${s.panggilan ? `<span style="color:#64748b; font-size:11px;"> (${s.panggilan})</span>` : ''}
+      </td>
+      <td style="padding:6px; border:1px solid #cbd5e1; text-align:center; font-weight:bold; color:#0369a1;">${s.kelas || '-'}</td>
+      <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${s.jk || '-'}</td>
+      <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">${s.nipd || '-'} / ${s.nisn || '-'}</td>
+      <td style="padding:6px; border:1px solid #cbd5e1; font-size:11px; color:#475569;">
+        Ayah: ${s.ayah || '-'} | Ibu: ${s.ibu || '-'}<br>Alamat: ${s.alamat || '-'}
+      </td>
+      <td style="padding:6px; border:1px solid #cbd5e1; text-align:center;">
+        <button type="button" onclick="editSiswaFB(${s._origIndex})" style="background:#f59e0b; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer; margin-right:3px;">Edit</button>
+        <button type="button" onclick="hapusSiswaFB(${s._origIndex})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;">Hapus</button>
+      </td>
+    </tr>
+  `).join('');
 }
 
 function editSiswaFB(idx) {
-    const s = daftarSiswaCloud[idx];
-    if (!s) return;
+  const s = daftarSiswaCloud[idx];
+  if (!s) return;
 
-    document.getElementById('fb-edit-index').value = idx;
-    document.getElementById('fb-form-title').innerText = `✏️ Edit Data Siswa: ${s.nama}`;
-    document.getElementById('fb-nama').value = s.nama || '';
-    document.getElementById('fb-panggilan').value = s.panggilan || '';
-    document.getElementById('fb-kelas').value = s.kelas || 'Kelas 5';
-    document.getElementById('fb-jk').value = s.jk || 'L';
-    document.getElementById('fb-nipd').value = s.nipd || '';
-    document.getElementById('fb-nisn').value = s.nisn || '';
-    document.getElementById('fb-tempat').value = s.tempat || '';
-    document.getElementById('fb-tanggal').value = s.tanggal || '';
-    document.getElementById('fb-agama').value = s.agama || 'Islam';
-    document.getElementById('fb-ayah').value = s.ayah || '';
-    document.getElementById('fb-ibu').value = s.ibu || '';
-    document.getElementById('fb-alamat').value = s.alamat || '';
+  document.getElementById('fb-edit-index').value = idx;
+  document.getElementById('fb-form-title').innerText = `✏️ Edit Data Siswa: ${s.nama}`;
+  document.getElementById('fb-nama').value = s.nama || '';
+  document.getElementById('fb-panggilan').value = s.panggilan || '';
+  document.getElementById('fb-kelas').value = s.kelas || 'Kelas 5';
+  document.getElementById('fb-jk').value = s.jk || 'L';
+  document.getElementById('fb-nipd').value = s.nipd || '';
+  document.getElementById('fb-nisn').value = s.nisn || '';
+  document.getElementById('fb-tempat').value = s.tempat || '';
+  document.getElementById('fb-tanggal').value = s.tanggal || '';
+  document.getElementById('fb-agama').value = s.agama || 'Islam';
+  document.getElementById('fb-ayah').value = s.ayah || '';
+  document.getElementById('fb-ibu').value = s.ibu || '';
+  document.getElementById('fb-alamat').value = s.alamat || '';
 
-    document.getElementById('panel-firebase-siswa').scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('panel-firebase-siswa').scrollIntoView({ behavior: 'smooth' });
 }
 
 async function simpanSiswaKeFirebase() {
-    const nama = document.getElementById('fb-nama').value.trim().toUpperCase();
-    if (!nama) {
-        alert('Nama Lengkap siswa wajib diisi!');
-        return;
-    }
+  const nama = document.getElementById('fb-nama').value.trim().toUpperCase();
+  if (!nama) {
+    alert('Nama Lengkap siswa wajib diisi!');
+    return;
+  }
 
-    const dataBaru = {
-        nama: nama,
-        panggilan: document.getElementById('fb-panggilan').value.trim(),
-        kelas: document.getElementById('fb-kelas').value,
-        jk: document.getElementById('fb-jk').value,
-        nipd: document.getElementById('fb-nipd').value.trim(),
-        nisn: document.getElementById('fb-nisn').value.trim(),
-        nik: "",
-        tempat: document.getElementById('fb-tempat').value.trim(),
-        tanggal: document.getElementById('fb-tanggal').value,
-        agama: document.getElementById('fb-agama').value.trim() || 'Islam',
-        ayah: document.getElementById('fb-ayah').value.trim().toUpperCase(),
-        ibu: document.getElementById('fb-ibu').value.trim().toUpperCase(),
-        alamat: document.getElementById('fb-alamat').value.trim()
-    };
+  const dataBaru = {
+    nama: nama,
+    panggilan: document.getElementById('fb-panggilan').value.trim(),
+    kelas: document.getElementById('fb-kelas').value,
+    jk: document.getElementById('fb-jk').value,
+    nipd: document.getElementById('fb-nipd').value.trim(),
+    nisn: document.getElementById('fb-nisn').value.trim(),
+    nik: "",
+    tempat: document.getElementById('fb-tempat').value.trim(),
+    tanggal: document.getElementById('fb-tanggal').value,
+    agama: document.getElementById('fb-agama').value.trim() || 'Islam',
+    ayah: document.getElementById('fb-ayah').value.trim().toUpperCase(),
+    ibu: document.getElementById('fb-ibu').value.trim().toUpperCase(),
+    alamat: document.getElementById('fb-alamat').value.trim()
+  };
 
-    const editIdx = parseInt(document.getElementById('fb-edit-index').value);
-    if (editIdx >= 0 && daftarSiswaCloud[editIdx]) {
-        dataBaru.nik = daftarSiswaCloud[editIdx].nik || "";
-        daftarSiswaCloud[editIdx] = dataBaru;
-    } else {
-        daftarSiswaCloud.push(dataBaru);
-    }
+  const editIdx = parseInt(document.getElementById('fb-edit-index').value);
+  if (editIdx >= 0 && daftarSiswaCloud[editIdx]) {
+    dataBaru.nik = daftarSiswaCloud[editIdx].nik || "";
+    daftarSiswaCloud[editIdx] = dataBaru;
+  } else {
+    daftarSiswaCloud.push(dataBaru);
+  }
 
-    await unggahArraySiswaKeFirebase('Data siswa berhasil disimpan ke Cloud Firebase!');
-    resetFormSiswaFB();
+  await unggahArraySiswaKeFirebase('Data siswa berhasil disimpan ke Cloud Firebase!');
+  resetFormSiswaFB();
 }
 
 async function hapusSiswaFB(idx) {
-    const s = daftarSiswaCloud[idx];
-    if (!s) return;
-    if (!confirm(`Yakin ingin menghapus data siswa "${s.nama}" dari Cloud Firebase?`)) return;
+  const s = daftarSiswaCloud[idx];
+  if (!s) return;
+  if (!confirm(`Yakin ingin menghapus data siswa "${s.nama}" dari Cloud Firebase?`)) return;
 
-    daftarSiswaCloud.splice(idx, 1);
-    await unggahArraySiswaKeFirebase(`Data "${s.nama}" berhasil dihapus dari Cloud.`);
+  daftarSiswaCloud.splice(idx, 1);
+  await unggahArraySiswaKeFirebase(`Data "${s.nama}" berhasil dihapus dari Cloud.`);
 }
 
 async function prosesImportExcelSiswaFB() {
-    const teks = document.getElementById('fb-paste-excel').value.trim();
-    if (!teks) {
-        alert('Silakan tempel data dari Excel terlebih dahulu!');
-        return;
-    }
+  const teks = document.getElementById('fb-paste-excel').value.trim();
+  if (!teks) {
+    alert('Silakan tempel data dari Excel terlebih dahulu!');
+    return;
+  }
 
-    const baris = teks.split(/\r\n|\n|\r/);
-    let jumlahMasuk = 0;
+  const baris = teks.split(/\r\n|\n|\r/);
+  let jumlahMasuk = 0;
 
-    baris.forEach(line => {
-        if (!line.trim()) return;
-        const kol = line.split('\t');
-        const nama = (kol[0] || '').trim().toUpperCase();
-        if (!nama) return;
+  baris.forEach(line => {
+    if (!line.trim()) return;
+    const kol = line.split('\t');
+    const nama = (kol[0] || '').trim().toUpperCase();
+    if (!nama) return;
 
-        const nipd = (kol[1] || '').trim();
-        const nisn = (kol[2] || '').trim();
-        const jkRaw = (kol[3] || 'L').trim().toUpperCase();
-        const jk = jkRaw.startsWith('P') ? 'P' : 'L';
-        let kelasRaw = (kol[4] || document.getElementById('fb-kelas').value).trim();
-        if (/^[1-6]$/.test(kelasRaw)) kelasRaw = 'Kelas ' + kelasRaw;
+    const nipd = (kol[1] || '').trim();
+    const nisn = (kol[2] || '').trim();
+    const jkRaw = (kol[3] || 'L').trim().toUpperCase();
+    const jk = jkRaw.startsWith('P') ? 'P' : 'L';
+    let kelasRaw = (kol[4] || document.getElementById('fb-kelas').value).trim();
+    if (/^[1-6]$/.test(kelasRaw)) kelasRaw = 'Kelas ' + kelasRaw;
 
-        daftarSiswaCloud.push({
-            nama: nama,
-            panggilan: nama.split(' ')[0],
-            nipd: nipd,
-            nisn: nisn,
-            nik: "",
-            jk: jk,
-            kelas: kelasRaw,
-            tempat: "",
-            tanggal: "",
-            agama: "Islam",
-            ayah: "",
-            ibu: "",
-            alamat: ""
-        });
-        jumlahMasuk++;
+    daftarSiswaCloud.push({
+      nama: nama,
+      panggilan: nama.split(' ')[0],
+      nipd: nipd,
+      nisn: nisn,
+      nik: "",
+      jk: jk,
+      kelas: kelasRaw,
+      tempat: "",
+      tanggal: "",
+      agama: "Islam",
+      ayah: "",
+      ibu: "",
+      alamat: ""
     });
+    jumlahMasuk++;
+  });
 
-    if (jumlahMasuk > 0) {
-        document.getElementById('fb-paste-excel').value = '';
-        toggleImportExcelSiswaFB();
-        await unggahArraySiswaKeFirebase(`Berhasil mengimpor ${jumlahMasuk} siswa ke Cloud Firebase!`);
-    }
+  if (jumlahMasuk > 0) {
+    document.getElementById('fb-paste-excel').value = '';
+    toggleImportExcelSiswaFB();
+    await unggahArraySiswaKeFirebase(`Berhasil mengimpor ${jumlahMasuk} siswa ke Cloud Firebase!`);
+  }
 }
 
 async function unggahArraySiswaKeFirebase(pesanSukses) {
-    const statusEl = document.getElementById('fb-siswa-status');
-    if (statusEl) statusEl.innerHTML = '⏳ Menyimpan ke Cloud Firebase...';
+  const statusEl = document.getElementById('fb-siswa-status');
+  if (statusEl) statusEl.innerHTML = '⏳ Menyimpan ke Cloud Firebase...';
 
-    try {
-        const res = await fetch(`${FIREBASE_DB_URL}/DataSiswa.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(daftarSiswaCloud)
-        });
-        if (!res.ok) throw new Error('Gagal menyimpan ke Firebase');
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/DataSiswa.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(daftarSiswaCloud)
+    });
+    if (!res.ok) throw new Error('Gagal menyimpan ke Firebase');
 
-        await muatDataSiswaDariFirebase(false);
-        alert(pesanSukses);
-    } catch (err) {
-        console.error(err);
-        alert('Gagal menyimpan ke Firebase! Pastikan aturan (Rules) Realtime Database mengizinkan penulisan.');
-    }
+    await muatDataSiswaDariFirebase(false);
+    alert(pesanSukses);
+  } catch (err) {
+    console.error(err);
+    alert('Gagal menyimpan ke Firebase! Pastikan aturan (Rules) Realtime Database mengizinkan penulisan.');
+  }
 }
 
-// Otomatis muat data siswa dari Firebase saat halaman dibuka dari HP maupun laptop mana pun
 window.addEventListener('DOMContentLoaded', () => {
-    setTimeout(() => muatDataSiswaDariFirebase(false), 600);
+  setTimeout(() => muatDataSiswaDariFirebase(false), 600);
 });
-  // --- FITUR TAHUN AJARAN (GESER MAJU/MUNDUR) ---
+
+// --- FITUR TAHUN AJARAN (GESER MAJU/MUNDUR) ---
 function geserTahunAjaran(arah) {
   const sel = document.getElementById("select-tahun-ajaran");
   if (!sel) return;
@@ -2766,7 +2782,7 @@ function gantiTahunAjaran() {
   if (!sel) return;
   const ta = sel.value;
   if (appData && appData.school) {
-    appData.school.year = ta; // Sinkron ke header cetak rapor
+    appData.school.year = ta;
   }
   if (typeof persistData === "function") persistData();
   if (typeof renderGradeForm === "function") renderGradeForm();
@@ -2786,7 +2802,7 @@ function simpanNilaiSiswa() {
 }
 
 function aktifkanModeEditNilai() {
-  const inputs = document.querySelectorAll("#tbody-grades input, #tbody-grades textarea, .grade-input");
+  const inputs = document.querySelectorAll("#grade-table-body input, #grade-table-body textarea, .grade-input");
   inputs.forEach(el => {
     el.removeAttribute("readonly");
     el.removeAttribute("disabled");
@@ -2811,33 +2827,8 @@ function hapusNilaiSiswa() {
   if (typeof updateSummaryBadge === "function") updateSummaryBadge();
   alert("Nilai dan deskripsi " + st.name + " telah dikosongkan.");
 }
-function ubahPilihanKenaikan() {
-  const sel = document.getElementById("select-status-kenaikan");
-  const inp = document.getElementById("input-teks-kenaikan");
-  const k = document.getElementById("active-kelas").value;
-  if (!sel || !inp) return;
 
-  const kelasAngka = parseInt(k) || 1;
-  if (sel.value === "Naik ke kelas") {
-    inp.value = `Naik ke kelas ${kelasAngka + 1}`;
-  } else if (sel.value === "Tetap di kelas") {
-    inp.value = `Tetap di kelas ${kelasAngka}`;
-  } else {
-    inp.value = "Lulus";
-  }
-  simpanStatusKenaikan();
-}
-
-function simpanStatusKenaikan() {
-  const k = document.getElementById("active-kelas").value;
-  const stId = document.getElementById("select-student-nilai").value;
-  const st = (appData.classes[k] || []).find(s => s.id === stId);
-  const inp = document.getElementById("input-teks-kenaikan");
-  if (!st || !inp) return;
-
-  st.statusKenaikan = inp.value;
-  if (typeof persistData === "function") persistData();
-}
+// --- FITUR KEPUTUSAN KENAIKAN KELAS MANUAL (HANYA SEMESTER GENAP & BUKAN KELAS 6) ---
 function simpanKeputusanManual() {
   const k = document.getElementById("active-kelas").value;
   const stId = document.getElementById("select-student-nilai").value;
@@ -2848,44 +2839,30 @@ function simpanKeputusanManual() {
   st.statusKenaikan = inp.value;
   if (typeof persistData === "function") persistData();
 }
-function muatStatusKenaikanSiswa() {
-  const k = document.getElementById("active-kelas").value;
-  const stId = document.getElementById("select-student-nilai").value;
-  const st = (appData.classes[k] || []).find(s => s.id === stId);
-  const inp = document.getElementById("input-teks-kenaikan");
-  if (!st || !inp) return;
 
-  const kelasAngka = parseInt(k) || 1;
-  inp.value = st.statusKenaikan || (kelasAngka >= 6 ? "Lulus" : `Naik ke kelas ${kelasAngka + 1}`);
-}
 function gantiSemesterCepat() {
   const sel = document.getElementById("select-semester-cepat");
   if (!sel) return;
   const smt = sel.value;
 
   if (appData && appData.school) {
-    appData.school.semester = smt; // Sinkron ke header cetak rapor
+    appData.school.semester = smt;
   }
 
-  // Tampilkan kotak Keputusan di atas hanya jika Semester 2 (Genap)
-  const boxNaik = document.getElementById("box-kenaikan-kelas");
-  if (boxNaik) {
-    boxNaik.style.display = smt.includes("Genap") ? "flex" : "none";
-  }
+  const schSmt = document.getElementById("sch-semester");
+  if (schSmt) schSmt.value = smt;
 
-  // Tampilkan kotak Keputusan manual di bawah Catatan Wali Kelas hanya jika Semester 2 (Genap)
+  const kAktif = document.getElementById("active-kelas").value;
   const boxKepCetak = document.getElementById("box-keputusan-cetak");
   if (boxKepCetak) {
-    boxKepCetak.style.display = smt.includes("Genap") ? "block" : "none";
+    boxKepCetak.style.display = (smt.includes("Genap") && String(kAktif) !== "6") ? "block" : "none";
   }
 
-  if (typeof muatStatusKenaikanSiswa === "function") muatStatusKenaikanSiswa();
   if (typeof persistData === "function") persistData();
   if (typeof renderGradeForm === "function") renderGradeForm();
-}  
+  if (typeof renderRaporPreview === "function") renderRaporPreview();
+}
 </script>
 
-
-  
 </body>
 </html>
