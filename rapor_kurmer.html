@@ -786,7 +786,30 @@
         <button class="btn btn-green btn-sm" onclick="togglePasteGradesBox()">📥 Tempel Nilai dari Excel</button>
       </div>
     </div>
+<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; padding:10px 14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;">
+  <!-- Pilih Tahun Ajaran ke Belakang & ke Depan -->
+  <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+    <strong style="font-size:13px; color:#334155;">Tahun Ajaran:</strong>
+    <button type="button" class="btn btn-sm" onclick="geserTahunAjaran(-1)" style="background:#e2e8f0; color:#1e293b;" title="Tahun Sebelumnya">◀</button>
+    <select id="select-tahun-ajaran" onchange="gantiTahunAjaran()" style="padding:5px 8px; border-radius:6px; border:1px solid #94a3b8; font-weight:bold;">
+      <option value="2023/2024">2023/2024</option>
+      <option value="2024/2025">2024/2025</option>
+      <option value="2025/2026">2025/2026</option>
+      <option value="2026/2027" selected>2026/2027</option>
+      <option value="2027/2028">2027/2028</option>
+      <option value="2028/2029">2028/2029</option>
+      <option value="2029/2030">2029/2030</option>
+    </select>
+    <button type="button" class="btn btn-sm" onclick="geserTahunAjaran(1)" style="background:#e2e8f0; color:#1e293b;" title="Tahun Berikutnya">▶</button>
+  </div>
 
+  <!-- Tombol Simpan, Edit, Hapus Nilai -->
+  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <button type="button" class="btn btn-sm" onclick="simpanNilaiSiswa()" style="background:#16a34a; color:#fff;">💾 Simpan Nilai</button>
+    <button type="button" class="btn btn-sm" onclick="aktifkanModeEditNilai()" style="background:#f59e0b; color:#fff;">✏️ Edit Nilai</button>
+    <button type="button" class="btn btn-sm" onclick="hapusNilaiSiswa()" style="background:#dc2626; color:#fff;">🗑️ Hapus Nilai</button>
+  </div>
+</div>
     <div id="paste-grades-box" class="import-box" style="display:none; background:#f0fdf4; border-color:#86efac;">
       <label>Tempel deretan nilai dari Excel (bisa memanjang ke bawah 1 kolom maupun mendatar 1 baris sesuai urutan mapel di tabel):</label>
       <textarea id="paste-grades-input" style="min-height:70px;" placeholder="Contoh: salin kolom nilai dari Excel lalu tekan Ctrl+V di sini..."></textarea>
@@ -2688,7 +2711,67 @@ async function unggahArraySiswaKeFirebase(pesanSukses) {
 window.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => muatDataSiswaDariFirebase(false), 600);
 });
-  
+  // --- FITUR TAHUN AJARAN (GESER MAJU/MUNDUR) ---
+function geserTahunAjaran(arah) {
+  const sel = document.getElementById("select-tahun-ajaran");
+  if (!sel) return;
+  const idxBaru = sel.selectedIndex + arah;
+  if (idxBaru >= 0 && idxBaru < sel.options.length) {
+    sel.selectedIndex = idxBaru;
+    gantiTahunAjaran();
+  }
+}
+
+function gantiTahunAjaran() {
+  const sel = document.getElementById("select-tahun-ajaran");
+  if (!sel) return;
+  const ta = sel.value;
+  if (appData && appData.school) {
+    appData.school.year = ta; // Sinkron ke header cetak rapor
+  }
+  if (typeof persistData === "function") persistData();
+  if (typeof renderGradeForm === "function") renderGradeForm();
+  alert("Tahun Ajaran aktif diubah ke: " + ta);
+}
+
+// --- FITUR SIMPAN, EDIT, HAPUS NILAI SISWA ---
+function simpanNilaiSiswa() {
+  const k = document.getElementById("active-kelas").value;
+  const stId = document.getElementById("select-student-nilai").value;
+  const st = (appData.classes[k] || []).find(s => s.id === stId);
+  if (!st) return alert("Pilih siswa terlebih dahulu.");
+
+  if (typeof persistData === "function") persistData();
+  if (typeof updateSummaryBadge === "function") updateSummaryBadge();
+  alert("Nilai & deskripsi untuk " + st.name + " berhasil disimpan!");
+}
+
+function aktifkanModeEditNilai() {
+  const inputs = document.querySelectorAll("#tbody-grades input, #tbody-grades textarea, .grade-input");
+  inputs.forEach(el => {
+    el.removeAttribute("readonly");
+    el.removeAttribute("disabled");
+  });
+  const firstInput = document.querySelector(".grade-input");
+  if (firstInput) firstInput.focus();
+  alert("Mode Edit aktif. Silakan ubah nilai atau deskripsi, lalu klik Simpan Nilai.");
+}
+
+function hapusNilaiSiswa() {
+  const k = document.getElementById("active-kelas").value;
+  const stId = document.getElementById("select-student-nilai").value;
+  const st = (appData.classes[k] || []).find(s => s.id === stId);
+  if (!st) return alert("Pilih siswa terlebih dahulu.");
+
+  if (!confirm("Yakin ingin menghapus SEMUA nilai dan deskripsi untuk " + st.name + "?")) return;
+
+  st.grades = {};
+  st.desc = {};
+  if (typeof persistData === "function") persistData();
+  if (typeof renderGradeForm === "function") renderGradeForm();
+  if (typeof updateSummaryBadge === "function") updateSummaryBadge();
+  alert("Nilai dan deskripsi " + st.name + " telah dikosongkan.");
+}
 </script>
 
 
