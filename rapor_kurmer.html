@@ -872,7 +872,7 @@
         <textarea id="catatan-ortu" placeholder="Kosongkan jika diisi tulisan tangan oleh orang tua saat pembagian rapor..." oninput="saveNonAcademic()"></textarea>
       </div>
     </div>
-    <div style="margin-top:12px; padding:10px; background:#f0fdfa; border:1px solid #0d9488; border-radius:8px;">
+   <div id="box-keputusan-cetak" style="display:none; margin-top:12px; padding:10px; background:#f0fdfa; border:1px solid #0d9488; border-radius:8px;">
   <label style="font-weight:bold; color:#0f766e; display:block; margin-bottom:6px;">
     Keputusan Kenaikan Kelas (Khusus Semester 2 / Genap — Bisa Diedit Manual)
   </label>
@@ -2858,7 +2858,31 @@ function muatStatusKenaikanSiswa() {
   const kelasAngka = parseInt(k) || 1;
   inp.value = st.statusKenaikan || (kelasAngka >= 6 ? "Lulus" : `Naik ke kelas ${kelasAngka + 1}`);
 }
-  
+function gantiSemesterCepat() {
+  const sel = document.getElementById("select-semester-cepat");
+  if (!sel) return;
+  const smt = sel.value;
+
+  if (appData && appData.school) {
+    appData.school.semester = smt; // Sinkron ke header cetak rapor
+  }
+
+  // Tampilkan kotak Keputusan di atas hanya jika Semester 2 (Genap)
+  const boxNaik = document.getElementById("box-kenaikan-kelas");
+  if (boxNaik) {
+    boxNaik.style.display = smt.includes("Genap") ? "flex" : "none";
+  }
+
+  // Tampilkan kotak Keputusan manual di bawah Catatan Wali Kelas hanya jika Semester 2 (Genap)
+  const boxKepCetak = document.getElementById("box-keputusan-cetak");
+  if (boxKepCetak) {
+    boxKepCetak.style.display = smt.includes("Genap") ? "block" : "none";
+  }
+
+  if (typeof muatStatusKenaikanSiswa === "function") muatStatusKenaikanSiswa();
+  if (typeof persistData === "function") persistData();
+  if (typeof renderGradeForm === "function") renderGradeForm();
+}  
 </script>
 
 
