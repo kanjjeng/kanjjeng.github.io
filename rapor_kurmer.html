@@ -872,6 +872,18 @@
         <textarea id="catatan-ortu" placeholder="Kosongkan jika diisi tulisan tangan oleh orang tua saat pembagian rapor..." oninput="saveNonAcademic()"></textarea>
       </div>
     </div>
+    <div style="margin-top:12px; padding:10px; background:#f0fdfa; border:1px solid #0d9488; border-radius:8px;">
+  <label style="font-weight:bold; color:#0f766e; display:block; margin-bottom:6px;">
+    Keputusan Kenaikan Kelas (Khusus Semester 2 / Genap — Bisa Diedit Manual)
+  </label>
+  <input
+    type="text"
+    id="input-keputusan-cetak"
+    oninput="simpanKeputusanManual()"
+    placeholder="Contoh: Naik ke kelas 6 (Enam) / Tetap di kelas 5 (Lima) / Lulus"
+    style="width:100%; padding:8px 10px; border:1px solid #0d9488; border-radius:6px; font-weight:bold; color:#0f766e;"
+  />
+</div>
   </div>
 
   <!-- TAB 4: CETAK & UNDUH RAPOR -->
@@ -2020,6 +2032,8 @@ function makeAutoDesc(score, topic, mapelKey) {
     document.getElementById("predikat-akhir").placeholder = stats.avg !== "-" ? `Otomatis: ${getPredikatFromAvg(stats.avg)}` : "Otomatis dari rata-rata, mis. A (Sangat Baik)";
     document.getElementById("catatan-wali").value = st.note || "";
     document.getElementById("catatan-ortu").value = st.parentNote || "";
+    const inpKep = document.getElementById("input-keputusan-cetak");
+        if (inpKep) inpKep.value = st.statusKenaikan || "Naik ke kelas berikutnya";
   }
 
   // --- COPY & PASTE MASSAL NILAI DARI / KE EXCEL ---
@@ -2824,7 +2838,16 @@ function simpanStatusKenaikan() {
   st.statusKenaikan = inp.value;
   if (typeof persistData === "function") persistData();
 }
+function simpanKeputusanManual() {
+  const k = document.getElementById("active-kelas").value;
+  const stId = document.getElementById("select-student-nilai").value;
+  const st = (appData.classes[k] || []).find(s => s.id === stId);
+  const inp = document.getElementById("input-keputusan-cetak");
+  if (!st || !inp) return;
 
+  st.statusKenaikan = inp.value;
+  if (typeof persistData === "function") persistData();
+}
 function muatStatusKenaikanSiswa() {
   const k = document.getElementById("active-kelas").value;
   const stId = document.getElementById("select-student-nilai").value;
