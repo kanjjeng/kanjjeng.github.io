@@ -2042,6 +2042,10 @@
     document.getElementById("abs-alpa").value = st.alpa || 0;
     document.getElementById("predikat-akhir").value = st.customPredicate || "";
     document.getElementById("predikat-akhir").placeholder = stats.avg !== "-" ? `Otomatis: ${getPredikatFromAvg(stats.avg)}` : "Otomatis dari rata-rata, mis. A (Sangat Baik)";
+    const isDefaultNote = !st.note || st.note.trim() === "" || st.note.trim() === "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah.";
+    if (isDefaultNote && stats.avg !== "-" && typeof makeAutoTeacherNote === "function") {
+      st.note = makeAutoTeacherNote(stats.avg, st.nick || st.name);
+    }
     document.getElementById("catatan-wali").value = st.note || "";
     document.getElementById("catatan-ortu").value = st.parentNote || "";
 
@@ -2172,7 +2176,10 @@
 
     const stats = getStudentStats(k, st.id);
     document.getElementById("predikat-akhir").placeholder = stats.avg !== "-" ? `Otomatis: ${getPredikatFromAvg(stats.avg)}` : "Otomatis dari rata-rata, mis. A (Sangat Baik)";
-
+if (stats.avg !== "-" && typeof makeAutoTeacherNote === "function") {
+      st.note = makeAutoTeacherNote(stats.avg, st.nick || st.name);
+      document.getElementById("catatan-wali").value = st.note;
+    }
     persistData();
     updateSummaryBadge();
   }
