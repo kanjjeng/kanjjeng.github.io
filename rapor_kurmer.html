@@ -801,6 +801,22 @@
       <option value="2029/2030">2029/2030</option>
     </select>
     <button type="button" class="btn btn-sm" onclick="geserTahunAjaran(1)" style="background:#e2e8f0; color:#1e293b;" title="Tahun Berikutnya">▶</button>
+<strong style="font-size:13px; color:#334155; margin-left:10px;">Semester:</strong>
+    <select id="select-semester-cepat" onchange="gantiSemesterCepat()" style="padding:5px 8px; border-radius:6px; border:1px solid #94a3b8; font-weight:bold;">
+      <option value="1 (Ganjil)">1 (Ganjil)</option>
+      <option value="2 (Genap)">2 (Genap)</option>
+    </select>
+
+    <!-- Khusus Semester 2 (Genap): Keputusan Kenaikan Kelas -->
+    <div id="box-kenaikan-kelas" style="display:none; align-items:center; gap:6px; margin-left:10px;">
+      <strong style="font-size:13px; color:#0f766e;">Keputusan:</strong>
+      <select id="select-status-kenaikan" onchange="simpanStatusKenaikan()" style="padding:5px 8px; border-radius:6px; border:1px solid #0d9488; background:#f0fdfa; font-weight:bold; color:#0f766e;">
+        <option value="Naik ke kelas berikutnya">Naik Kelas</option>
+        <option value="Tinggal di kelas saat ini">Tidak Naik Kelas</option>
+        <option value="Lulus">Lulus (Kelas 6)</option>
+      </select>
+    </div>
+    
   </div>
 
   <!-- Tombol Simpan, Edit, Hapus Nilai -->
@@ -2772,6 +2788,48 @@ function hapusNilaiSiswa() {
   if (typeof updateSummaryBadge === "function") updateSummaryBadge();
   alert("Nilai dan deskripsi " + st.name + " telah dikosongkan.");
 }
+function gantiSemesterCepat() {
+  const sel = document.getElementById("select-semester-cepat");
+  if (!sel) return;
+  const smt = sel.value;
+
+  if (appData && appData.school) {
+    appData.school.semester = smt; // Sinkron ke header cetak rapor
+  }
+
+  // Tampilkan kotak Keputusan Naik/Tidak Naik hanya jika Semester 2 (Genap)
+  const boxNaik = document.getElementById("box-kenaikan-kelas");
+  if (boxNaik) {
+    boxNaik.style.display = smt.includes("Genap") ? "flex" : "none";
+  }
+
+  muatStatusKenaikanSiswa();
+  if (typeof persistData === "function") persistData();
+  if (typeof renderGradeForm === "function") renderGradeForm();
+  alert("Semester aktif diubah ke: " + smt);
+}
+
+function simpanStatusKenaikan() {
+  const k = document.getElementById("active-kelas").value;
+  const stId = document.getElementById("select-student-nilai").value;
+  const st = (appData.classes[k] || []).find(s => s.id === stId);
+  const selStatus = document.getElementById("select-status-kenaikan");
+  if (!st || !selStatus) return;
+
+  st.statusKenaikan = selStatus.value;
+  if (typeof persistData === "function") persistData();
+}
+
+function muatStatusKenaikanSiswa() {
+  const k = document.getElementById("active-kelas").value;
+  const stId = document.getElementById("select-student-nilai").value;
+  const st = (appData.classes[k] || []).find(s => s.id === stId);
+  const selStatus = document.getElementById("select-status-kenaikan");
+  if (!st || !selStatus) return;
+
+  selStatus.value = st.statusKenaikan || "Naik ke kelas berikutnya";
+}
+  
 </script>
 
 
