@@ -2862,6 +2862,41 @@ function gantiSemesterCepat() {
   if (typeof renderGradeForm === "function") renderGradeForm();
   if (typeof renderRaporPreview === "function") renderRaporPreview();
 }
+  function makeAutoTeacherNote(avgVal, studentName) {
+  const n = parseFloat(avgVal);
+  const panggilan = (studentName || "Ananda").trim().split(" ")[0];
+  if (isNaN(n)) return "Terus tingkatkan semangat belajar dan kedisiplinan di sekolah.";
+
+  const poolA = [
+    `Luar biasa, ${panggilan}! Pertahankan semangat belajar, kerendahan hati, dan prestasimu. Jadilah teladan yang baik bagi teman-teman.`,
+    `Capaian belajar ${panggilan} sangat membanggakan. Teruslah berkarya, berani mencoba hal baru, dan pertahankan konsistensimu.`,
+    `Sangat baik! Disiplin dan ketekunan ${panggilan} membuahkan hasil gemilang. Terus tingkatkan prestasi di semester berikutnya.`
+  ];
+  const poolB = [
+    `Perkembangan belajar ${panggilan} sudah baik. Dengan sedikit lebih teliti dan konsisten berlatih, hasilnya pasti lebih maksimal.`,
+    `Bagus sekali, ${panggilan}! Kamu memiliki potensi besar. Terus tingkatkan rasa percaya diri dan keaktifanmu di kelas.`,
+    `Hasil belajar ${panggilan} sudah baik. Pertahankan kebiasaan belajar yang rajin dan jangan ragu bertanya jika ada materi yang sulit.`
+  ];
+  const poolC = [
+    `${panggilan} sudah menunjukkan usaha yang baik semester ini. Tetap semangat dan atur waktu belajar di rumah agar hasilnya semakin meningkat!`,
+    `Terus semangat, ${panggilan}! Setiap usaha kecil sangat berarti. Latihan rutin dan fokus di kelas akan membuatmu semakin mahir.`,
+    `Jangan mudah menyerah, ${panggilan}. Dengan lebih rajin mengulang pelajaran di rumah, kamu pasti bisa meraih nilai yang jauh lebih baik.`
+  ];
+  const poolD = [
+    `Tetap semangat dan jangan berkecil hati, ${panggilan}. Mari kita tingkatkan pendampingan belajar secara bertahap di sekolah maupun di rumah.`,
+    `Setiap anak punya waktu berkembang masing-masing. Teruslah berusaha, ${panggilan}, karena Bapak/Ibu guru percaya kamu bisa maju.`,
+    `Jangan putus asa, ${panggilan}. Dengan latihan rutin dan dukungan orang tua, kemampuan belajarmu pasti akan terus meningkat.`
+  ];
+
+  let list = poolC;
+  if (n >= 88) list = poolA;
+  else if (n >= 78) list = poolB;
+  else if (n < 70) list = poolD;
+
+  // Pilih kalimat secara konsisten berdasarkan nama siswa agar tidak berubah-ubah saat dicetak ulang
+  const idx = panggilan.length % list.length;
+  return list[idx];
+}
 </script>
 
 </body>
