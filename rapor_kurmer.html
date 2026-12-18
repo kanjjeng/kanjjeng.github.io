@@ -1409,13 +1409,95 @@
   }
 
   function makeAutoDesc(score, topic, mapelKey) {
-    const n = parseInt(score);
-    if (isNaN(n)) return "";
-    const kkm = getKKMByMapel(mapelKey);
-    if (n >= 88) return `Menunjukkan penguasaan yang sangat baik dalam ${topic}, serta mampu menerapkannya secara mandiri.`;
-    if (n >= kkm) return `Menunjukkan penguasaan yang baik dalam ${topic}, dan terus berkembang dalam ketelitian.`;
-    return `Mulai memahami ${topic}, namun masih memerlukan bimbingan dan latihan lebih lanjut.`;
+  const n = parseInt(score);
+  if (isNaN(n)) return "";
+  const k = document.getElementById("active-kelas") ? document.getElementById("active-kelas").value : "5";
+  const kkm = getKKMByMapel(mapelKey);
+
+  // Pecah TP/materi per kelas & mapel agar spesifik sesuai Fase A/B/C
+  const tpMap = {
+    "1": {
+      pai: ["mengenal huruf hijaiyah, rukun iman, dan rukun Islam", "membiasakan doa sehari-hari serta perilaku terpuji di rumah"],
+      pp: ["mengenal simbol-simbol Pancasila dan identitas diri", "mematuhi aturan sederhana di lingkungan rumah dan sekolah"],
+      bind: ["menyimak cerita pendek dan mengenal bunyi huruf", "membaca suku kata serta menulis kata sederhana dengan rapi"],
+      mtk: ["membilang dan mengenal bilangan cacah sampai 20", "melakukan penjumlahan dan pengurangan sederhana dalam kehidupan sehari-hari"],
+      pjok: ["mempraktikkan gerak dasar lokomotor dan non-lokomotor sederhana", "menjaga kebersihan diri dan kerapian pakaian sehari-hari"],
+      seni: ["mengenal unsur garis, bentuk, dan warna dasar dalam karya", "menyanyikan lagu anak sederhana sesuai irama"],
+      bing: ["mengenal kosakata sapaan, angka, dan warna dalam bahasa Inggris", "merespons instruksi sederhana di kelas secara lisan"],
+      mulok: ["mengenal kosakata dasar bahasa Madura untuk lingkungan sekitar", "membiasakan ungkapan sapaan sopan kepada orang tua dan guru"]
+    },
+    "2": {
+      pai: ["membaca surah pendek dengan lancar serta mengenal asmaul husna", "menerapkan sikap hormat kepada orang tua dan saling menyayangi"],
+      pp: ["mengidentifikasi aturan di keluarga dan sekolah serta nilai sila Pancasila", "menunjukkan sikap rukun dan menghargai perbedaan teman"],
+      bind: ["memahami isi bacaan pendek dan menceritakan kembali secara sederhana", "menulis kalimat sederhana dengan penggunaan huruf kapital yang tepat"],
+      mtk: ["memahami nilai tempat bilangan cacah sampai 100", "menyelesaikan operasi penjumlahan, pengurangan, dan pengukuran panjang sederhana"],
+      pjok: ["mempraktikkan kombinasi gerak dasar jalan, lari, dan lompat", "menerapkan kebiasaan hidup bersih dan sehat di lingkungan sekolah"],
+      seni: ["berkreasi menggunakan bentuk geometris dan warna harmonis", "memainkan pola irama sederhana menggunakan alat musik ritmis"],
+      bing: ["menggunakan ungkapan perkenalan dan menyebutkan benda di kelas", "memahami kosakata bahasa Inggris tentang keluarga dan hobi sederhana"],
+      mulok: ["menggunakan kosakata bahasa Madura sehari-hari dengan tepat", "memahami tata krama unggah-ungguh dasar dalam berbicara"]
+    },
+    "3": {
+      pai: ["memahami pesan pokok surah pendek dan kisah keteladanan Nabi", "membiasakan salat fardu serta perilaku amanah dan jujur"],
+      pp: ["memahami hak, kewajiban, dan penerapan sila Pancasila di masyarakat", "menunjukkan sikap kerja sama dan gotong royong di lingkungan sekolah"],
+      bind: ["menemukan ide pokok dari teks informatif dan cerita sederhana", "menulis paragraf pendek dengan tanda baca dan ejaan yang sesuai"],
+      mtk: ["melakukan operasi hitung perkalian dan pembagian bilangan cacah", "mengenal konsep pecahan sederhana dan pengukuran luas/keliling"],
+      ipas: ["mengidentifikasi bagian tubuh makhluk hidup dan perubahan wujud zat", "mengenal lingkungan sekitar, denah, dan keragaman budaya lokal"],
+      pjok: ["mempraktikkan variasi gerak dasar manipulatif dalam permainan sederhana", "menjelaskan manfaat aktivitas fisik dan istirahat bagi kesehatan"],
+      seni: ["menciptakan karya seni rupa dua dimensi berbasis alam sekitar", "menyanyikan lagu daerah dengan tempo dan dinamika yang sesuai"],
+      bing: ["menyusun kalimat sederhana tentang kegiatan sehari-hari", "memahami instruksi dan kosakata terkait makanan, waktu, dan cuaca"],
+      mulok: ["membaca teks pendek berbahasa Madura dengan pelafalan tepat", "menerapkan ragam bahasa halus (enghi bhunten) kepada orang yang lebih tua"]
+    },
+    "4": {
+      pai: ["menjelaskan makna surah pendek dan sifat-sifat wajib rasul", "menerapkan sikap toleransi, saling menghargai, dan peduli sesama"],
+      pp: ["menjelaskan makna Pancasila sebagai pandangan hidup bangsa", "menerapkan norma, musyawarah, dan sikap menghargai keberagaman"],
+      bind: ["menganalisis informasi tersurat dan tersirat dari berbagai teks bacaan", "menulis teks narasi dan laporan pengamatan dengan struktur runtut"],
+      mtk: ["menyelesaikan masalah operasi hitung campuran dan pecahan senilai", "mengukur keliling, luas bangun datar, serta menyajikan data dalam piktogram"],
+      ipas: ["menjelaskan siklus hidup makhluk hidup dan pemanfaatan energi", "menganalisis sejarah lokal, kegiatan ekonomi, dan keragaman budaya daerah"],
+      pjok: ["mempraktikkan kombinasi gerak dasar dalam permainan bola kecil dan besar", "menerapkan pola hidup sehat serta pertolongan pertama sederhana"],
+      seni: ["merancang karya dekoratif dan kerajinan dari bahan bekas", "memainkan melodi sederhana serta mengapresiasi seni daerah"],
+      bing: ["berkomunikasi secara sederhana tentang aktivitas di rumah dan sekolah", "menulis kalimat pendek dengan struktur tata bahasa dasar yang tepat"],
+      mulok: ["memahami isi cerita rakyat dan pesan moral berbahasa Madura", "berkomunikasi lisan dan tulisan menggunakan tata krama bahasa Madura"]
+    },
+    "5": {
+      pai: ["memahami makna surah pendek, hari akhir, serta teladan khulafaur rasyidin", "menerapkan akhlak mulia, zakat/infak, dan sikap peduli lingkungan"],
+      pp: ["menganalisis keterkaitan nilai-nilai Pancasila dalam kehidupan bernegara", "menerapkan hak, kewajiban, norma, dan musyawarah di lingkungan sekitar"],
+      bind: ["mengevaluasi ide pokok dan informasi penting dari teks eksplanasi/narasi", "menulis teks deskripsi, eksposisi, dan surat sederhana dengan ejaan baku"],
+      mtk: ["menyelesaikan operasi hitung pecahan, desimal, dan perbandingan", "menentukan keliling, luas bangun datar, volume kubus/balok, serta rata-rata data"],
+      ipas: ["menganalisis ekosistem, sistem organ tubuh, dan sifat cahaya/bunyi", "menjelaskan letak geografis Indonesia dan sejarah perjuangan daerah"],
+      pjok: ["mempraktikkan variasi dan kombinasi gerak dasar olahraga atletik dan permainan", "menerapkan kebugaran jasmani serta pencegahan bahaya zat aditif"],
+      seni: ["mengembangkan karya seni rupa tiga dimensi dan motif batik/ragam hias", "menyanyikan lagu wajib dan daerah dengan artikulasi serta intonasi tepat"],
+      bing: ["menggunakan ungkapan percakapan tentang hobi, profesi, dan arah jalan", "memahami teks pendek berbahasa Inggris dan menjawab pertanyaan bacaan"],
+      mulok: ["menulis paragraf sederhana dan memahami peribahasa bahasa Madura", "menggunakan tingkatan bahasa Madura secara tepat sesuai lawan bicara"]
+    },
+    "6": {
+      pai: ["memahami kandungan surah pendek, iman kepada qada dan qadar, serta sejarah Islam", "membiasakan perilaku terpuji, amanah, dan tanggung jawab dalam bermasyarakat"],
+      pp: ["menerapkan nilai-nilai Pancasila dan UUD NRI Tahun 1945 dalam kehidupan sehari-hari", "menjaga persatuan, kesatuan, serta semangat gotong royong dalam kebhinekaan"],
+      bind: ["menganalisis teks laporan hasil pengamatan, pidato, dan karya sastra sederhana", "menulis teks eksplanasi, laporan, dan pidato persuasif dengan bahasa efektif"],
+      mtk: ["menyelesaikan masalah bilangan bulat, pecahan, rasio, dan bangun ruang", "menganalisis data dalam diagram batang/lingkaran serta ukuran pemusatan data"],
+      ipas: ["menganalisis sistem tata surya, energi terbarukan, dan adaptasi makhluk hidup", "mengevaluasi interaksi antarnegara, globalisasi, dan peran Indonesia"],
+      pjok: ["mempraktikkan koordinasi gerak dalam cabang olahraga permainan dan senam lantai", "menerapkan pola makan bergizi seimbang dan manajemen kesehatan pribadi"],
+      seni: ["menciptakan karya seni terapan bernilai estetis dari potensi lokal", "mempertunjukkan karya musik atau tari daerah secara kompak dan percaya diri"],
+      bing: ["menyusun teks pendek tentang pengalaman masa lalu dan rencana masa depan", "berinteraksi lisan secara percaya diri menggunakan kosakata fungsional"],
+      mulok: ["mengapresiasi sastra daerah dan menulis teks narasi berbahasa Madura", "melestarikan adat, tata krama, dan unggah-ungguh bahasa Madura"]
+    }
+  };
+
+  const kelasData = tpMap[String(k)] || tpMap["5"];
+  const pair = kelasData[mapelKey] || [topic, "penerapan konsep dalam latihan soal dan kehidupan sehari-hari"];
+  const tpKuasai = pair[0];
+  const tpKembang = pair[1];
+
+  // Format resmi Kurikulum Merdeka (Kemendikdasmen) berdasarkan capaian nilai
+  if (n >= 90) {
+    return `Menunjukkan penguasaan yang sangat baik dalam ${tpKuasai}, serta konsisten dalam ${tpKembang}.`;
+  } else if (n >= 80) {
+    return `Menunjukkan penguasaan yang baik dalam ${tpKuasai}, dan terus berkembang dalam ${tpKembang}.`;
+  } else if (n >= kkm) {
+    return `Cukup baik dalam ${tpKuasai}, namun perlu peningkatan dan latihan lebih rutin dalam ${tpKembang}.`;
+  } else {
+    return `Memerlukan bimbingan dalam ${tpKuasai}, serta pendampingan intensif untuk mengembangkan ${tpKembang}.`;
   }
+}
 
   function getStudentStats(kelas, studentId) {
     const list = appData.classes[kelas] || [];
