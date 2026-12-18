@@ -2108,7 +2108,8 @@
     subjects.forEach((sub, idx) => {
       const val = st.grades[sub.id] !== undefined ? st.grades[sub.id] : "";
       const autoText = val !== "" ? makeAutoDesc(val, sub.topic, sub.id) : "";
-      const descText = st.desc[sub.id] !== undefined && st.desc[sub.id] !== "" ? st.desc[sub.id] : autoText;
+      const isOldDesc = !st.desc[sub.id] || st.desc[sub.id].includes("terus berkembang dalam ketelitian");
+const descText = isOldDesc ? autoText : st.desc[sub.id];
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
