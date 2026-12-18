@@ -2430,7 +2430,12 @@ const rankingRowHTML = showRanking ? `
         <tbody>
           ${rowsHTML}
           ${summaryRowHTML}
+          <tbody>
+          ${rowsHTML}
+          ${summaryRowHTML}
+          ${rankingRowHTML}
         </tbody>
+       
       </table>
 
       <table class="rapor-table">
@@ -2638,7 +2643,7 @@ async function muatDataSiswaDariFirebase(tampilkanNotif = false) {
               const ortu = [s.ayah, s.ibu].filter(Boolean).join(' / ');
               return {
                 id: existing?.id || `fb_${klsNum}_${idx + 1}`,
-                nisn: s.nisn || s.nipd || '',
+                nisn: (s.nipd && s.nisn && String(s.nipd) !== String(s.nisn)) ? `${s.nipd} / ${s.nisn}` : (s.nipd || s.nisn || ''),
                 name: s.nama || '',
                 nick: s.panggilan || (s.nama ? s.nama.split(' ')[0] : ''),
                 jk: s.jk || 'L',
