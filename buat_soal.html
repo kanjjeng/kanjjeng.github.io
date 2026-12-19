@@ -436,13 +436,15 @@
           <input type="text" id="nama-kepsek" value="Adi Suryo, S.Pd." oninput="renderAll()">
         </div>
       </div>
-<div class="form-group">
-     <label>🔑 Gemini API Key (Opsional - untuk Rakit Soal AI)</label>
-     <input type="password" id="gemini-api-key" placeholder="Tempel API Key dari Google AI Studio..." oninput="localStorage.setItem('gemini_api_key', this.value)">
-     <small style="color:#64748b; font-size:0.75rem;">Tersimpan aman di browser Anda sendiri (tidak diunggah ke GitHub).</small>
-   </div>
+
+      <div class="form-group">
+        <label>🔑 Gemini API Key (Opsional - untuk Rakit Soal AI)</label>
+        <input type="password" id="gemini-api-key" placeholder="Tempel API Key dari Google AI Studio..." oninput="localStorage.setItem('gemini_api_key', this.value)">
+        <small style="color:#64748b; font-size:0.75rem;">Tersimpan aman di browser Anda sendiri (tidak diunggah ke GitHub).</small>
+      </div>
+
       <div class="btn-group">
-        <button class="btn" style="background:#7c3aed; color:white;" onclick="generateDenganAI()">✨ Rakit Soal Otomatis dengan AI (Full & Anti-Ganda)</button>
+        <button class="btn" style="background:#7c3aed; color:white;" onclick="generateDenganAI(this)">✨ Rakit Soal Otomatis dengan AI (Full & Anti-Ganda)</button>
         <button class="btn btn-primary" onclick="generateOtomatis()">⚡ Rakit Soal Sesuai Semester & Bab (+ Gambar)</button>
         <button class="btn btn-accent" onclick="generateDariTeks()">🧠 Rakit Soal dari Teks Materi Input</button>
         <button class="btn btn-word" onclick="exportToWord()">📄 Unduh File Word (.doc) Siap Cetak</button>
@@ -1003,8 +1005,7 @@
   }
 
   function getSelectedBabIds() {
-    const checked = Array.from(document.querySelectorAll(".chk-bab:checked")).map(c => c.value);
-    return checked;
+    return Array.from(document.querySelectorAll(".chk-bab:checked")).map(c => c.value);
   }
 
   function onBabChange() {
@@ -1030,16 +1031,21 @@
     return [...arr].sort(() => Math.random() - 0.5);
   }
 
- // Fungsi pembantu untuk membalik kalimat soal agar tidak terasa ganda
+  // Versi bersih agar tidak ada kata dobel "adalah adalah" / "yaitu yaitu"
   function balikKeIsian(item, idx) {
     const pola = idx % 3;
-    const qBersih = item.q.replace(/\.{2,}$/, "").replace(/\?$/, "").trim();
+    const qBersih = item.q
+      .replace(/\.{2,}\s*$/, "")
+      .replace(/\?\s*$/, "")
+      .replace(/\s+(adalah|yaitu|disebut|merupakan)\s*$/i, "")
+      .trim();
+
     if (pola === 0) {
       return qBersih + " adalah ....";
     } else if (pola === 1) {
       return `Lengkapilah pernyataan berikut: "${qBersih} yaitu ...."`;
     } else {
-      return `Jawaban yang tepat untuk pertanyaan: "${qBersih}" adalah ....`;
+      return `Jawaban yang tepat untuk pernyataan: "${qBersih}" adalah ....`;
     }
   }
 
@@ -1051,7 +1057,6 @@
     const jmlIsian = Math.max(0, parseInt(document.getElementById("jml-isian").value) || 0);
     const jmlUraian = Math.max(0, parseInt(document.getElementById("jml-uraian").value) || 0);
 
-    // Filter bank soal sesuai Semester & Bab yang dicentang
     let basePool = bankSoal[mapel] || bankSoal["IPAS"];
     if (sem !== "ALL") {
       const bySem = basePool.filter(i => i.sem === sem);
@@ -1064,12 +1069,10 @@
       if (byBab.length > 0) pool = byBab;
     }
 
-    // Gabungkan tanpa duplikat jika 1 bab stoknya sedikit
     const acakUtama = shuffle(pool);
     const sisaLain = shuffle(basePool.filter(i => !pool.includes(i)));
     const poolUnik = [...acakUtama, ...sisaLain];
 
-    // 1. Romawi I (PG): Maksimal sejumlah stok unik agar tidak ganda di dalam PG
     const batasPG = Math.min(jmlPG, poolUnik.length);
     generatedPG = poolUnik.slice(0, batasPG).map(item => ({
       q: item.q,
@@ -1079,7 +1082,6 @@
       level: item.level
     }));
 
-    // 2. Romawi II (Isian): Ambil dari sisa stok dulu; jika habis, balik format soalnya agar tetap berbeda & penuh
     const sisaUntukIsian = poolUnik.slice(batasPG);
     generatedIsian = [];
     for (let i = 0; i < jmlIsian; i++) {
@@ -1097,7 +1099,6 @@
       }
     }
 
-    // 3. Romawi III (Uraian): Tidak diulang (maksimal sesuai stok uraian unik yang ada)
     let poolUraian = bankUraian[mapel] || bankUraian["IPAS"];
     if (sem !== "ALL") {
       const uBySem = poolUraian.filter(i => i.sem === sem);
@@ -1344,7 +1345,8 @@
     link.click();
     document.body.removeChild(link);
   }
-// Muat API Key yang tersimpan di browser saat halaman dibuka
+
+  // Muat API Key yang tersimpan di browser saat halaman dibuka
   window.addEventListener("DOMContentLoaded", () => {
     const savedKey = localStorage.getItem("gemini_api_key");
     if (savedKey && document.getElementById("gemini-api-key")) {
@@ -1352,7 +1354,7 @@
     }
   });
 
-  async function generateDenganAI() {
+  async function generateDenganAI(btnEl) {
     const apiKey = (document.getElementById("gemini-api-key")?.value || "").trim();
     if (!apiKey) {
       alert("Silakan masukkan Gemini API Key Anda terlebih dahulu pada kolom 'Gemini API Key'.");
@@ -1370,7 +1372,7 @@
     const subMateri = document.getElementById("sub-materi-info").innerText;
     const materiTambahan = document.getElementById("materi-input").value.trim();
 
-    const btn = event.target;
+    const btn = btnEl;
     const teksAsli = btn.innerHTML;
     btn.innerHTML = "⏳ AI sedang merakit soal... mohon tunggu...";
     btn.disabled = true;
@@ -1405,17 +1407,24 @@ Keluarkan HANYA format JSON murni tanpa teks tambahan atau markdown, dengan stru
 `;
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { responseMimeType: "application/json" }
         })
       });
 
-      if (!res.ok) throw new Error("API Key tidak valid atau kuota habis (" + res.status + ")");
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error((errData.error?.message || "Gagal") + " (" + res.status + ")");
+      }
+
       const data = await res.json();
       const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
       const hasil = JSON.parse(rawText);
@@ -1448,6 +1457,7 @@ Keluarkan HANYA format JSON murni tanpa teks tambahan atau markdown, dengan stru
       btn.disabled = false;
     }
   }
+
   updateBabOptions();
 </script>
 </body>
