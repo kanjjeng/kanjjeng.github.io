@@ -1372,7 +1372,7 @@
 
     const btn = btnEl;
     const teksAsli = btn.innerHTML;
-    btn.innerHTML = "⏳ AI sedang merakit soal... mohon tunggu...";
+    btn.innerHTML = "⏳ AI sedang merakit soal (+ gambar SVG)... mohon tunggu...";
     btn.disabled = true;
 
     const prompt = `
@@ -1390,16 +1390,19 @@ Jumlah soal yang WAJIB dibuat:
 - Isian Singkat (isian): ${jmlIsian} soal (pertanyaan singkat dengan jawaban pasti)
 - Uraian/Esai (uraian): ${jmlUraian} soal (pertanyaan analisis/penjelasan)
 
+ATURAN GAMBAR SVG:
+Untuk minimal 3–5 soal yang bersifat visual (seperti bangun datar/ruang, pecahan, diagram batang, rantai makanan, bagian tubuh/mata, atau arah panah), wajib sertakan kode SVG inline sederhana, bersih, dan berwarna cerah pada field "img" (misalnya lebar 220–300px, tinggi 80–120px, background #f8fafc, border #cbd5e1). Jika soal tidak butuh gambar, isi "img": "".
+
 Keluarkan HANYA format JSON murni tanpa teks tambahan atau markdown, dengan struktur tepat seperti ini:
 {
   "pg": [
-    { "q": "Pertanyaan...", "a": "Jawaban benar", "opts": ["Opsi 1", "Opsi 2", "Opsi 3", "Opsi 4"], "level": "C2 (Memahami)" }
+    { "q": "Pertanyaan...", "img": "<svg width='240' height='100' viewBox='0 0 240 100' style='border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;'>...</svg>", "a": "Jawaban benar", "opts": ["Opsi 1", "Opsi 2", "Opsi 3", "Opsi 4"], "level": "C2 (Memahami)" }
   ],
   "isian": [
-    { "q": "Pertanyaan isian...", "a": "Jawaban singkat", "level": "C1 (Mengingat)" }
+    { "q": "Pertanyaan isian...", "img": "", "a": "Jawaban singkat", "level": "C1 (Mengingat)" }
   ],
   "uraian": [
-    { "q": "Pertanyaan uraian...", "a": "Kunci jawaban lengkap", "level": "C4 (Menganalisis)" }
+    { "q": "Pertanyaan uraian...", "img": "", "a": "Kunci jawaban lengkap", "level": "C4 (Menganalisis)" }
   ]
 }
 `;
@@ -1429,20 +1432,20 @@ Keluarkan HANYA format JSON murni tanpa teks tambahan atau markdown, dengan stru
 
       generatedPG = (hasil.pg || []).map(item => ({
         q: item.q,
-        img: "",
+        img: item.img || "",
         a: item.a,
         opts: shuffle(item.opts || [item.a]),
         level: item.level || "C2 (Memahami)"
       }));
       generatedIsian = (hasil.isian || []).map(item => ({
         q: item.q,
-        img: "",
+        img: item.img || "",
         a: item.a,
         level: item.level || "C2 (Memahami)"
       }));
       generatedUraian = (hasil.uraian || []).map(item => ({
         q: item.q,
-        img: "",
+        img: item.img || "",
         a: item.a,
         level: item.level || "C4 (Menganalisis)"
       }));
