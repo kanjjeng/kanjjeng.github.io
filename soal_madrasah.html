@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembuat Soal Arab Madrasah - Darussalam Batu Kessel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      background: #eef2f6;
+      color: #1e293b;
+    }
+    .topbar {
+      background: #0f3d2e;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .topbar a {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      max-height: calc(100vh - 90px);
+      overflow-y: auto;
+    }
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      color: #0f3d2e;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-green { background: #047857; width: 100%; }
+    .btn-blue { background: #1d4ed8; }
+    .btn-amber { background: #d97706; }
+    .btn-slate { background: #475569; }
+    .btns-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .voice-row { display: flex; gap: 6px; margin-top: 4px; }
+    .voice-row button { flex: 1; font-size: 11.5px; padding: 7px 8px; }
+    .preview-img {
+      max-width: 100%;
+      max-height: 120px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      display: none;
+    }
+
+    /* LEMBAR SOAL SIAP CETAK */
+    .paper-wrap {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .paper {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      padding: 16mm 18mm;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      direction: rtl;
+      text-align: right;
+      font-family: 'Amiri', serif;
+      color: #000;
+      line-height: 1.9;
+    }
+    .kop {
+      text-align: center;
+      border-bottom: 4px double #000;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .kop-bismillah { font-size: 20px; font-weight: 700; margin: 0 0 2px; }
+    .kop-title { font-size: 24px; font-weight: 700; margin: 0; line-height: 1.3; }
+    .kop-sub { font-size: 16px; margin: 2px 0 0; }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 17px;
+      border-bottom: 1.5px solid #000;
+    }
+    .meta-table td { padding: 3px 6px; }
+    .soal-list {
+      margin: 0;
+      padding: 0 22px 0 0;
+      font-size: 20px;
+    }
+    .soal-list li {
+      margin-bottom: 14px;
+      padding-right: 4px;
+      page-break-inside: avoid;
+    }
+    .arab-pegon {
+      font-family: 'Amiri', serif;
+      direction: rtl;
+      text-align: right;
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff; }
+      .topbar, .panel { display: none !important; }
+      .layout { display: block; padding: 0; margin: 0; }
+      .paper { box-shadow: none; width: 100%; min-height: auto; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>🕌 Pembuat Soal Arab / Pegon - Madrasah Darussalam Batu Kessel</h1>
+    <a href="index.html">← Kembali ke Portal</a>
+  </div>
+
+  <div class="layout">
+    <!-- PANEL KONTROL -->
+    <div class="panel">
+      <h2>1. Pengaturan Kop & Kitab</h2>
+      <div class="field">
+        <label>Nama Madrasah</label>
+        <input id="in-madrasah" type="text" value="مدرسة دار السلام باتو كيسيل" oninput="updateKop()">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Jenis Ujian</label>
+          <input id="in-ujian" type="text" value="امتحان الفصل الدراسي" oninput="updateKop()">
+        </div>
+        <div class="field">
+          <label>Kelas / Jenjang</label>
+          <input id="in-kelas" type="text" value="الصف الأول / ٢ / ٣" oninput="updateKop()">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Pilih Pelajaran / Kitab (1–13)</label>
+        <select id="sel-pelajaran" onchange="isiSubKitab()"></select>
+      </div>
+
+      <div class="field">
+        <label>Pilih Sub-Kitab</label>
+        <select id="sel-subkitab" onchange="isiBab()"></select>
+      </div>
+
+      <div class="field">
+        <label>Pilih Bab / Fasal / Materi</label>
+        <select id="sel-bab"></select>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label>Jumlah Soal (Bebas)</label>
+          <input id="in-jumlah" type="number" min="1" value="5">
+        </div>
+        <div class="field">
+          <label>Tipe Soal</label>
+          <select id="sel-tipe">
+            <option value="pegon">Bahasa Indonesia (Tulisan Arab)</option>
+            <option value="arab">Campur Istilah Kitab Arab</option>
+          </select>
+        </div>
+      </div>
+
+      <h2>2. Input Materi / Referensi (Manual / Foto / SS / Suara)</h2>
+      <div class="field">
+        <label>Teks Materi / Pertanyaan Manual (Latin → otomatis diubah ke Arab Pegon)</label>
+        <textarea id="in-manual" placeholder="Ketik teks Latin bahasa Indonesia di sini, atau gunakan tombol suara di bawah..."></textarea>
+        <div class="voice-row">
+          <button type="button" class="btn btn-amber" onclick="mulaiSuara()">🎤 Input Suara</button>
+          <button type="button" class="btn btn-blue" onclick="terjemahkanManual()">🔄 Latin → Arab</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Upload Foto / Screenshot (SS) Kitab (Referensi)</label>
+        <input id="in-foto" type="file" accept="image/*" onchange="previewFoto(event)">
+        <img id="img-preview" class="preview-img" alt="Preview Foto Kitab">
+      </div>
+
+      <div class="field">
+        <label>Hasil Terjemahan / Konversi Arab Pegon</label>
+        <textarea id="out-pegon" class="arab-pegon" style="font-size:18px;" placeholder="Hasil konversi Latin ke Arab Pegon akan muncul di sini..."></textarea>
+      </div>
+
+      <button class="btn btn-green" onclick="generateSoal()">✨ BUAT SOAL SEKARANG</button>
+
+      <div class="btns-grid">
+        <button class="btn btn-blue" onclick="window.print()">🖨️ Cetak / PDF</button>
+        <button class="btn btn-slate" onclick="downloadWord()">📄 Download Word</button>
+      </div>
+    </div>
+
+    <!-- PREVIEW LEMBAR SOAL -->
+    <div class="paper-wrap">
+      <div class="paper" id="lembar-soal">
+        <div class="kop">
+          <p class="kop-bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+          <h2 class="kop-title" id="out-madrasah">مدرسة دار السلام باتو كيسيل</h2>
+          <p class="kop-sub" id="out-ujian">امتحان الفصل الدراسي</p>
+        </div>
+
+        <table class="meta-table">
+          <tr>
+            <td><strong>الْمَادَّة / الْكِتَاب :</strong> <span id="out-mapel">فِقْه (فتح القريب المجيب)</span></td>
+            <td><strong>الصَّفُّ :</strong> <span id="out-kelas">الصف الأول / ٢ / ٣</span></td>
+          </tr>
+          <tr>
+            <td><strong>الِاسْمُ :</strong> ............................................</td>
+            <td><strong>الْجَلْسَةُ / الْبَاب :</strong> <span id="out-bab">طهارة / وضوء</span></td>
+          </tr>
+        </table>
+
+        <div id="area-soal">
+          <ol class="soal-list" id="list-soal"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DATA_KITAB = {
+      "1. Fiqih": {
+        "Fathul Qorib Al-Mujib (فتح القريب المجيب)": ["Bab Thoharoh & Wudhu", "Bab Sholat & Syarat Rukunnya", "Bab Zakat", "Bab Puasa (Shiyam)", "Bab Haji", "Bab Mu'amalah / Jual Beli"],
+        "Matan Taqrib (متن التقريب)": ["Kitab Thoharoh", "Kitab Sholat", "Kitab Zakat", "Kitab Shiyam", "Kitab Hajj"],
+        "Safinatun Najah (سفينة النجاة)": ["Rukun Islam & Iman", "Syarat Wudhu & Tayammum", "Syarat & Rukun Sholat", "Perkara yang Membatalkan Sholat", "Pengurusan Jenazah"],
+        "Riyadul Badi'ah (رياض البديعة)": ["Iman & Islam", "Thoharoh & Najis", "Sholat Fardhu & Sunnah", "Zakat & Puasa"],
+        "Mabadi Awaliyah (مبادئ أولية)": ["Kaidah Fiqih Dasar", "Hukum Taklifi", "Ushul Fiqih Dasar"],
+        "Kasyifatus Saja (كاشفة السجا)": ["Arkanul Islam", "Fashl Wudhu", "Fashl Sholat", "Fashl Jenazah"]
+      },
+      "2. Akhlak": {
+        "Akhlak Lil Banin (الأخلاق للبنين)": ["Adab kepada Orang Tua", "Adab kepada Guru", "Adab di Rumah & Sekolah", "Adab Berteman"],
+        "Taisirul Khollaq (تيسير الخلاق)": ["Takwa & Adab Guru", "Adab Murid", "Kejujuran & Amanah", "Sabar & Ikhlas"],
+        "Mahfudzoh (محفوظات)": ["Kata Mutiara Ilmu", "Kesabaran & Usaha", "Persahabatan & Adab"],
+        "Ta'limul Muta'allim (تعليم المتعلم)": ["Niat Belajar", "Memilih Guru & Teman", "Menghormati Ilmu & Guru", "Waktu Belajar"],
+        "Wasiyatul Mustofa (وصية المصطفى)": ["Wasiat Wudhu & Sholat", "Wasiat Akhlak Mulia", "Wasiat Sedekah"],
+        "Nasoihul Ibad (نصائح العباد)": ["Nasihat Dua Perkara", "Nasihat Tiga Perkara", "Nasihat Empat Perkara"],
+        "Bidayatul Hidayah (بداية الهداية)": ["Adab Bangun Tidur & Sholat", "Adab Majelis Ilmu", "Meninggalkan Maksiat Hati"],
+        "Riyadussolihin (رياض الصالحين)": ["Ikhlas & Niat", "Taubat & Sabar", "Jujur & Takwa"]
+      },
+      "3. Nahwu": {
+        "Al-Ajurumiyah (الآجرومية)": ["Bab Kalam & Tanda Isim/Fi'il/Huruf", "Bab I'rob & Alamatnya", "Bab Marfu'atul Asma'", "Bab Manshubatul Asma'", "Bab Makhfudhotul Asma'"]
+      },
+      "4. I'rob": {
+        "I'rob Kitab & Kalimat": ["I'rob Isim Mufrad & Tatsniyah", "I'rob Jamak Mudzakkar & Muannats", "I'rob Fi'il Mudhori'"]
+      },
+      "5. Shorrof": {
+        "Amsilatut Tasrif (الأمثلة التصريفية)": ["Tasrif Istilahi Tsulatsi Mujarrad", "Tasrif Lughawi Fi'il Madhi & Mudhori'", "Fi'il Tsulatsi Mazid", "Isim Fa'il & Isim Maf'ul"]
+      },
+      "6. I'lal": {
+        "Qowaidul I'lal (قواعد الإعلال)": ["Kaidah I'lal Huruf Illat", "I'lal dengan Naql", "I'lal dengan Qolb & Hadzf"]
+      },
+      "7. Tajwid": {
+        "Hidayatus Shibyan (هداية الصبيان)": ["Hukum Nun Sukun & Tanwin", "Hukum Mim Sukun", "Idghom Mutamatsilain", "Hukum Mad"],
+        "Tuhfatul Atfal (تحفة الأطفال)": ["Nun Sukun & Tanwin", "Ghunnah & Mim Sukun", "Lam Al & Lam Fi'il", "Pembagian Mad"],
+        "Al-Jazari (المقدمة الجزرية)": ["Makharijul Huruf", "Shifatul Huruf", "Tafkhim & Tarqiq", "Waqaf & Ibtida'"],
+        "Hidayatul Mustafidz (هداية المستفيد)": ["Ahkamul Isti'adzah & Basmalah", "Nun Sukun & Tanwin", "Mad Far'i"]
+      },
+      "8. Tafsir & Juz Amma": {
+        "Tafsir Jalalain (تفسير الجلالين)": ["Tafsir Surah Al-Fatihah", "Tafsir Surah Pendek", "Asbabun Nuzul Pilihan"],
+        "Juz Amma (جزء عم)": ["Surah An-Naba' – An-Nazi'at", "Surah Al-Insyiqaq – Al-A'la", "Surah Ad-Dhuha – An-Nas"]
+      },
+      "9. Nadhom Maksud": {
+        "Nadhom Maksud (نظم المقصود)": ["Muqaddimah & Bab Fi'il", "Tsulatsi Mujarrad & Mazid", "Bab Isim Musytaq"]
+      },
+      "10. Sullam": {
+        "Sullam Taufiq (سلم التوفيق)": ["Kewajiban Iman & Islam", "Thoharoh & Sholat", "Tazkiyatun Nafs (Penyakit Hati)"],
+        "Sullam Al-Diyanah (سلم الديانة)": ["Dasar Aqidah", "Ibadah Wajib", "Akhlak Sehari-hari"]
+      },
+      "11. Hadits": {
+        "Hadits Arba'in (الأربعين النووية)": ["Hadits Niat", "Islam, Iman, Ihsan", "Halal & Haram", "Adab & Akhlak"],
+        "Hadits 1001": ["Hadits Menuntut Ilmu", "Hadits Berbakti kepada Orang Tua", "Hadits Sholat & Zakat"]
+      },
+      "12. Doa 101": {
+        "Doa 101 (الأدعية)": ["Doa Sehari-hari", "Doa Sebelum & Sesudah Belajar", "Doa Sholat & Dzikir"]
+      },
+      "13. Tarikh / Kholasoh": {
+        "Kholasoh Nurul Yaqin (خلاصة نور اليقين) Semua Juz": ["Juz 1 (Kelahiran hingga Hijrah)", "Juz 2 (Perang & Peristiwa Madinah)", "Juz 3 (Khulafaur Rasyidin)"]
+      }
+    };
+
+    const MAP_PEGON = {
+      'ng': 'ڠ', 'ny': 'ڽ', 'sy': 'ش', 'kh': 'خ', 'dh': 'ض', 'dz': 'ذ', 'ts': 'ث', 'sh': 'ص',
+      'a': 'ا', 'b': 'ب', 'c': 'چ', 'd': 'د', 'e': 'ي', 'f': 'ف', 'g': 'ݢ', 'h': 'ه',
+      'i': 'ي', 'j': 'ج', 'k': 'ك', 'l': 'ل', 'm': 'م', 'n': 'ن', 'o': 'و', 'p': 'ڤ',
+      'q': 'ق', 'r': 'ر', 's': 'س', 't': 'ت', 'u': 'و', 'v': 'ف', 'w': 'و', 'x': 'كس',
+      'y': 'ي', 'z': 'ز'
+    };
+
+    function angkaArab(n) {
+      return String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    }
+
+    function latinKePegon(teks) {
+      if (!teks) return '';
+      let s = teks.toLowerCase();
+      s = s.replace(/ng/g, 'ڠ').replace(/ny/g, 'ڽ').replace(/sy/g, 'ش').replace(/kh/g, 'خ')
+           .replace(/dh/g, 'ض').replace(/dz/g, 'ذ').replace(/ts/g, 'ث').replace(/sh/g, 'ص');
+      let out = '';
+      for (const ch of s) {
+        out += MAP_PEGON[ch] !== undefined ? MAP_PEGON[ch] : ch;
+      }
+      return angkaArab(out);
+    }
+
+    function terjemahkanManual() {
+      const teks = document.getElementById('in-manual').value.trim();
+      document.getElementById('out-pegon').value = latinKePegon(teks);
+    }
+
+    function mulaiSuara() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return alert('Browser ini belum mendukung input suara. Gunakan Google Chrome.');
+      const rec = new SpeechRec();
+      rec.lang = 'id-ID';
+      rec.onresult = (e) => {
+        const hasil = e.results[0][0].transcript;
+        const area = document.getElementById('in-manual');
+        area.value = (area.value ? area.value + ' ' : '') + hasil;
+        terjemahkanManual();
+      };
+      rec.start();
+    }
+
+    function previewFoto(e) {
+      const file = e.target.files[0];
+      const img = document.getElementById('img-preview');
+      if (!file) { img.style.display = 'none'; return; }
+      const reader = new FileReader();
+      reader.onload = ev => { img.src = ev.target.result; img.style.display = 'block'; };
+      reader.readAsDataURL(file);
+    }
+
+    function isiPelajaran() {
+      const sel = document.getElementById('sel-pelajaran');
+      sel.innerHTML = '';
+      Object.keys(DATA_KITAB).forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k; opt.textContent = k;
+        sel.appendChild(opt);
+      });
+      isiSubKitab();
+    }
+
+    function isiSubKitab() {
+      const pel = document.getElementById('sel-pelajaran').value;
+      const selSub = document.getElementById('sel-subkitab');
+      selSub.innerHTML = '';
+      Object.keys(DATA_KITAB[pel] || {}).forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s; opt.textContent = s;
+        selSub.appendChild(opt);
+      });
+      isiBab();
+    }
+
+    function isiBab() {
+      const pel = document.getElementById('sel-pelajaran').value;
+      const sub = document.getElementById('sel-subkitab').value;
+      const selBab = document.getElementById('sel-bab');
+      selBab.innerHTML = '';
+      (DATA_KITAB[pel]?.[sub] || []).forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b; opt.textContent = b;
+        selBab.appendChild(opt);
+      });
+      updateKop();
+    }
+
+    function updateKop() {
+      document.getElementById('out-madrasah').textContent = document.getElementById('in-madrasah').value;
+      document.getElementById('out-ujian').textContent = document.getElementById('in-ujian').value;
+      document.getElementById('out-kelas').textContent = document.getElementById('in-kelas').value;
+      const sub = document.getElementById('sel-subkitab').value || '';
+      const bab = document.getElementById('sel-bab').value || '';
+      document.getElementById('out-mapel').textContent = latinKePegon(sub);
+      document.getElementById('out-bab').textContent = latinKePegon(bab);
+    }
+
+    function generateSoal() {
+      updateKop();
+      const jml = Math.max(1, parseInt(document.getElementById('in-jumlah').value || '5', 10));
+      const bab = document.getElementById('sel-bab').value;
+      const sub = document.getElementById('sel-subkitab').value.split('(')[0].trim();
+      const manualPegon = document.getElementById('out-pegon').value.trim();
+
+      const pola = [
+        `جلا سكان ڤڠرتين ${latinKePegon(bab)} منوروت كتاب ${latinKePegon(sub)}`,
+        `سبوتكن ماچم ماچم اتاو بݢيان يڠ ترداڤت دالم ${latinKePegon(bab)}`,
+        `اڤا حكوم دان شرت شرت دالم ${latinKePegon(bab)}`,
+        `توليسكن چونتوه ڤنرڤن دالم كهيدوڤن سهاري هاري تنتڠ ${latinKePegon(bab)}`,
+        `مڠاڤا كيتا واجب ممڤلاجري ${latinKePegon(bab)} دالم كتاب ${latinKePegon(sub)}`
+      ];
+
+      const ol = document.getElementById('list-soal');
+      ol.innerHTML = '';
+
+      for (let i = 0; i < jml; i++) {
+        const li = document.createElement('li');
+        let teksSoal = '';
+        if (i === 0 && manualPegon) {
+          teksSoal = `${manualPegon}؟`;
+        } else {
+          teksSoal = `${pola[i % pola.length]}؟`;
+        }
+        li.textContent = teksSoal;
+        ol.appendChild(li);
+      }
+    }
+
+    function downloadWord() {
+      const html = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Soal Madrasah</title>
+        <style>body{font-family:Amiri,serif;direction:rtl;text-align:right;font-size:16pt;}</style></head>
+        <body>${document.getElementById('lembar-soal').innerHTML}</body></html>`;
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'soal_madrasah_darussalam.doc';
+      a.click();
+    }
+
+    isiPelajaran();
+    generateSoal();
+  </script>
+</body>
+</html>
