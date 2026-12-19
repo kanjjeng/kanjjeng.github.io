@@ -394,7 +394,10 @@
         <label>Juara / Peringkat / Peran (Input Manual)</label>
         <input id="in-rank" type="text" value="JUARA 1" placeholder="Contoh: Juara 1, Juara Harapan 2, Peserta Terbaik, Pinru" oninput="updateCert()">
       </div>
-
+<div class="field">
+        <label>Kalimat Pembuka (Bisa Dikosongkan)</label>
+        <input id="in-prefix" type="text" value="Dalam kegiatan" placeholder="Contoh: Atas dedikasi, Dalam lomba, atau kosongkan" oninput="updateCert()">
+      </div>
       <div class="field">
         <label>Jenis Kegiatan / Lomba (Input Manual)</label>
         <input id="in-event" type="text" value="Lomba Cerdas Cermat HUT RI ke-81" placeholder="Contoh: Persami Pramuka, Lomba Pidato, Pelatihan Guru" oninput="updateCert()">
@@ -485,7 +488,7 @@
                 <span class="rank-badge" id="out-rank">JUARA 1</span>
               </div>
               <p class="cert-desc">
-                Dalam kegiatan <span class="cert-event" id="out-event">Lomba Cerdas Cermat HUT RI ke-81</span>
+                <span id="out-prefix">Dalam kegiatan</span> <span class="cert-event" id="out-event">Lomba Cerdas Cermat HUT RI ke-81</span>
                 <span id="out-desc">yang diselenggarakan di UPTD SDN Bandang Laok 3 pada tanggal 19 Desember 2026 dengan penuh dedikasi, sportivitas, dan prestasi yang membanggakan.</span>
               </p>
             </div>
@@ -538,6 +541,7 @@
         badge.style.display = "none";
       }
       setText("out-event", val("in-event"));
+      setText("out-prefix", val("in-prefix"));
       setText("out-desc", val("in-desc"));
       setText("out-date", val("in-date"));
       setText("out-role1", val("in-role1"));
