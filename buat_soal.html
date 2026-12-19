@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Generator Soal Otomatis - Kurikulum Merdeka</title>
+  <title>Generator Soal Otomatis Profesional - Kurikulum Merdeka</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -29,7 +29,7 @@
     }
 
     .app-wrap {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
     }
 
@@ -56,30 +56,30 @@
     .header-card {
       background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%);
       color: white;
-      padding: 22px 24px;
+      padding: 20px 24px;
       border-radius: 16px;
       margin-bottom: 20px;
       box-shadow: 0 8px 20px rgba(15, 118, 110, 0.18);
     }
 
     .header-card h1 {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       margin-bottom: 4px;
     }
 
     .header-card p {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       opacity: 0.92;
     }
 
     .grid-layout {
       display: grid;
-      grid-template-columns: 390px 1fr;
+      grid-template-columns: 410px 1fr;
       gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .grid-layout {
         grid-template-columns: 1fr;
       }
@@ -88,21 +88,21 @@
     .panel {
       background: var(--card);
       border-radius: 16px;
-      padding: 20px;
+      padding: 18px 20px;
       border: 1px solid #e2e8f0;
       box-shadow: 0 4px 12px rgba(0,0,0,0.04);
     }
 
     .panel h2 {
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       color: var(--primary);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding-bottom: 8px;
       border-bottom: 2px solid #f1f5f9;
     }
 
     .form-group {
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     .form-row {
@@ -119,7 +119,7 @@
 
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #475569;
       margin-bottom: 4px;
@@ -127,32 +127,43 @@
 
     input, select, textarea {
       width: 100%;
-      padding: 9px 11px;
+      padding: 8px 10px;
       border: 1px solid var(--border);
-      border-radius: 9px;
-      font-size: 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
       color: var(--text);
       background: #ffffff;
     }
 
     textarea {
       resize: vertical;
-      min-height: 76px;
+      min-height: 68px;
+    }
+
+    .sub-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: #334155;
+      margin-bottom: 11px;
+      line-height: 1.45;
     }
 
     .btn-group {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
     .btn {
-      padding: 11px 14px;
+      padding: 10px 14px;
       border: none;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -245,8 +256,9 @@
       border: 1px solid #000;
       padding: 8px 10px;
       margin-bottom: 14px;
-      font-size: 10.5pt;
+      font-size: 10pt;
       background: #fafafa;
+      line-height: 1.4;
     }
 
     .section-title {
@@ -275,13 +287,13 @@
     .kisi-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 10.5pt;
+      font-size: 10pt;
       margin-top: 8px;
     }
 
     .kisi-table th, .kisi-table td {
       border: 1px solid #000;
-      padding: 6px 8px;
+      padding: 6px 7px;
       text-align: left;
     }
 
@@ -314,13 +326,13 @@
 
   <div class="header-card">
     <h1>📝 Generator Soal Otomatis Kurikulum Merdeka</h1>
-    <p>Susun Naskah Soal (PG, Isian, Uraian) lengkap dengan gambar SVG, Kisi-Kisi CP/TP/KD, dan Kunci Jawaban—siap cetak F4/A4.</p>
+    <p>Terintegrasi Bab & Sub-Materi RPP (CP/TP), 3 Romawi (PG, Isian, Uraian), Gambar SVG Inline, Kisi-Kisi, dan Kunci Jawaban.</p>
   </div>
 
   <div class="grid-layout">
     <!-- PANEL KIRI: PENGATURAN & INPUT -->
     <div class="panel">
-      <h2>⚙️ 1. Identitas & Kurikulum</h2>
+      <h2>⚙️ 1. Identitas & Pemetaan RPP</h2>
 
       <div class="form-group">
         <label>Nama Satuan Pendidikan (Kop Surat)</label>
@@ -346,7 +358,7 @@
       <div class="form-row">
         <div class="form-group">
           <label>Kelas & Fase</label>
-          <select id="kelas" onchange="updateFaseDanMateri()">
+          <select id="kelas" onchange="generateOtomatis()">
             <option value="1">Kelas 1 (Fase A)</option>
             <option value="2">Kelas 2 (Fase A)</option>
             <option value="3">Kelas 3 (Fase B)</option>
@@ -357,7 +369,7 @@
         </div>
         <div class="form-group">
           <label>Mata Pelajaran</label>
-          <select id="mapel" onchange="updateFaseDanMateri()">
+          <select id="mapel" onchange="updateBabOptions()">
             <option value="IPAS">IPAS (IPA & IPS)</option>
             <option value="Matematika">Matematika</option>
             <option value="Bahasa Indonesia">Bahasa Indonesia</option>
@@ -371,13 +383,24 @@
       </div>
 
       <div class="form-group">
-        <label>Capaian Pembelajaran (CP) / TP / KD</label>
-        <textarea id="cp-input" placeholder="Contoh: Peserta didik memahami sistem organ pernapasan manusia dan cara menjaga kesehatannya.">Peserta didik menyelidiki bagaimana hubungan saling ketergantungan antar komponen biotik-abiotik dapat memengaruhi kestabilan suatu ekosistem.</textarea>
+        <label>Pilih Bab / Lingkup Materi (Sesuai RPP)</label>
+        <select id="bab-select" onchange="onBabChange()">
+          <!-- Diisi otomatis oleh JavaScript -->
+        </select>
+      </div>
+
+      <div id="sub-materi-info" class="sub-box">
+        <!-- Daftar sub-materi tampil di sini -->
       </div>
 
       <div class="form-group">
-        <label>Materi Pokok / Ringkasan Bahan Soal (Opsional)</label>
-        <textarea id="materi-input" placeholder="Tempel ringkasan materi atau poin-poin pelajaran di sini, lalu klik 'Rakit Soal dari Teks Materi Input'!"></textarea>
+        <label>Capaian Pembelajaran (CP) / Tujuan Pembelajaran (TP)</label>
+        <textarea id="cp-input"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Materi Tambahan / Ringkasan Bebas (Opsional)</label>
+        <textarea id="materi-input" placeholder="Tempel ringkasan materi di sini jika ingin merakit soal langsung dari teks bebas..."></textarea>
       </div>
 
       <div class="form-row-3">
@@ -407,7 +430,7 @@
       </div>
 
       <div class="btn-group">
-        <button class="btn btn-primary" onclick="generateOtomatis()">⚡ Rakit Soal Otomatis (Bank Materi + Gambar)</button>
+        <button class="btn btn-primary" onclick="generateOtomatis()">⚡ Rakit Soal Sesuai Bab & RPP (+ Gambar)</button>
         <button class="btn btn-accent" onclick="generateDariTeks()">🧠 Rakit Soal dari Teks Materi Input</button>
         <button class="btn btn-word" onclick="exportToWord()">📄 Unduh File Word (.doc) Siap Cetak</button>
         <button class="btn btn-print" onclick="window.print()">🖨️ Cetak Langsung / Simpan PDF</button>
@@ -418,7 +441,7 @@
     <div class="panel">
       <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('naskah', this)">📋 Naskah Soal</button>
-        <button class="tab-btn" onclick="switchTab('kisi', this)">📊 Kisi-Kisi (CP/TP/KD)</button>
+        <button class="tab-btn" onclick="switchTab('kisi', this)">📊 Kisi-Kisi (CP/TP/RPP)</button>
         <button class="tab-btn" onclick="switchTab('kunci', this)">🔑 Kunci Jawaban</button>
       </div>
 
@@ -430,16 +453,152 @@
 </div>
 
 <script>
-  // Kumpulan Bank Soal PG & Isian lengkap dengan gambar SVG inline
+  // Strukur RPP Kurikulum Merdeka: Mata Pelajaran -> Bab -> Sub-Materi -> CP/TP
+  const kurikulumRPP = {
+    "IPAS": [
+      {
+        id: "ALL",
+        nama: "Semua Bab (Gabungan Semester)",
+        sub: ["Bab 1: Melihat karena Cahaya & Mendengar karena Bunyi", "Bab 2: Harmoni dalam Ekosistem", "Bab 3: Magnet, Listrik & Teknologi", "Bab 4: Berkenalan dengan Bumi Kita"],
+        cp: "Peserta didik menyelidiki sifat cahaya/bunyi, hubungan saling ketergantungan antar komponen ekosistem, energi listrik/magnet, serta struktur permukaan bumi."
+      },
+      {
+        id: "IPAS-1",
+        nama: "Bab 1: Cahaya & Bunyi (Panca Indra)",
+        sub: ["Sifat-sifat cahaya", "Bagian-bagian mata & cara kerjanya", "Sifat-sifat bunyi", "Bagian-bagian telinga"],
+        cp: "Peserta didik mampu menjelaskan sifat-sifat cahaya dan bunyi serta mengaitkannya dengan cara kerja indra penglihatan (mata) dan pendengaran (telinga)."
+      },
+      {
+        id: "IPAS-2",
+        nama: "Bab 2: Harmoni dalam Ekosistem",
+        sub: ["Komponen biotik & abiotik", "Rantai makanan & jaring-jaring makanan", "Fotosintesis & peran produsen", "Keseimbangan ekosistem"],
+        cp: "Peserta didik menyelidiki bagaimana hubungan saling ketergantungan antar komponen biotik-abiotik dapat memengaruhi kestabilan suatu ekosistem."
+      },
+      {
+        id: "IPAS-3",
+        nama: "Bab 3: Magnet, Listrik & Kalor",
+        sub: ["Sifat dan kutub magnet", "Rangkaian listrik sederhana", "Perpindahan panas (konduksi, konveksi, radiasi)"],
+        cp: "Peserta didik memahami gejala kemagnetan, pemanfaatan energi listrik dalam kehidupan sehari-hari, serta perpindahan energi panas."
+      }
+    ],
+    "Matematika": [
+      {
+        id: "ALL",
+        nama: "Semua Bab (Gabungan Semester)",
+        sub: ["Bab 1: Bilangan Cacah", "Bab 2: Pecahan", "Bab 3: Keliling & Luas Bangun Datar", "Bab 4: Bangun Ruang (Kubus & Balok)"],
+        cp: "Peserta didik melakukan operasi hitung bilangan cacah dan pecahan, serta menentukan keliling, luas bangun datar, dan sifat bangun ruang."
+      },
+      {
+        id: "MTK-1",
+        nama: "Bab 1: Bilangan Cacah & Operasi Hitung",
+        sub: ["Nilai tempat bilangan", "Penjumlahan & pengurangan", "Perbandingan & masalah kontekstual uang"],
+        cp: "Peserta didik dapat membaca, menulis, dan melakukan operasi hitung penjumlahan, pengurangan, perkalian, dan pembagian bilangan cacah."
+      },
+      {
+        id: "MTK-2",
+        nama: "Bab 2: Pecahan",
+        sub: ["Pecahan senilai & menyederhanakan", "Penjumlahan & pengurangan pecahan"],
+        cp: "Peserta didik dapat mengidentifikasi pecahan senilai, menyederhanakan pecahan, serta melakukan penjumlahan pecahan berpenyebut berbeda."
+      },
+      {
+        id: "MTK-3",
+        nama: "Bab 3: Bangun Datar & Bangun Ruang",
+        sub: ["Keliling & luas persegi", "Keliling & luas persegi panjang", "Sifat-sifat kubus & balok"],
+        cp: "Peserta didik dapat menghitung keliling dan luas berbagai bangun datar (persegi, persegi panjang) serta mengenal sifat bangun ruang kubus."
+      }
+    ],
+    "Bahasa Indonesia": [
+      {
+        id: "ALL",
+        nama: "Semua Bab (Gabungan Semester)",
+        sub: ["Bab 1: Ide Pokok & Kalimat Penjelas", "Bab 2: Kata Tanya & Informasi Teks", "Bab 3: Imbuhan & Kalimat Efektif", "Bab 4: Fakta, Opini & Teks Deskripsi"],
+        cp: "Peserta didik mampu memahami ide pokok, informasi tersurat/tersirat dari teks narasi dan deskripsi, serta menggunakan kaidah kebahasaan (imbuhan & kalimat efektif)."
+      },
+      {
+        id: "BIN-1",
+        nama: "Bab 1: Memahami Paragraf & Informasi",
+        sub: ["Gagasan pokok & kalimat penjelas", "Kata tanya (ADIKSIMBA)", "Membedakan fakta dan opini"],
+        cp: "Peserta didik mampu menemukan ide pokok serta membedakan kalimat fakta dan opini dalam sebuah teks bacaan."
+      },
+      {
+        id: "BIN-2",
+        nama: "Bab 2: Kaidah Bahasa & Teks Deskripsi",
+        sub: ["Penggunaan imbuhan me-", "Menyusun kalimat efektif", "Ciri dan tujuan teks deskripsi"],
+        cp: "Peserta didik mampu menerapkan kaidah kebahasaan imbuhan 'me-' dan mengidentifikasi tujuan teks deskripsi."
+      }
+    ],
+    "Pendidikan Pancasila": [
+      {
+        id: "ALL",
+        nama: "Semua Bab (Gabungan Semester)",
+        sub: ["Bab 1: Pancasila dalam Kehidupanku", "Bab 2: Norma, Hak & Kewajiban", "Bab 3: Bhinneka Tunggal Ika", "Bab 4: Musyawarah & Gotong Royong"],
+        cp: "Peserta didik memahami nilai-nilai Pancasila, keterkaitan antar sila, hak dan kewajiban sebagai warga sekolah, serta keberagaman dalam bingkai Bhinneka Tunggal Ika."
+      },
+      {
+        id: "PPKN-1",
+        nama: "Bab 1: Simbol & Pengamalan Pancasila",
+        sub: ["Lambang sila Pancasila", "Pengamalan sila ke-4 (musyawarah)", "Nilai persatuan dan gotong royong"],
+        cp: "Peserta didik mampu mengidentifikasi simbol Pancasila dan menerapkan nilai-nilai musyawarah dalam kehidupan sehari-hari."
+      },
+      {
+        id: "PPKN-2",
+        nama: "Bab 2: Hak, Kewajiban & Kebhinekaan",
+        sub: ["Pengertian hak dan kewajiban", "Tanggung jawab di sekolah", "Makna Bhinneka Tunggal Ika"],
+        cp: "Peserta didik memahami pelaksanaan norma, hak, dan kewajiban di sekolah serta menghargai keragaman budaya Indonesia."
+      }
+    ],
+    "Bahasa Inggris": [
+      {
+        id: "ALL",
+        nama: "Semua Bab (Gabungan Semester)",
+        sub: ["Unit 1: Places at School", "Unit 2: Food & Drink", "Unit 3: Days & Time", "Unit 4: Rooms in a House"],
+        cp: "Students use simple English vocabulary and sentences to interact about school places, daily needs, days of the week, and rooms in a house."
+      },
+      {
+        id: "ING-1",
+        nama: "Unit 1: School, Days & Rooms",
+        sub: ["School vocabulary (library, canteen)", "Days of the week (Monday-Sunday)", "Rooms in a house (kitchen, bedroom)"],
+        cp: "Students can identify and use English vocabulary related to school, days, and parts of a house."
+      }
+    ],
+    "PAI & Budi Pekerti": [
+      {
+        id: "ALL",
+        nama: "Semua Bab (Gabungan Semester)",
+        sub: ["Bab 1: Menyayangi Anak Yatim (Q.S. Al-Ma'un)", "Bab 2: Asmaul Husna", "Bab 3: Akhlak Terpuji & Saling Menghargai", "Bab 4: Kisah Teladan Nabi"],
+        cp: "Peserta didik memahami pesan pokok surah-surah pendek, Asmaul Husna, perilaku akhlak mulia, dan keteladanan para Nabi."
+      }
+    ],
+    "PJOK": [
+      {
+        id: "ALL",
+        nama: "Semua Bab (Gabungan Semester)",
+        sub: ["Bab 1: Gerak Lokomotor & Non-Lokomotor", "Bab 2: Permainan Bola Besar & Kecil", "Bab 3: Kebugaran Jasmani & Hidup Sehat"],
+        cp: "Peserta didik mempraktikkan variasi gerak dasar lokomotor, non-lokomotor, manipulatif, serta menerapkan pola hidup sehat."
+      }
+    ],
+    "Seni Budaya": [
+      {
+        id: "ALL",
+        nama: "Semua Bab (Gabungan Semester)",
+        sub: ["Bab 1: Unsur Seni Rupa & Prinsip Desain", "Bab 2: Karya Kreatif & Budaya Lokal", "Bab 3: Mengenal Seni Musik Sederhana"],
+        cp: "Peserta didik mengenal unsur-unsur seni rupa, alat musik sederhana, serta menciptakan karya kreatif berbasis budaya lokal."
+      }
+    ]
+  };
+
+  // Bank Soal PG & Isian lengkap dengan tag Bab dan SVG inline
   const bankSoal = {
     "IPAS": [
       {
+        bab: "IPAS-2",
         q: "Hubungan timbal balik antara makhluk hidup dengan lingkungannya disebut ....",
         a: "ekosistem",
         opts: ["ekosistem", "populasi", "habitat", "komunitas"],
         level: "C1 (Mengingat)"
       },
       {
+        bab: "IPAS-2",
         q: "Perhatikan gambar proses fotosintesis di bawah ini! Tumbuhan hijau membuat makanannya sendiri dengan bantuan ....",
         img: `<svg width="290" height="105" viewBox="0 0 290 105" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <circle cx="42" cy="36" r="18" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
@@ -459,6 +618,7 @@
         level: "C2 (Memahami)"
       },
       {
+        bab: "IPAS-2",
         q: "Perhatikan diagram rantai makanan di sawah berikut! Pada rantai makanan tersebut, ular berperan sebagai ....",
         img: `<svg width="340" height="72" viewBox="0 0 340 72" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <rect x="8" y="20" width="60" height="32" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
@@ -478,18 +638,21 @@
         level: "C3 (Menerapkan)"
       },
       {
+        bab: "IPAS-2",
         q: "Komponen abiotik yang sangat memengaruhi suhu dan kelembapan suatu ekosistem adalah ....",
         a: "sinar matahari dan air",
         opts: ["sinar matahari dan air", "rumput dan belalang", "jamur dan bakteri", "burung dan serangga"],
         level: "C2 (Memahami)"
       },
       {
+        bab: "IPAS-3",
         q: "Peristiwa perpindahan panas tanpa disertai perpindahan zat perantaranya disebut ....",
         a: "konduksi",
         opts: ["konduksi", "konveksi", "radiasi", "evaporasi"],
         level: "C1 (Mengingat)"
       },
       {
+        bab: "IPAS-1",
         q: "Perhatikan gambar bagian mata berikut! Bagian mata yang ditunjuk panah dan berfungsi mengatur banyak sedikitnya cahaya yang masuk adalah ....",
         img: `<svg width="240" height="86" viewBox="0 0 240 86" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <ellipse cx="95" cy="43" rx="58" ry="26" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
@@ -502,16 +665,32 @@
         a: "pupil",
         opts: ["pupil", "kornea", "retina", "lensa mata"],
         level: "C2 (Memahami)"
+      },
+      {
+        bab: "IPAS-1",
+        q: "Sifat cahaya yang menyebabkan pensil di dalam gelas berisi air tampak patah adalah ....",
+        a: "pembiasan cahaya",
+        opts: ["pembiasan cahaya", "pemantulan cahaya", "penguraian cahaya", "perambatan lurus"],
+        level: "C2 (Memahami)"
+      },
+      {
+        bab: "IPAS-3",
+        q: "Jika dua kutub magnet yang senama (Utara dengan Utara) didekatkan, maka yang akan terjadi adalah ....",
+        a: "tolak-menolak",
+        opts: ["tolak-menolak", "tarik-menarik", "diam saja", "meleleh"],
+        level: "C2 (Memahami)"
       }
     ],
     "Matematika": [
       {
+        bab: "MTK-1",
         q: "Hasil dari 245 + 378 adalah ....",
         a: "623",
         opts: ["623", "613", "523", "633"],
         level: "C3 (Menerapkan)"
       },
       {
+        bab: "MTK-2",
         q: "Perhatikan gambar pecahan yang diarsir berikut! Bentuk pecahan paling sederhana yang senilai dengan 12/18 adalah ....",
         img: `<svg width="220" height="58" viewBox="0 0 220 58" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <rect x="20" y="14" width="60" height="30" fill="#0f766e" stroke="#1e293b" stroke-width="1.5"/>
@@ -524,6 +703,7 @@
         level: "C3 (Menerapkan)"
       },
       {
+        bab: "MTK-3",
         q: "Perhatikan bangun datar persegi berikut! Keliling persegi dengan panjang sisi 15 cm adalah ....",
         img: `<svg width="160" height="105" viewBox="0 0 160 105" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <rect x="42" y="16" width="66" height="66" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
@@ -535,6 +715,7 @@
         level: "C3 (Menerapkan)"
       },
       {
+        bab: "MTK-3",
         q: "Perhatikan gambar bangun ruang berikut! Bangun ruang yang memiliki 6 sisi berbentuk persegi yang sama luas adalah ....",
         img: `<svg width="160" height="105" viewBox="0 0 160 105" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <rect x="40" y="34" width="54" height="54" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
@@ -546,6 +727,7 @@
         level: "C1 (Mengingat)"
       },
       {
+        bab: "MTK-1",
         q: "Jika harga 3 buku tulis adalah Rp12.000,00, maka harga 5 buku tulis yang sama adalah ....",
         a: "Rp20.000,00",
         opts: ["Rp20.000,00", "Rp18.000,00", "Rp24.000,00", "Rp15.000,00"],
@@ -554,6 +736,7 @@
     ],
     "Bahasa Indonesia": [
       {
+        bab: "BIN-1",
         q: "Perhatikan bagan struktur paragraf di bawah ini! Ide utama yang dibahas dalam suatu bacaan atau paragraf disebut ....",
         img: `<svg width="310" height="80" viewBox="0 0 310 80" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <rect x="14" y="14" width="120" height="52" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
@@ -568,24 +751,28 @@
         level: "C1 (Mengingat)"
       },
       {
+        bab: "BIN-1",
         q: "Kata tanya yang digunakan untuk menanyakan sebab terjadinya suatu peristiwa adalah ....",
         a: "mengapa",
         opts: ["mengapa", "di mana", "kapan", "siapa"],
         level: "C2 (Memahami)"
       },
       {
+        bab: "BIN-1",
         q: "Kalimat yang berisi pendapat atau gagasan penulis terhadap suatu hal disebut kalimat ....",
         a: "opini",
         opts: ["opini", "fakta", "perintah", "tanya"],
         level: "C2 (Memahami)"
       },
       {
+        bab: "BIN-2",
         q: "Imbuhan 'me-' pada kata dasar 'sapu' akan berubah menjadi ....",
         a: "menyapu",
         opts: ["menyapu", "mensapu", "mesapu", "mengsapu"],
         level: "C3 (Menerapkan)"
       },
       {
+        bab: "BIN-2",
         q: "Teks yang bertujuan menggambarkan suatu objek secara rinci seolah-olah pembaca melihatnya sendiri adalah teks ....",
         a: "deskripsi",
         opts: ["deskripsi", "narasi", "prosedur", "eksplanasi"],
@@ -594,6 +781,7 @@
     ],
     "Pendidikan Pancasila": [
       {
+        bab: "PPKN-1",
         q: "Perhatikan kartu sila keempat Pancasila berikut! Lambang sila yang berbunyi Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan adalah ....",
         img: `<svg width="260" height="62" viewBox="0 0 260 62" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <rect x="10" y="10" width="240" height="42" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
@@ -604,12 +792,14 @@
         level: "C1 (Mengingat)"
       },
       {
+        bab: "PPKN-1",
         q: "Mengutamakan musyawarah untuk mufakat dalam mengambil keputusan bersama mencerminkan pengamalan Pancasila sila ke- ....",
         a: "empat",
         opts: ["empat", "dua", "tiga", "lima"],
         level: "C3 (Menerapkan)"
       },
       {
+        bab: "PPKN-2",
         q: "Perhatikan pita semboyan bangsa Indonesia di bawah ini! Semboyan tersebut memiliki arti ....",
         img: `<svg width="280" height="54" viewBox="0 0 280 54" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <rect x="16" y="12" width="248" height="30" rx="14" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
@@ -620,12 +810,14 @@
         level: "C2 (Memahami)"
       },
       {
+        bab: "PPKN-2",
         q: "Segala sesuatu yang harus kita laksanakan dengan penuh tanggung jawab disebut ....",
         a: "kewajiban",
         opts: ["kewajiban", "hak", "aturan", "norma"],
         level: "C1 (Mengingat)"
       },
       {
+        bab: "PPKN-2",
         q: "Menjaga kebersihan lingkungan sekolah merupakan tanggung jawab ....",
         a: "seluruh warga sekolah",
         opts: ["seluruh warga sekolah", "petugas kebersihan saja", "kepala sekolah saja", "siswa piket saja"],
@@ -634,18 +826,21 @@
     ],
     "Bahasa Inggris": [
       {
+        bab: "ING-1",
         q: "The English word for 'Perpustakaan' is ....",
         a: "library",
         opts: ["library", "canteen", "classroom", "laboratory"],
         level: "C1 (Mengingat)"
       },
       {
+        bab: "ING-1",
         q: "Rina feels thirsty. She wants to drink a glass of ....",
         a: "water",
         opts: ["water", "bread", "rice", "apple"],
         level: "C2 (Memahami)"
       },
       {
+        bab: "ING-1",
         q: "Look at the calendar! Today is Monday. Tomorrow will be ....",
         img: `<svg width="240" height="68" viewBox="0 0 240 68" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <rect x="20" y="14" width="84" height="40" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
@@ -659,6 +854,7 @@
         level: "C2 (Memahami)"
       },
       {
+        bab: "ING-1",
         q: "Look at the house map! 'My mother is cooking in the kitchen.' The word 'kitchen' means ....",
         img: `<svg width="260" height="72" viewBox="0 0 260 72" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
                 <rect x="14" y="14" width="76" height="44" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
@@ -673,22 +869,36 @@
         level: "C2 (Memahami)"
       },
       {
+        bab: "ING-1",
         q: "How many days are there in a week?",
         a: "Seven days",
         opts: ["Seven days", "Five days", "Six days", "Twelve days"],
         level: "C1 (Mengingat)"
       }
+    ],
+    "PAI & Budi Pekerti": [
+      { bab: "ALL", q: "Surah Al-Ma'un menganjurkan kita untuk menyayangi dan menyantuni ....", a: "anak yatim", opts: ["anak yatim", "orang kaya", "pedagang", "tetangga jauh"], level: "C1 (Mengingat)" },
+      { bab: "ALL", q: "Asmaul Husna 'Al-Qawiyyu' artinya Allah Maha ....", a: "Kuat", opts: ["Kuat", "Mengetahui", "Mendengar", "Melihat"], level: "C1 (Mengingat)" },
+      { bab: "ALL", q: "Sikap saling menghargai perbedaan agama, suku, dan budaya disebut ....", a: "toleransi", opts: ["toleransi", "sombong", "iri hati", "egois"], level: "C2 (Memahami)" }
+    ],
+    "PJOK": [
+      { bab: "ALL", q: "Gerak berpindah tempat seperti berlari dan melompat disebut gerak ....", a: "lokomotor", opts: ["lokomotor", "non-lokomotor", "manipulatif", "statis"], level: "C1 (Mengingat)" },
+      { bab: "ALL", q: "Sebelum melakukan olahraga inti, sebaiknya kita melakukan .... agar terhindar dari cedera.", a: "pemanasan", opts: ["pemanasan", "pendinginan", "istirahat", "makan berat"], level: "C2 (Memahami)" }
+    ],
+    "Seni Budaya": [
+      { bab: "ALL", q: "Unsur seni rupa yang paling dasar adalah ....", a: "titik", opts: ["titik", "ruang", "warna", "tekstur"], level: "C1 (Mengingat)" },
+      { bab: "ALL", q: "Warna primer dalam seni rupa terdiri dari merah, kuning, dan ....", a: "biru", opts: ["biru", "hijau", "ungu", "jingga"], level: "C1 (Mengingat)" }
     ]
   };
 
-  // Bank Soal Uraian (Romawi III) lengkap dengan gambar SVG bila diperlukan
+  // Bank Soal Uraian (Romawi III)
   const bankUraian = {
     "IPAS": [
-      { q: "Jelaskan perbedaan antara komponen biotik dan komponen abiotik dalam suatu ekosistem beserta contohnya masing-masing!", a: "Biotik adalah komponen hidup (contoh: tumbuhan, hewan, manusia). Abiotik adalah komponen tak hidup (contoh: air, tanah, sinar matahari).", level: "C2 (Memahami)" },
-      { q: "Apa yang akan terjadi jika populasi ular di sawah punah? Jelaskan dampaknya terhadap rantai makanan!", a: "Populasi tikus akan meningkat pesat sehingga hasil panen padi petani akan rusak atau menurun.", level: "C4 (Menganalisis)" },
+      { q: "Jelaskan perbedaan antara komponen biotik dan komponen abiotik dalam suatu ekosistem beserta contohnya masing-masing!", a: "Biotik adalah komponen hidup (tumbuhan, hewan, manusia). Abiotik adalah komponen tak hidup (air, tanah, sinar matahari).", level: "C2 (Memahami)" },
+      { q: "Apa yang akan terjadi jika populasi ular di sawah punah? Jelaskan dampaknya terhadap rantai makanan!", a: "Populasi tikus akan meningkat pesat sehingga hasil panen padi petani rusak atau menurun.", level: "C4 (Menganalisis)" },
       { q: "Sebutkan dan jelaskan tiga cara perpindahan panas (kalor)!", a: "1. Konduksi (melalui zat padat tanpa perpindahan partikel). 2. Konveksi (melalui zat cair/gas disertai perpindahan partikel). 3. Radiasi (tanpa zat perantara).", level: "C2 (Memahami)" },
       { q: "Mengapa tumbuhan hijau disebut sebagai produsen dalam rantai makanan?", a: "Karena tumbuhan hijau dapat membuat makanannya sendiri melalui proses fotosintesis.", level: "C2 (Memahami)" },
-      { q: "Sebutkan tiga cara menjaga kesehatan organ mata!", a: "Membaca di tempat terang, tidak menatap layar terlalu lama, dan mengonsumsi makanan yang mengandung vitamin A.", level: "C3 (Menerapkan)" }
+      { q: "Sebutkan tiga cara menjaga kesehatan organ mata!", a: "Membaca di tempat terang, tidak menatap layar terlalu lama, dan mengonsumsi makanan bervitamin A.", level: "C3 (Menerapkan)" }
     ],
     "Matematika": [
       {
@@ -701,29 +911,29 @@
         a: "Keliling = 2 × (18 + 12) = 60 m. Luas = 18 × 12 = 216 m².",
         level: "C3 (Menerapkan)"
       },
-      { q: "Ibu membeli 3 kg apel dengan harga Rp25.000,00 per kg. Jika ibu membayar dengan uang Rp100.000,00, berapa uang kembalian yang diterima ibu?", a: "Total belanja = 3 × 25.000 = Rp75.000,00. Kembalian = 100.000 - 75.000 = Rp25.000,00.", level: "C4 (Menganalisis)" },
+      { q: "Ibu membeli 3 kg apel dengan harga Rp25.000,00 per kg. Jika ibu membayar dengan uang Rp100.000,00, berapa uang kembalian yang diterima ibu?", a: "Total = 3 × 25.000 = Rp75.000,00. Kembalian = Rp25.000,00.", level: "C4 (Menganalisis)" },
       { q: "Sebutkan 3 sifat-sifat bangun ruang kubus!", a: "Memiliki 6 sisi berbentuk persegi yang sama luas, 12 rusuk sama panjang, dan 8 titik sudut.", level: "C1 (Mengingat)" },
-      { q: "Hitunglah hasil penjumlahan pecahan berikut: 1/4 + 2/8 = ....", a: "1/4 + 2/8 = 2/8 + 2/8 = 4/8 = 1/2.", level: "C3 (Menerapkan)" },
-      { q: "Jika 4 buku tulis berharga Rp16.000,00, berapakah harga 7 buku tulis yang sama?", a: "Harga 1 buku = Rp4.000,00. Harga 7 buku = 7 × 4.000 = Rp28.000,00.", level: "C4 (Menganalisis)" }
+      { q: "Hitunglah hasil penjumlahan pecahan berikut: 1/4 + 2/8 = ....", a: "2/8 + 2/8 = 4/8 = 1/2.", level: "C3 (Menerapkan)" },
+      { q: "Jika 4 buku tulis berharga Rp16.000,00, berapakah harga 7 buku tulis yang sama?", a: "Harga 1 buku = Rp4.000,00. Harga 7 buku = Rp28.000,00.", level: "C4 (Menganalisis)" }
     ],
     "Bahasa Indonesia": [
       { q: "Jelaskan perbedaan antara kalimat fakta dan kalimat opini beserta contohnya!", a: "Fakta adalah hal yang benar-benar terjadi dan dapat dibuktikan. Opini adalah pendapat atau gagasan seseorang.", level: "C2 (Memahami)" },
-      { q: "Sebutkan 4 kata tanya beserta fungsinya masing-masing!", a: "Apa (menanyakan benda/hal), Siapa (menanyakan orang), Kapan (menanyakan waktu), Mengapa (menanyakan sebab).", level: "C1 (Mengingat)" },
+      { q: "Sebutkan 4 kata tanya beserta fungsinya masing-masing!", a: "Apa (benda/hal), Siapa (orang), Kapan (waktu), Mengapa (sebab).", level: "C1 (Mengingat)" },
       { q: "Apa yang dimaksud dengan gagasan pokok dalam sebuah paragraf?", a: "Ide utama atau inti permasalahan yang dibahas dalam suatu paragraf.", level: "C1 (Mengingat)" },
       { q: "Jelaskan tujuan dari teks deskripsi!", a: "Menggambarkan suatu objek secara rinci sehingga pembaca seolah-olah melihat atau merasakannya sendiri.", level: "C2 (Memahami)" },
-      { q: "Buatlah 2 kalimat efektif yang menggunakan imbuhan 'me-'!", a: "Contoh: 1. Ibu menyapu halaman rumah. 2. Adik membaca buku cerita di kamar.", level: "C3 (Menerapkan)" }
+      { q: "Buatlah 2 kalimat efektif yang menggunakan imbuhan 'me-'!", a: "Contoh: 1. Ibu menyapu halaman. 2. Adik membaca buku.", level: "C3 (Menerapkan)" }
     ],
     "Pendidikan Pancasila": [
-      { q: "Sebutkan 3 contoh pengamalan sila keempat Pancasila di lingkungan sekolah!", a: "Bermusyawarah memilih ketua kelas, menghargai pendapat teman saat diskusi, dan menerima hasil keputusan bersama.", level: "C3 (Menerapkan)" },
-      { q: "Jelaskan arti semboyan Bhinneka Tunggal Ika bagi bangsa Indonesia!", a: "Berbeda-beda tetapi tetap satu jua; meskipun beragam suku, agama, dan budaya, bangsa Indonesia tetap bersatu.", level: "C2 (Memahami)" },
-      { q: "Jelaskan perbedaan antara hak dan kewajiban!", a: "Hak adalah sesuatu yang pantas kita terima, sedangkan kewajiban adalah sesuatu yang harus kita laksanakan dengan tanggung jawab.", level: "C2 (Memahami)" },
-      { q: "Mengapa menjaga kebersihan sekolah menjadi tanggung jawab seluruh warga sekolah?", a: "Agar lingkungan belajar menjadi nyaman, sehat, bersih, dan terhindar dari penyakit.", level: "C3 (Menerapkan)" },
-      { q: "Sebutkan 3 contoh kewajiban siswa di sekolah!", a: "Mematuhi tata tertib sekolah, mengikuti upacara dengan khidmat, dan mengerjakan tugas dari guru.", level: "C1 (Mengingat)" }
+      { q: "Sebutkan 3 contoh pengamalan sila keempat Pancasila di lingkungan sekolah!", a: "Bermusyawarah memilih ketua kelas, menghargai pendapat teman, dan menerima hasil keputusan bersama.", level: "C3 (Menerapkan)" },
+      { q: "Jelaskan arti semboyan Bhinneka Tunggal Ika bagi bangsa Indonesia!", a: "Berbeda-beda tetapi tetap satu jua.", level: "C2 (Memahami)" },
+      { q: "Jelaskan perbedaan antara hak dan kewajiban!", a: "Hak adalah sesuatu yang pantas diterima, kewajiban adalah sesuatu yang harus dilaksanakan dengan tanggung jawab.", level: "C2 (Memahami)" },
+      { q: "Mengapa menjaga kebersihan sekolah menjadi tanggung jawab seluruh warga sekolah?", a: "Agar lingkungan belajar nyaman, sehat, bersih, dan terhindar dari penyakit.", level: "C3 (Menerapkan)" },
+      { q: "Sebutkan 3 contoh kewajiban siswa di sekolah!", a: "Mematuhi tata tertib, mengikuti upacara dengan khidmat, dan mengerjakan tugas dari guru.", level: "C1 (Mengingat)" }
     ],
     "Bahasa Inggris": [
-      { q: "Translate the following sentences into Indonesian: 'I go to school every morning with my friends.'", a: "Saya pergi ke sekolah setiap pagi bersama teman-teman saya.", level: "C2 (Memahami)" },
+      { q: "Translate into Indonesian: 'I go to school every morning with my friends.'", a: "Saya pergi ke sekolah setiap pagi bersama teman-teman saya.", level: "C2 (Memahami)" },
       { q: "Mention 5 rooms in a house in English and their meanings!", a: "Kitchen (dapur), bedroom (kamar tidur), living room (ruang tamu), bathroom (kamar mandi), dining room (ruang makan).", level: "C1 (Mengingat)" },
-      { q: "Write 3 sentences about your daily activities in English!", a: "Contoh: I wake up at 5 o'clock. I take a bath. I have breakfast.", level: "C3 (Menerapkan)" },
+      { q: "Write 3 sentences about your daily activities in English!", a: "I wake up at 5 o'clock. I take a bath. I have breakfast.", level: "C3 (Menerapkan)" },
       { q: "Mention the days of the week in English in the correct order!", a: "Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.", level: "C1 (Mengingat)" },
       { q: "Translate into English: 'Ibu saya sedang memasak di dapur.'", a: "My mother is cooking in the kitchen.", level: "C3 (Menerapkan)" }
     ]
@@ -739,19 +949,24 @@
     return "Fase C";
   }
 
-  function updateFaseDanMateri() {
+  function updateBabOptions() {
     const mapel = document.getElementById("mapel").value;
-    const cpDefault = {
-      "IPAS": "Peserta didik memahami hubungan antar komponen ekosistem, perubahan wujud zat, serta sistem organ tubuh manusia.",
-      "Matematika": "Peserta didik melakukan operasi hitung bilangan cacah, pecahan, serta menentukan keliling dan luas bangun datar.",
-      "Bahasa Indonesia": "Peserta didik mampu memahami ide pokok, informasi tersurat dan tersirat dari teks narasi maupun deskripsi.",
-      "Pendidikan Pancasila": "Peserta didik memahami nilai-nilai Pancasila dalam kehidupan sehari-hari serta hak dan kewajiban di sekolah.",
-      "Bahasa Inggris": "Students use simple English vocabulary and sentences to interact in classroom and daily contexts.",
-      "PAI & Budi Pekerti": "Peserta didik memahami pesan pokok surah-surah pendek, akhlak mulia, dan keteladanan para Nabi.",
-      "PJOK": "Peserta didik mempraktikkan variasi gerak dasar lokomotor, non-lokomotor, dan pola hidup sehat.",
-      "Seni Budaya": "Peserta didik mengenal unsur-unsur seni rupa, musik, dan karya kreatif berbasis budaya lokal."
-    };
-    document.getElementById("cp-input").value = cpDefault[mapel] || "";
+    const babSelect = document.getElementById("bab-select");
+    const listBab = kurikulumRPP[mapel] || kurikulumRPP["IPAS"];
+    babSelect.innerHTML = listBab.map(b => `<option value="${b.id}">${b.nama}</option>`).join("");
+    onBabChange();
+  }
+
+  function onBabChange() {
+    const mapel = document.getElementById("mapel").value;
+    const babId = document.getElementById("bab-select").value;
+    const listBab = kurikulumRPP[mapel] || kurikulumRPP["IPAS"];
+    const selectedBab = listBab.find(b => b.id === babId) || listBab[0];
+
+    document.getElementById("cp-input").value = selectedBab.cp;
+    document.getElementById("sub-materi-info").innerHTML =
+      `<b>Sub-Materi RPP:</b><br>• ` + selectedBab.sub.join("<br>• ");
+
     generateOtomatis();
   }
 
@@ -761,13 +976,18 @@
 
   function generateOtomatis() {
     const mapel = document.getElementById("mapel").value;
+    const babId = document.getElementById("bab-select").value;
     const jmlPG = Math.max(0, parseInt(document.getElementById("jml-pg").value) || 0);
     const jmlIsian = Math.max(0, parseInt(document.getElementById("jml-isian").value) || 0);
     const jmlUraian = Math.max(0, parseInt(document.getElementById("jml-uraian").value) || 0);
 
-    const pool = bankSoal[mapel] || bankSoal["IPAS"];
-    const acak = shuffle(pool);
+    let pool = bankSoal[mapel] || bankSoal["IPAS"];
+    if (babId !== "ALL") {
+      const filtered = pool.filter(item => item.bab === babId);
+      if (filtered.length > 0) pool = filtered;
+    }
 
+    const acak = shuffle(pool);
     generatedPG = [];
     for (let i = 0; i < jmlPG; i++) {
       const item = acak[i % acak.length];
@@ -793,7 +1013,6 @@
 
     const poolUraian = bankUraian[mapel] || bankUraian["IPAS"];
     const acakUraian = shuffle(poolUraian);
-
     generatedUraian = [];
     for (let i = 0; i < jmlUraian; i++) {
       const item = acakUraian[i % acakUraian.length];
@@ -808,11 +1027,10 @@
     renderAll();
   }
 
-  // Mesin Perakit Otomatis dari Teks Materi Apapun yang Diinput Guru
   function generateDariTeks() {
     const raw = document.getElementById("materi-input").value.trim();
     if (!raw) {
-      alert("Silakan tempelkan ringkasan materi atau poin-poin pelajaran terlebih dahulu pada kolom 'Materi Pokok / Ringkasan Bahan Soal'.");
+      alert("Silakan tempelkan ringkasan materi atau poin-poin pelajaran terlebih dahulu.");
       return;
     }
 
@@ -830,9 +1048,7 @@
     sentences.forEach(s => {
       const words = s.replace(/[^a-zA-Z0-9\s-]/g, "").split(/\s+/);
       words.forEach(w => {
-        if (w.length >= 5 && !allKeywords.includes(w.toLowerCase())) {
-          allKeywords.push(w);
-        }
+        if (w.length >= 5 && !allKeywords.includes(w.toLowerCase())) allKeywords.push(w);
       });
     });
 
@@ -842,22 +1058,12 @@
       const words = sent.split(/\s+/);
       let targetIdx = words.findIndex(w => w.replace(/[^a-zA-Z]/g, "").length >= 5);
       if (targetIdx === -1) targetIdx = words.length - 1;
-
       const cleanAns = words[targetIdx].replace(/[.,!?;:]/g, "");
       const blanked = words.map((w, idx) => idx === targetIdx ? ".........." : w).join(" ");
-
       const distractors = shuffle(allKeywords.filter(k => k.toLowerCase() !== cleanAns.toLowerCase())).slice(0, 3);
-      while (distractors.length < 3) {
-        distractors.push("Jawaban alternatif " + (distractors.length + 1));
-      }
+      while (distractors.length < 3) distractors.push("Jawaban lain " + (distractors.length + 1));
 
-      generatedPG.push({
-        q: blanked,
-        img: "",
-        a: cleanAns,
-        opts: shuffle([cleanAns, ...distractors]),
-        level: "C2 (Memahami)"
-      });
+      generatedPG.push({ q: blanked, img: "", a: cleanAns, opts: shuffle([cleanAns, ...distractors]), level: "C2 (Memahami)" });
     }
 
     generatedIsian = [];
@@ -867,24 +1073,13 @@
       const targetIdx = words.length - 1;
       const cleanAns = words[targetIdx].replace(/[.,!?;:]/g, "");
       const blanked = words.map((w, idx) => idx === targetIdx ? "...................." : w).join(" ");
-
-      generatedIsian.push({
-        q: blanked,
-        img: "",
-        a: cleanAns,
-        level: "C2 (Memahami)"
-      });
+      generatedIsian.push({ q: blanked, img: "", a: cleanAns, level: "C2 (Memahami)" });
     }
 
     generatedUraian = [];
     for (let i = 0; i < jmlUraian; i++) {
       const sent = sentences[(i + 2) % sentences.length];
-      generatedUraian.push({
-        q: `Jelaskan maksud dari pernyataan berikut berdasarkan materi yang telah dipelajari: "${sent}."`,
-        img: "",
-        a: sent,
-        level: "C4 (Menganalisis)"
-      });
+      generatedUraian.push({ q: `Jelaskan maksud dari pernyataan berikut: "${sent}."`, img: "", a: sent, level: "C4 (Menganalisis)" });
     }
 
     renderAll();
@@ -897,97 +1092,55 @@
     const kelas = document.getElementById("kelas").value;
     const fase = getFase(kelas);
     const mapel = document.getElementById("mapel").value;
+    const babText = document.getElementById("bab-select").options[document.getElementById("bab-select").selectedIndex].text;
     const cp = document.getElementById("cp-input").value;
     const guru = document.getElementById("nama-guru").value;
     const kepsek = document.getElementById("nama-kepsek").value;
-
     const huruf = ["A", "B", "C", "D"];
 
-    let pgHTML = "";
-    generatedPG.forEach((item, idx) => {
-      pgHTML += `
-        <div class="soal-item">
-          <div>${idx + 1}. ${item.q}</div>
-          ${item.img ? `<div class="soal-img">${item.img}</div>` : ""}
-          <div class="opsi-grid">
-            ${item.opts.map((opt, oIdx) => `<div>${huruf[oIdx]}. ${opt}</div>`).join("")}
-          </div>
+    let pgHTML = generatedPG.map((item, idx) => `
+      <div class="soal-item">
+        <div>${idx + 1}. ${item.q}</div>
+        ${item.img ? `<div class="soal-img">${item.img}</div>` : ""}
+        <div class="opsi-grid">
+          ${item.opts.map((opt, oIdx) => `<div>${huruf[oIdx]}. ${opt}</div>`).join("")}
         </div>
-      `;
-    });
+      </div>
+    `).join("");
 
-    let isianHTML = "";
-    generatedIsian.forEach((item, idx) => {
-      isianHTML += `
-        <div class="soal-item">
-          <div>${idx + 1}. ${item.q}</div>
-          ${item.img ? `<div class="soal-img">${item.img}</div>` : ""}
-        </div>
-      `;
-    });
+    let isianHTML = generatedIsian.map((item, idx) => `
+      <div class="soal-item">
+        <div>${idx + 1}. ${item.q}</div>
+        ${item.img ? `<div class="soal-img">${item.img}</div>` : ""}
+      </div>
+    `).join("");
 
-    let uraianHTML = "";
-    generatedUraian.forEach((item, idx) => {
-      uraianHTML += `
-        <div class="soal-item">
-          <div>${idx + 1}. ${item.q}</div>
-          ${item.img ? `<div class="soal-img">${item.img}</div>` : ""}
-          <div style="margin-top:6px; border-bottom:1px dotted #94a3b8; height:18px;"></div>
-          <div style="margin-top:6px; border-bottom:1px dotted #94a3b8; height:18px;"></div>
-        </div>
-      `;
-    });
+    let uraianHTML = generatedUraian.map((item, idx) => `
+      <div class="soal-item">
+        <div>${idx + 1}. ${item.q}</div>
+        ${item.img ? `<div class="soal-img">${item.img}</div>` : ""}
+        <div style="margin-top:6px; border-bottom:1px dotted #94a3b8; height:18px;"></div>
+        <div style="margin-top:6px; border-bottom:1px dotted #94a3b8; height:18px;"></div>
+      </div>
+    `).join("");
 
-    // Kisi-kisi
     let kisiRows = "";
-    let kisiNo = 1;
+    let no = 1;
     generatedPG.forEach((item, idx) => {
-      kisiRows += `
-        <tr>
-          <td style="text-align:center;">${kisiNo++}</td>
-          <td>${cp}</td>
-          <td>Peserta didik dapat menentukan konsep terkait: <i>${item.a}</i></td>
-          <td style="text-align:center;">${item.level}</td>
-          <td style="text-align:center;">PG</td>
-          <td style="text-align:center;">${idx + 1}</td>
-        </tr>
-      `;
+      kisiRows += `<tr><td style="text-align:center;">${no++}</td><td>${babText}</td><td>Menentukan konsep: <i>${item.a}</i></td><td style="text-align:center;">${item.level}</td><td style="text-align:center;">PG</td><td style="text-align:center;">${idx + 1}</td></tr>`;
     });
     generatedIsian.forEach((item, idx) => {
-      kisiRows += `
-        <tr>
-          <td style="text-align:center;">${kisiNo++}</td>
-          <td>${cp}</td>
-          <td>Peserta didik dapat melengkapi pernyataan tentang: <i>${item.a}</i></td>
-          <td style="text-align:center;">${item.level}</td>
-          <td style="text-align:center;">Isian</td>
-          <td style="text-align:center;">${idx + 1}</td>
-        </tr>
-      `;
+      kisiRows += `<tr><td style="text-align:center;">${no++}</td><td>${babText}</td><td>Melengkapi pernyataan: <i>${item.a}</i></td><td style="text-align:center;">${item.level}</td><td style="text-align:center;">Isian</td><td style="text-align:center;">${idx + 1}</td></tr>`;
     });
     generatedUraian.forEach((item, idx) => {
-      kisiRows += `
-        <tr>
-          <td style="text-align:center;">${kisiNo++}</td>
-          <td>${cp}</td>
-          <td>Peserta didik dapat menjelaskan/menguraikan: <i>${item.q.substring(0, 60)}...</i></td>
-          <td style="text-align:center;">${item.level}</td>
-          <td style="text-align:center;">Uraian</td>
-          <td style="text-align:center;">${idx + 1}</td>
-        </tr>
-      `;
+      kisiRows += `<tr><td style="text-align:center;">${no++}</td><td>${babText}</td><td>Menjelaskan/menguraikan: <i>${item.q.substring(0, 52)}...</i></td><td style="text-align:center;">${item.level}</td><td style="text-align:center;">Uraian</td><td style="text-align:center;">${idx + 1}</td></tr>`;
     });
 
-    // Kunci Jawaban
-    let kunciPG = generatedPG.map((item, idx) => {
-      const pos = item.opts.indexOf(item.a);
-      return `${idx + 1}. <b>${huruf[pos]}</b> (${item.a})`;
-    }).join(" &nbsp;&nbsp;|&nbsp;&nbsp; ");
-
+    let kunciPG = generatedPG.map((item, idx) => `${idx + 1}. <b>${huruf[item.opts.indexOf(item.a)]}</b> (${item.a})`).join(" &nbsp;&nbsp;|&nbsp;&nbsp; ");
     let kunciIsian = generatedIsian.map((item, idx) => `${idx + 1}. <b>${item.a}</b>`).join("<br>");
     let kunciUraian = generatedUraian.map((item, idx) => `<div style="margin-bottom:6px;">${idx + 1}. ${item.a}</div>`).join("");
 
-    const html = `
+    document.getElementById("export-area").innerHTML = `
       <div id="sec-naskah">
         <div class="kop-surat">
           <h3>PEMERINTAH KABUPATEN BANGKALAN • DINAS PENDIDIKAN</h3>
@@ -1004,16 +1157,17 @@
             <td>Kelas / Fase</td><td>: <b>Kelas ${kelas} (${fase})</b></td>
             <td>Nomor Absen</td><td>: ........................................</td>
           </tr>
+          <tr>
+            <td>Lingkup Materi</td><td colspan="3">: ${babText}</td>
+          </tr>
         </table>
 
         <div class="cp-box">
-          <b>Capaian Pembelajaran (CP) / TP / KD:</b><br>${cp}
+          <b>Capaian Pembelajaran (CP) / Tujuan Pembelajaran (TP):</b><br>${cp}
         </div>
 
         ${generatedPG.length > 0 ? `<div class="section-title">I. Berilah tanda silang (X) pada huruf A, B, C, atau D di depan jawaban yang paling benar!</div>${pgHTML}` : ""}
-
         ${generatedIsian.length > 0 ? `<div class="section-title">II. Isilah titik-titik di bawah ini dengan jawaban yang tepat!</div>${isianHTML}` : ""}
-
         ${generatedUraian.length > 0 ? `<div class="section-title">III. Jawablah pertanyaan-pertanyaan di bawah ini dengan jelas dan benar!</div>${uraianHTML}` : ""}
 
         <table style="width:100%; margin-top:28px; text-align:center; font-size:11pt;">
@@ -1026,12 +1180,12 @@
 
       <div id="sec-kisi" style="display:none;">
         <h3 style="text-align:center; margin-bottom:10px;">KISI-KISI PENULISAN SOAL KURIKULUM MERDEKA</h3>
-        <p style="font-size:11pt; margin-bottom:8px;"><b>Satuan Pendidikan:</b> ${sekolah} | <b>Mapel:</b> ${mapel} | <b>Kelas/Fase:</b> ${kelas} (${fase})</p>
+        <p style="font-size:10.5pt; margin-bottom:8px;"><b>Satuan Pendidikan:</b> ${sekolah} | <b>Mapel:</b> ${mapel} | <b>Kelas/Fase:</b> ${kelas} (${fase})</p>
         <table class="kisi-table">
           <thead>
             <tr>
               <th>No</th>
-              <th>CP / TP / KD</th>
+              <th>Lingkup Materi / Bab</th>
               <th>Indikator Soal</th>
               <th>Level Kognitif</th>
               <th>Bentuk</th>
@@ -1049,14 +1203,11 @@
         ${generatedUraian.length > 0 ? `<p><b>III. Uraian / Esai (Skor @ 4):</b></p><div style="margin-top:8px;">${kunciUraian}</div>` : ""}
       </div>
     `;
-
-    document.getElementById("export-area").innerHTML = html;
   }
 
   function switchTab(tab, btn) {
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-
     document.getElementById("sec-naskah").style.display = tab === "naskah" ? "block" : "none";
     document.getElementById("sec-kisi").style.display = tab === "kisi" ? "block" : "none";
     document.getElementById("sec-kunci").style.display = tab === "kunci" ? "block" : "none";
@@ -1065,10 +1216,6 @@
   function exportToWord() {
     const mapel = document.getElementById("mapel").value;
     const kelas = document.getElementById("kelas").value;
-    const naskah = document.getElementById("sec-naskah").innerHTML;
-    const kisi = document.getElementById("sec-kisi").innerHTML;
-    const kunci = document.getElementById("sec-kunci").innerHTML;
-
     const fullDoc = `
       <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
       <head><meta charset='utf-8'><title>Soal ${mapel} Kelas ${kelas}</title>
@@ -1082,15 +1229,14 @@
       </style>
       </head>
       <body>
-        ${naskah}
+        ${document.getElementById("sec-naskah").innerHTML}
         <br clear="all" style="page-break-before:always" />
-        ${kisi}
+        ${document.getElementById("sec-kisi").innerHTML}
         <br clear="all" style="page-break-before:always" />
-        ${kunci}
+        ${document.getElementById("sec-kunci").innerHTML}
       </body>
       </html>
     `;
-
     const blob = new Blob(['\ufeff', fullDoc], { type: 'application/msword' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -1102,7 +1248,7 @@
   }
 
   // Inisialisasi awal
-  generateOtomatis();
+  updateBabOptions();
 </script>
 
 </body>
