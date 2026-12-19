@@ -121,7 +121,7 @@
       text-align: right;
       font-family: 'Amiri', serif;
       color: #000;
-      line-height: 1.9;
+      line-height: 1.95;
     }
     .kop {
       text-align: center;
@@ -142,15 +142,22 @@
     .meta-table td { padding: 3px 6px; }
     .soal-list {
       margin: 0;
-      padding: 0 22px 0 0;
+      padding: 0;
+      list-style: none;
       font-size: 20px;
     }
     .soal-list li {
       margin-bottom: 14px;
-      padding-right: 4px;
       page-break-inside: avoid;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
     }
-    .arab-pegon {
+    .soal-num {
+      font-weight: 700;
+      min-width: 28px;
+    }
+    .arab-text {
       font-family: 'Amiri', serif;
       direction: rtl;
       text-align: right;
@@ -167,7 +174,7 @@
 <body>
 
   <div class="topbar">
-    <h1>🕌 Pembuat Soal Arab / Pegon - Madrasah Darussalam Batu Kessel</h1>
+    <h1>🕌 Pembuat Soal Arab - Madrasah Darussalam Batu Kessel</h1>
     <a href="index.html">← Kembali ke Portal</a>
   </div>
 
@@ -202,7 +209,7 @@
 
       <div class="field">
         <label>Pilih Bab / Fasal / Materi</label>
-        <select id="sel-bab"></select>
+        <select id="sel-bab" onchange="updateKop()"></select>
       </div>
 
       <div class="row-2">
@@ -211,18 +218,18 @@
           <input id="in-jumlah" type="number" min="1" value="5">
         </div>
         <div class="field">
-          <label>Tipe Soal</label>
+          <label>Gaya Soal</label>
           <select id="sel-tipe">
-            <option value="pegon">Bahasa Indonesia (Tulisan Arab)</option>
-            <option value="arab">Campur Istilah Kitab Arab</option>
+            <option value="arab_id">Bahasa Indonesia (Huruf Arab Standar)</option>
+            <option value="fusha">Arab Kitab / Fusha</option>
           </select>
         </div>
       </div>
 
       <h2>2. Input Materi / Referensi (Manual / Foto / SS / Suara)</h2>
       <div class="field">
-        <label>Teks Materi / Pertanyaan Manual (Latin → otomatis diubah ke Arab Pegon)</label>
-        <textarea id="in-manual" placeholder="Ketik teks Latin bahasa Indonesia di sini, atau gunakan tombol suara di bawah..."></textarea>
+        <label>Teks Materi / Pertanyaan Manual (Latin → Arab Standar)</label>
+        <textarea id="in-manual" placeholder="Ketik teks Latin di sini, atau gunakan tombol suara di bawah..."></textarea>
         <div class="voice-row">
           <button type="button" class="btn btn-amber" onclick="mulaiSuara()">🎤 Input Suara</button>
           <button type="button" class="btn btn-blue" onclick="terjemahkanManual()">🔄 Latin → Arab</button>
@@ -236,8 +243,8 @@
       </div>
 
       <div class="field">
-        <label>Hasil Terjemahan / Konversi Arab Pegon</label>
-        <textarea id="out-pegon" class="arab-pegon" style="font-size:18px;" placeholder="Hasil konversi Latin ke Arab Pegon akan muncul di sini..."></textarea>
+        <label>Hasil Konversi Tulisan Arab</label>
+        <textarea id="out-arab" class="arab-text" style="font-size:19px;" placeholder="Hasil konversi Latin ke Arab akan muncul di sini..."></textarea>
       </div>
 
       <button class="btn btn-green" onclick="generateSoal()">✨ BUAT SOAL SEKARANG</button>
@@ -259,87 +266,343 @@
 
         <table class="meta-table">
           <tr>
-            <td><strong>الْمَادَّة / الْكِتَاب :</strong> <span id="out-mapel">فِقْه (فتح القريب المجيب)</span></td>
+            <td><strong>الْمَادَّة / الْكِتَاب :</strong> <span id="out-mapel">فِتْحُ الْقَرِيْبِ الْمُجِيْبِ</span></td>
             <td><strong>الصَّفُّ :</strong> <span id="out-kelas">الصف الأول / ٢ / ٣</span></td>
           </tr>
           <tr>
             <td><strong>الِاسْمُ :</strong> ............................................</td>
-            <td><strong>الْجَلْسَةُ / الْبَاب :</strong> <span id="out-bab">طهارة / وضوء</span></td>
+            <td><strong>الْبَاب / الْفَصْل :</strong> <span id="out-bab">بَابُ الطَّهَارَةِ وَالْوُضُوْءِ</span></td>
           </tr>
         </table>
 
         <div id="area-soal">
-          <ol class="soal-list" id="list-soal"></ol>
+          <ul class="soal-list" id="list-soal"></ul>
         </div>
       </div>
     </div>
   </div>
 
   <script>
+    // Semua nama kitab dan bab sudah memakai ejaan Arab kitab asli (bukan Pegon)
     const DATA_KITAB = {
       "1. Fiqih": {
-        "Fathul Qorib Al-Mujib (فتح القريب المجيب)": ["Bab Thoharoh & Wudhu", "Bab Sholat & Syarat Rukunnya", "Bab Zakat", "Bab Puasa (Shiyam)", "Bab Haji", "Bab Mu'amalah / Jual Beli"],
-        "Matan Taqrib (متن التقريب)": ["Kitab Thoharoh", "Kitab Sholat", "Kitab Zakat", "Kitab Shiyam", "Kitab Hajj"],
-        "Safinatun Najah (سفينة النجاة)": ["Rukun Islam & Iman", "Syarat Wudhu & Tayammum", "Syarat & Rukun Sholat", "Perkara yang Membatalkan Sholat", "Pengurusan Jenazah"],
-        "Riyadul Badi'ah (رياض البديعة)": ["Iman & Islam", "Thoharoh & Najis", "Sholat Fardhu & Sunnah", "Zakat & Puasa"],
-        "Mabadi Awaliyah (مبادئ أولية)": ["Kaidah Fiqih Dasar", "Hukum Taklifi", "Ushul Fiqih Dasar"],
-        "Kasyifatus Saja (كاشفة السجا)": ["Arkanul Islam", "Fashl Wudhu", "Fashl Sholat", "Fashl Jenazah"]
+        "Fathul Qorib Al-Mujib": {
+          arab: "فَتْحُ الْقَرِيْبِ الْمُجِيْبِ",
+          bab: [
+            { id: "Bab Thoharoh dan Wudhu", ar: "بَابُ الطَّهَارَةِ وَالْوُضُوْءِ" },
+            { id: "Bab Sholat dan Syarat Rukunnya", ar: "بَابُ الصَّلَاةِ وَشُرُوْطِهَا وَأَرْكَانِهَا" },
+            { id: "Bab Zakat", ar: "بَابُ الزَّكَاةِ" },
+            { id: "Bab Puasa (Shiyam)", ar: "بَابُ الصِّيَامِ" },
+            { id: "Bab Haji", ar: "بَابُ الْحَجِّ" },
+            { id: "Bab Mu'amalah dan Jual Beli", ar: "بَابُ الْمُعَامَلَاتِ وَالْبَيْعِ" }
+          ]
+        },
+        "Matan Taqrib": {
+          arab: "مَتْنُ التَّقْرِيْبِ",
+          bab: [
+            { id: "Kitab Thoharoh", ar: "كِتَابُ الطَّهَارَةِ" },
+            { id: "Kitab Sholat", ar: "كِتَابُ الصَّلَاةِ" },
+            { id: "Kitab Zakat", ar: "كِتَابُ الزَّكَاةِ" },
+            { id: "Kitab Shiyam", ar: "كِتَابُ الصِّيَامِ" },
+            { id: "Kitab Haji", ar: "كِتَابُ الْحَجِّ" }
+          ]
+        },
+        "Safinatun Najah": {
+          arab: "سَفِيْنَةُ النَّجَاةِ",
+          bab: [
+            { id: "Rukun Islam dan Iman", ar: "أَرْكَانُ الْإِسْلَامِ وَالْإِيْمَانِ" },
+            { id: "Syarat Wudhu dan Tayammum", ar: "شُرُوْطُ الْوُضُوْءِ وَالتَّيَمُّمِ" },
+            { id: "Syarat dan Rukun Sholat", ar: "شُرُوْطُ الصَّلَاةِ وَأَرْكَانُهَا" },
+            { id: "Perkara yang Membatalkan Sholat", ar: "مُبْطِلَاتُ الصَّلَاةِ" },
+            { id: "Pengurusan Jenazah", ar: "تَجْهِيْزُ الْجَنَازَةِ" }
+          ]
+        },
+        "Riyadul Badi'ah": {
+          arab: "رِيَاضُ الْبَدِيْعَةِ",
+          bab: [
+            { id: "Iman dan Islam", ar: "الْإِيْمَانُ وَالْإِسْلَامُ" },
+            { id: "Thoharoh dan Najis", ar: "الطَّهَارَةُ وَالنَّجَاسَةُ" },
+            { id: "Sholat Fardhu dan Sunnah", ar: "الصَّلَاةُ الْمَفْرُوْضَةُ وَالنَّافِلَةُ" },
+            { id: "Zakat dan Puasa", ar: "الزَّكَاةُ وَالصَّوْمُ" }
+          ]
+        },
+        "Mabadi Awaliyah": {
+          arab: "مَبَادِئُ أَوَّلِيَّةٍ",
+          bab: [
+            { id: "Kaidah Fiqih Dasar", ar: "الْقَوَاعِدُ الْفِقْهِيَّةُ الْأَسَاسِيَّةُ" },
+            { id: "Hukum Taklifi", ar: "الْأَحْكَامُ التَّكْلِيْفِيَّةُ" },
+            { id: "Ushul Fiqih Dasar", ar: "أُصُوْلُ الْفِقْهِ" }
+          ]
+        },
+        "Kasyifatus Saja": {
+          arab: "كَاشِفَةُ السَّجَا",
+          bab: [
+            { id: "Rukun Islam", ar: "أَرْكَانُ الْإِسْلَامِ" },
+            { id: "Fasal Wudhu", ar: "فَصْلٌ فِي الْوُضُوْءِ" },
+            { id: "Fasal Sholat", ar: "فَصْلٌ فِي الصَّلَاةِ" },
+            { id: "Fasal Jenazah", ar: "فَصْلٌ فِي الْجَنَازَةِ" }
+          ]
+        }
       },
       "2. Akhlak": {
-        "Akhlak Lil Banin (الأخلاق للبنين)": ["Adab kepada Orang Tua", "Adab kepada Guru", "Adab di Rumah & Sekolah", "Adab Berteman"],
-        "Taisirul Khollaq (تيسير الخلاق)": ["Takwa & Adab Guru", "Adab Murid", "Kejujuran & Amanah", "Sabar & Ikhlas"],
-        "Mahfudzoh (محفوظات)": ["Kata Mutiara Ilmu", "Kesabaran & Usaha", "Persahabatan & Adab"],
-        "Ta'limul Muta'allim (تعليم المتعلم)": ["Niat Belajar", "Memilih Guru & Teman", "Menghormati Ilmu & Guru", "Waktu Belajar"],
-        "Wasiyatul Mustofa (وصية المصطفى)": ["Wasiat Wudhu & Sholat", "Wasiat Akhlak Mulia", "Wasiat Sedekah"],
-        "Nasoihul Ibad (نصائح العباد)": ["Nasihat Dua Perkara", "Nasihat Tiga Perkara", "Nasihat Empat Perkara"],
-        "Bidayatul Hidayah (بداية الهداية)": ["Adab Bangun Tidur & Sholat", "Adab Majelis Ilmu", "Meninggalkan Maksiat Hati"],
-        "Riyadussolihin (رياض الصالحين)": ["Ikhlas & Niat", "Taubat & Sabar", "Jujur & Takwa"]
+        "Akhlak Lil Banin": {
+          arab: "الْأَخْلَاقُ لِلْبَنِيْنَ",
+          bab: [
+            { id: "Adab kepada Orang Tua", ar: "أَدَبُ الْوَلَدِ مَعَ وَالِدَيْهِ" },
+            { id: "Adab kepada Guru", ar: "أَدَبُ التِّلْمِيْذِ مَعَ أُسْتَاذِهِ" },
+            { id: "Adab di Rumah dan Sekolah", ar: "الْأَدَبُ فِي الْبَيْتِ وَالْمَدْرَسَةِ" },
+            { id: "Adab Berteman", ar: "أَدَبُ الصُّحْبَةِ" }
+          ]
+        },
+        "Taisirul Khollaq": {
+          arab: "تَيْسِيْرُ الْخَلَّاقِ",
+          bab: [
+            { id: "Takwa dan Adab Guru", ar: "التَّقْوَى وَأَدَبُ الْمُعَلِّمِ" },
+            { id: "Adab Murid", ar: "أَدَبُ الْمُتَعَلِّمِ" },
+            { id: "Kejujuran dan Amanah", ar: "الصِّدْقُ وَالْأَمَانَةُ" },
+            { id: "Sabar dan Ikhlas", ar: "الصَّبْرُ وَالْإِخْلَاصُ" }
+          ]
+        },
+        "Mahfudzoh": {
+          arab: "مَحْفُوْظَاتٌ",
+          bab: [
+            { id: "Kata Mutiara Ilmu", ar: "مَحْفُوْظَاتٌ فِي الْعِلْمِ" },
+            { id: "Kesabaran dan Usaha", ar: "مَحْفُوْظَاتٌ فِي الصَّبْرِ وَالِاجْتِهَادِ" },
+            { id: "Persahabatan dan Adab", ar: "مَحْفُوْظَاتٌ فِي الصُّحْبَةِ وَالْأَدَبِ" }
+          ]
+        },
+        "Ta'limul Muta'allim": {
+          arab: "تَعْلِيْمُ الْمُتَعَلِّمِ",
+          bab: [
+            { id: "Niat Belajar", ar: "النِّيَّةُ فِي حَالِ التَّعَلُّمِ" },
+            { id: "Memilih Guru dan Teman", ar: "اخْتِيَارُ الْأُسْتَاذِ وَالشَّرِيْكِ" },
+            { id: "Menghormati Ilmu dan Guru", ar: "تَعْظِيْمُ الْعِلْمِ وَأَهْلِهِ" },
+            { id: "Waktu Belajar", ar: "أَوْقَاتُ التَّحْصِيْلِ" }
+          ]
+        },
+        "Wasiyatul Mustofa": {
+          arab: "وَصِيَّةُ الْمُصْطَفَى",
+          bab: [
+            { id: "Wasiat Wudhu dan Sholat", ar: "وَصِيَّةُ الْوُضُوْءِ وَالصَّلَاةِ" },
+            { id: "Wasiat Akhlak Mulia", ar: "وَصِيَّةُ مَكَارِمِ الْأَخْلَاقِ" },
+            { id: "Wasiat Sedekah", ar: "وَصِيَّةُ الصَّدَقَةِ" }
+          ]
+        },
+        "Nasoihul Ibad": {
+          arab: "نَصَائِحُ الْعِبَادِ",
+          bab: [
+            { id: "Nasihat Dua Perkara", ar: "النَّصَائِحُ الثُّنَائِيَّةُ" },
+            { id: "Nasihat Tiga Perkara", ar: "النَّصَائِحُ الثُّلَاثِيَّةُ" },
+            { id: "Nasihat Empat Perkara", ar: "النَّصَائِحُ الرُّبَاعِيَّةُ" }
+          ]
+        },
+        "Bidayatul Hidayah": {
+          arab: "بِدَايَةُ الْهِدَايَةِ",
+          bab: [
+            { id: "Adab Bangun Tidur dan Sholat", ar: "آدَابُ الِاسْتِيْقَاظِ وَالصَّلَاةِ" },
+            { id: "Adab Majelis Ilmu", ar: "آدَابُ مَجْلِسِ الْعِلْمِ" },
+            { id: "Meninggalkan Maksiat Hati", ar: "اجْتِنَابُ مَعَاصِي الْقَلْبِ" }
+          ]
+        },
+        "Riyadussolihin": {
+          arab: "رِيَاضُ الصَّالِحِيْنَ",
+          bab: [
+            { id: "Ikhlas dan Niat", ar: "الْإِخْلَاصُ وَالنِّيَّةُ" },
+            { id: "Taubat dan Sabar", ar: "التَّوْبَةُ وَالصَّبْرُ" },
+            { id: "Jujur dan Takwa", ar: "الصِّدْقُ وَالتَّقْوَى" }
+          ]
+        }
       },
       "3. Nahwu": {
-        "Al-Ajurumiyah (الآجرومية)": ["Bab Kalam & Tanda Isim/Fi'il/Huruf", "Bab I'rob & Alamatnya", "Bab Marfu'atul Asma'", "Bab Manshubatul Asma'", "Bab Makhfudhotul Asma'"]
+        "Al-Ajurumiyah": {
+          arab: "الْآجُرُّوْمِيَّةُ",
+          bab: [
+            { id: "Bab Kalam dan Tanda Isim Fi'il Huruf", ar: "بَابُ الْكَلَامِ وَعَلَامَاتِ الْاِسْمِ وَالْفِعْلِ وَالْحَرْفِ" },
+            { id: "Bab I'rob dan Alamatnya", ar: "بَابُ الْإِعْرَابِ وَعَلَامَاتِهِ" },
+            { id: "Bab Marfu'atul Asma'", ar: "بَابُ مَرْفُوْعَاتِ الْأَسْمَاءِ" },
+            { id: "Bab Manshubatul Asma'", ar: "بَابُ مَنْصُوْبَاتِ الْأَسْمَاءِ" },
+            { id: "Bab Makhfudhotul Asma'", ar: "بَابُ مَخْفُوْضَاتِ الْأَسْمَاءِ" }
+          ]
+        }
       },
       "4. I'rob": {
-        "I'rob Kitab & Kalimat": ["I'rob Isim Mufrad & Tatsniyah", "I'rob Jamak Mudzakkar & Muannats", "I'rob Fi'il Mudhori'"]
+        "I'rob Kitab dan Kalimat": {
+          arab: "إِعْرَابُ الْكُتُبِ وَالْكَلَامِ",
+          bab: [
+            { id: "I'rob Isim Mufrad dan Tatsniyah", ar: "إِعْرَابُ الْمُفْرَدِ وَالتَّثْنِيَةِ" },
+            { id: "I'rob Jamak Mudzakkar dan Muannats", ar: "إِعْرَابُ جَمْعِ الْمُذَكَّرِ وَالْمُؤَنَّثِ" },
+            { id: "I'rob Fi'il Mudhori'", ar: "إِعْرَابُ الْفِعْلِ الْمُضَارِعِ" }
+          ]
+        }
       },
       "5. Shorrof": {
-        "Amsilatut Tasrif (الأمثلة التصريفية)": ["Tasrif Istilahi Tsulatsi Mujarrad", "Tasrif Lughawi Fi'il Madhi & Mudhori'", "Fi'il Tsulatsi Mazid", "Isim Fa'il & Isim Maf'ul"]
+        "Amsilatut Tasrif": {
+          arab: "الْأَمْثِلَةُ التَّصْرِيْفِيَّةُ",
+          bab: [
+            { id: "Tasrif Istilahi Tsulatsi Mujarrad", ar: "التَّصْرِيْفُ الْاِصْطِلَاحِيُّ لِلثُّلَاثِيِّ الْمُجَرَّدِ" },
+            { id: "Tasrif Lughawi Fi'il Madhi dan Mudhori'", ar: "التَّصْرِيْفُ اللُّغَوِيُّ لِلْمَاضِي وَالْمُضَارِعِ" },
+            { id: "Fi'il Tsulatsi Mazid", ar: "الثُّلَاثِيُّ الْمَزِيْدُ" },
+            { id: "Isim Fa'il dan Isim Maf'ul", ar: "اسْمُ الْفَاعِلِ وَاسْمُ الْمَفْعُوْلِ" }
+          ]
+        }
       },
       "6. I'lal": {
-        "Qowaidul I'lal (قواعد الإعلال)": ["Kaidah I'lal Huruf Illat", "I'lal dengan Naql", "I'lal dengan Qolb & Hadzf"]
+        "Qowaidul I'lal": {
+          arab: "قَوَاعِدُ الْإِعْلَالِ",
+          bab: [
+            { id: "Kaidah I'lal Huruf Illat", ar: "قَوَاعِدُ إِعْلَالِ حُرُوْفِ الْعِلَّةِ" },
+            { id: "I'lal dengan Naql", ar: "الْإِعْلَالُ بِالنَّقْلِ" },
+            { id: "I'lal dengan Qolb dan Hadzf", ar: "الْإِعْلَالُ بِالْقَلْبِ وَالْحَذْفِ" }
+          ]
+        }
       },
       "7. Tajwid": {
-        "Hidayatus Shibyan (هداية الصبيان)": ["Hukum Nun Sukun & Tanwin", "Hukum Mim Sukun", "Idghom Mutamatsilain", "Hukum Mad"],
-        "Tuhfatul Atfal (تحفة الأطفال)": ["Nun Sukun & Tanwin", "Ghunnah & Mim Sukun", "Lam Al & Lam Fi'il", "Pembagian Mad"],
-        "Al-Jazari (المقدمة الجزرية)": ["Makharijul Huruf", "Shifatul Huruf", "Tafkhim & Tarqiq", "Waqaf & Ibtida'"],
-        "Hidayatul Mustafidz (هداية المستفيد)": ["Ahkamul Isti'adzah & Basmalah", "Nun Sukun & Tanwin", "Mad Far'i"]
+        "Hidayatus Shibyan": {
+          arab: "هِدَايَةُ الصِّبْيَانِ",
+          bab: [
+            { id: "Hukum Nun Sukun dan Tanwin", ar: "أَحْكَامُ النُّوْنِ السَّاكِنَةِ وَالتَّنْوِيْنِ" },
+            { id: "Hukum Mim Sukun", ar: "أَحْكَامُ الْمِيْمِ السَّاكِنَةِ" },
+            { id: "Idghom Mutamatsilain", ar: "الْإِدْغَامُ الْمُتَمَاثِلَانِ" },
+            { id: "Hukum Mad", ar: "أَحْكَامُ الْمَدِّ" }
+          ]
+        },
+        "Tuhfatul Atfal": {
+          arab: "تُحْفَةُ الْأَطْفَالِ",
+          bab: [
+            { id: "Nun Sukun dan Tanwin", ar: "النُّوْنُ السَّاكِنَةُ وَالتَّنْوِيْنُ" },
+            { id: "Ghunnah dan Mim Sukun", ar: "الْغُنَّةُ وَالْمِيْمُ السَّاكِنَةُ" },
+            { id: "Lam Al dan Lam Fi'il", ar: "لَامُ أَلْ وَلَامُ الْفِعْلِ" },
+            { id: "Pembagian Mad", ar: "أَقْسَامُ الْمَدِّ" }
+          ]
+        },
+        "Al-Jazari": {
+          arab: "الْمُقَدِّمَةُ الْجَزَرِيَّةُ",
+          bab: [
+            { id: "Makharijul Huruf", ar: "مَخَارِجُ الْحُرُوْفِ" },
+            { id: "Shifatul Huruf", ar: "صِفَاتُ الْحُرُوْفِ" },
+            { id: "Tafkhim dan Tarqiq", ar: "التَّفْخِيْمُ وَالتَّرْقِيْقُ" },
+            { id: "Waqaf dan Ibtida'", ar: "الْوَقْفُ وَالْاِبْتِدَاءُ" }
+          ]
+        },
+        "Hidayatul Mustafidz": {
+          arab: "هِدَايَةُ الْمُسْتَفِيْدِ",
+          bab: [
+            { id: "Hukum Isti'adzah dan Basmalah", ar: "أَحْكَامُ الْاِسْتِعَاذَةِ وَالْبَسْمَلَةِ" },
+            { id: "Nun Sukun dan Tanwin", ar: "النُّوْنُ السَّاكِنَةُ وَالتَّنْوِيْنُ" },
+            { id: "Mad Far'i", ar: "الْمَدُّ الْفَرْعِيُّ" }
+          ]
+        }
       },
-      "8. Tafsir & Juz Amma": {
-        "Tafsir Jalalain (تفسير الجلالين)": ["Tafsir Surah Al-Fatihah", "Tafsir Surah Pendek", "Asbabun Nuzul Pilihan"],
-        "Juz Amma (جزء عم)": ["Surah An-Naba' – An-Nazi'at", "Surah Al-Insyiqaq – Al-A'la", "Surah Ad-Dhuha – An-Nas"]
+      "8. Tafsir dan Juz Amma": {
+        "Tafsir Jalalain": {
+          arab: "تَفْسِيْرُ الْجَلَالَيْنِ",
+          bab: [
+            { id: "Tafsir Surah Al-Fatihah", ar: "تَفْسِيْرُ سُوْرَةِ الْفَاتِحَةِ" },
+            { id: "Tafsir Surah Pendek", ar: "تَفْسِيْرُ السُّوَرِ الْقِصَارِ" },
+            { id: "Asbabun Nuzul Pilihan", ar: "أَسْبَابُ النُّزُوْلِ" }
+          ]
+        },
+        "Juz Amma": {
+          arab: "جُزْءُ عَمَّ",
+          bab: [
+            { id: "Surah An-Naba sampai An-Nazi'at", ar: "سُوْرَةُ النَّبَأِ إِلَى النَّازِعَاتِ" },
+            { id: "Surah Al-Insyiqaq sampai Al-A'la", ar: "سُوْرَةُ الْإِنْشِقَاقِ إِلَى الْأَعْلَى" },
+            { id: "Surah Ad-Dhuha sampai An-Nas", ar: "سُوْرَةُ الضُّحَى إِلَى النَّاسِ" }
+          ]
+        }
       },
       "9. Nadhom Maksud": {
-        "Nadhom Maksud (نظم المقصود)": ["Muqaddimah & Bab Fi'il", "Tsulatsi Mujarrad & Mazid", "Bab Isim Musytaq"]
+        "Nadhom Maksud": {
+          arab: "نَظْمُ الْمَقْصُوْدِ",
+          bab: [
+            { id: "Muqaddimah dan Bab Fi'il", ar: "الْمُقَدِّمَةُ وَبَابُ الْفِعْلِ" },
+            { id: "Tsulatsi Mujarrad dan Mazid", ar: "الثُّلَاثِيُّ الْمُجَرَّدُ وَالْمَزِيْدُ" },
+            { id: "Bab Isim Musytaq", ar: "بَابُ الْأَسْمَاءِ الْمُشْتَقَّةِ" }
+          ]
+        }
       },
       "10. Sullam": {
-        "Sullam Taufiq (سلم التوفيق)": ["Kewajiban Iman & Islam", "Thoharoh & Sholat", "Tazkiyatun Nafs (Penyakit Hati)"],
-        "Sullam Al-Diyanah (سلم الديانة)": ["Dasar Aqidah", "Ibadah Wajib", "Akhlak Sehari-hari"]
+        "Sullam Taufiq": {
+          arab: "سُلَّمُ التَّوْفِيْقِ",
+          bab: [
+            { id: "Kewajiban Iman dan Islam", ar: "وُجُوْبُ الْإِيْمَانِ وَالْإِسْلَامِ" },
+            { id: "Thoharoh dan Sholat", ar: "الطَّهَارَةُ وَالصَّلَاةُ" },
+            { id: "Tazkiyatun Nafs (Penyakit Hati)", ar: "تَزْكِيَةُ النَّفْسِ" }
+          ]
+        },
+        "Sullam Al-Diyanah": {
+          arab: "سُلَّمُ الدِّيَانَةِ",
+          bab: [
+            { id: "Dasar Aqidah", ar: "أُصُوْلُ الْعَقِيْدَةِ" },
+            { id: "Ibadah Wajib", ar: "الْعِبَادَاتُ الْوَاجِبَةُ" },
+            { id: "Akhlak Sehari-hari", ar: "الْأَخْلَاقُ الْيَوْمِيَّةُ" }
+          ]
+        }
       },
       "11. Hadits": {
-        "Hadits Arba'in (الأربعين النووية)": ["Hadits Niat", "Islam, Iman, Ihsan", "Halal & Haram", "Adab & Akhlak"],
-        "Hadits 1001": ["Hadits Menuntut Ilmu", "Hadits Berbakti kepada Orang Tua", "Hadits Sholat & Zakat"]
+        "Hadits Arba'in": {
+          arab: "الْأَرْبَعُوْنَ النَّوَوِيَّةُ",
+          bab: [
+            { id: "Hadits Niat", ar: "حَدِيْثُ النِّيَّةِ" },
+            { id: "Islam Iman Ihsan", ar: "الْإِسْلَامُ وَالْإِيْمَانُ وَالْإِحْسَانُ" },
+            { id: "Halal dan Haram", ar: "الْحَلَالُ وَالْحَرَامُ" },
+            { id: "Adab dan Akhlak", ar: "الْآدَابُ وَالْأَخْلَاقُ" }
+          ]
+        },
+        "Hadits 1001": {
+          arab: "أَلْفٌ وَوَاحِدُ حَدِيْثٍ",
+          bab: [
+            { id: "Hadits Menuntut Ilmu", ar: "حَدِيْثُ طَلَبِ الْعِلْمِ" },
+            { id: "Hadits Berbakti kepada Orang Tua", ar: "حَدِيْثُ بِرِّ الْوَالِدَيْنِ" },
+            { id: "Hadits Sholat dan Zakat", ar: "حَدِيْثُ الصَّلَاةِ وَالزَّكَاةِ" }
+          ]
+        }
       },
       "12. Doa 101": {
-        "Doa 101 (الأدعية)": ["Doa Sehari-hari", "Doa Sebelum & Sesudah Belajar", "Doa Sholat & Dzikir"]
+        "Doa 101": {
+          arab: "مِائَةٌ وَوَاحِدُ دُعَاءٍ",
+          bab: [
+            { id: "Doa Sehari-hari", ar: "الْأَدْعِيَةُ الْيَوْمِيَّةُ" },
+            { id: "Doa Sebelum dan Sesudah Belajar", ar: "دُعَاءُ التَّعَلُّمِ" },
+            { id: "Doa Sholat dan Dzikir", ar: "أَدْعِيَةُ الصَّلَاةِ وَالْأَذْكَارِ" }
+          ]
+        }
       },
       "13. Tarikh / Kholasoh": {
-        "Kholasoh Nurul Yaqin (خلاصة نور اليقين) Semua Juz": ["Juz 1 (Kelahiran hingga Hijrah)", "Juz 2 (Perang & Peristiwa Madinah)", "Juz 3 (Khulafaur Rasyidin)"]
+        "Kholasoh Nurul Yaqin": {
+          arab: "خُلَاصَةُ نُوْرِ الْيَقِيْنِ",
+          bab: [
+            { id: "Juz 1 Kelahiran hingga Hijrah", ar: "الْجُزْءُ الْأَوَّلُ" },
+            { id: "Juz 2 Peristiwa Madinah", ar: "الْجُزْءُ الثَّانِي" },
+            { id: "Juz 3 Khulafaur Rasyidin", ar: "الْجُزْءُ الثَّالِثُ" }
+          ]
+        }
       }
     };
 
-    const MAP_PEGON = {
-      'ng': 'ڠ', 'ny': 'ڽ', 'sy': 'ش', 'kh': 'خ', 'dh': 'ض', 'dz': 'ذ', 'ts': 'ث', 'sh': 'ص',
-      'a': 'ا', 'b': 'ب', 'c': 'چ', 'd': 'د', 'e': 'ي', 'f': 'ف', 'g': 'ݢ', 'h': 'ه',
-      'i': 'ي', 'j': 'ج', 'k': 'ك', 'l': 'ل', 'm': 'م', 'n': 'ن', 'o': 'و', 'p': 'ڤ',
+    // Kamus kata umum agar ejaan Arab standar (tanpa Pegon) lebih rapi
+    const KAMUS_ARAB = {
+      "dan": "وَ", "atau": "أَوْ", "yang": "الَّذِي", "dalam": "فِي", "pada": "فِي",
+      "dengan": "بِ", "untuk": "لِ", "dari": "مِنْ", "ke": "إِلَى", "adalah": "هُوَ",
+      "apa": "مَا", "apakah": "هَلْ", "siapa": "مَنْ", "bagaimana": "كَيْفَ",
+      "mengapa": "لِمَاذَا", "jelaskan": "اشْرَحْ", "sebutkan": "اذْكُرْ", "tuliskan": "اكْتُبْ",
+      "pengertian": "تَعْرِيْفُ", "hukum": "حُكْمُ", "syarat": "شَرْطُ", "rukun": "رُكْنُ",
+      "contoh": "مِثَالُ", "macam": "أَنْوَاعُ", "bab": "بَابُ", "kitab": "كِتَابُ",
+      "thoharoh": "الطَّهَارَةُ", "toharoh": "الطَّهَارَةُ", "wudhu": "الْوُضُوْءُ", "wudu": "الْوُضُوْءُ",
+      "sholat": "الصَّلَاةُ", "salat": "الصَّلَاةُ", "solat": "الصَّلَاةُ", "zakat": "الزَّكَاةُ",
+      "puasa": "الصِّيَامُ", "haji": "الْحَجُّ", "iman": "الْإِيْمَانُ", "islam": "الْإِسْلَامُ",
+      "ihsan": "الْإِحْسَانُ", "najis": "النَّجَاسَةُ", "niat": "النِّيَّةُ", "doa": "الدُّعَاءُ",
+      "ilmu": "الْعِلْمُ", "guru": "الْمُعَلِّمُ", "murid": "الْمُتَعَلِّمُ", "adab": "الْأَدَبُ",
+      "akhlak": "الْأَخْلَاقُ", "sabar": "الصَّبْرُ", "ikhlas": "الْإِخْلَاصُ", "taqwa": "التَّقْوَى",
+      "takwa": "التَّقْوَى", "fiqih": "الْفِقْهُ", "nahwu": "النَّحْوُ", "shorrof": "الصَّرْفُ",
+      "tajwid": "التَّجْوِيْدُ", "hadits": "الْحَدِيْثُ", "tafsir": "التَّفْسِيْرُ", "tarikh": "التَّارِيْخُ",
+      "fathul": "فَتْحُ", "qorib": "الْقَرِيْبِ", "mujib": "الْمُجِيْبِ", "madrasah": "الْمَدْرَسَةُ"
+    };
+
+    const MAP_ARAB = {
+      'th': 'ط', 'dh': 'ض', 'dz': 'ذ', 'kh': 'خ', 'sy': 'ش', 'sh': 'ص', 'ts': 'ث', 'gh': 'غ',
+      'a': 'ا', 'b': 'ب', 'c': 'ج', 'd': 'د', 'e': 'ي', 'f': 'ف', 'g': 'ج', 'h': 'ه',
+      'i': 'ي', 'j': 'ج', 'k': 'ك', 'l': 'ل', 'm': 'م', 'n': 'ن', 'o': 'و', 'p': 'ف',
       'q': 'ق', 'r': 'ر', 's': 'س', 't': 'ت', 'u': 'و', 'v': 'ف', 'w': 'و', 'x': 'كس',
       'y': 'ي', 'z': 'ز'
     };
@@ -348,21 +611,29 @@
       return String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
     }
 
-    function latinKePegon(teks) {
+    function latinKeArabStandar(teks) {
       if (!teks) return '';
-      let s = teks.toLowerCase();
-      s = s.replace(/ng/g, 'ڠ').replace(/ny/g, 'ڽ').replace(/sy/g, 'ش').replace(/kh/g, 'خ')
-           .replace(/dh/g, 'ض').replace(/dz/g, 'ذ').replace(/ts/g, 'ث').replace(/sh/g, 'ص');
-      let out = '';
-      for (const ch of s) {
-        out += MAP_PEGON[ch] !== undefined ? MAP_PEGON[ch] : ch;
-      }
-      return angkaArab(out);
+      // Ganti tanda & menjadi kata dan (و)
+      let bersih = teks.replace(/\s*&\s*/g, ' dan ');
+      return bersih.split(/\s+/).map(kata => {
+        const k = kata.toLowerCase().replace(/[.,;:?!()]/g, '');
+        if (KAMUS_ARAB[k]) return KAMUS_ARAB[k];
+        // Jika sudah huruf Arab, biarkan
+        if (/[\u0600-\u06FF]/.test(kata)) return kata;
+        let s = k.replace(/th/g, 'ط').replace(/dh/g, 'ض').replace(/dz/g, 'ذ')
+                 .replace(/kh/g, 'خ').replace(/sy/g, 'ش').replace(/sh/g, 'ص')
+                 .replace(/ts/g, 'ث').replace(/gh/g, 'غ');
+        let out = '';
+        for (const ch of s) {
+          out += MAP_ARAB[ch] !== undefined ? MAP_ARAB[ch] : ch;
+        }
+        return angkaArab(out);
+      }).join(' ');
     }
 
     function terjemahkanManual() {
       const teks = document.getElementById('in-manual').value.trim();
-      document.getElementById('out-pegon').value = latinKePegon(teks);
+      document.getElementById('out-arab').value = latinKeArabStandar(teks);
     }
 
     function mulaiSuara() {
@@ -405,7 +676,7 @@
       selSub.innerHTML = '';
       Object.keys(DATA_KITAB[pel] || {}).forEach(s => {
         const opt = document.createElement('option');
-        opt.value = s; opt.textContent = s;
+        opt.value = s; opt.textContent = `${s} (${DATA_KITAB[pel][s].arab})`;
         selSub.appendChild(opt);
       });
       isiBab();
@@ -416,9 +687,9 @@
       const sub = document.getElementById('sel-subkitab').value;
       const selBab = document.getElementById('sel-bab');
       selBab.innerHTML = '';
-      (DATA_KITAB[pel]?.[sub] || []).forEach(b => {
+      (DATA_KITAB[pel]?.[sub]?.bab || []).forEach(b => {
         const opt = document.createElement('option');
-        opt.value = b; opt.textContent = b;
+        opt.value = b.ar; opt.textContent = `${b.id} (${b.ar})`;
         selBab.appendChild(opt);
       });
       updateKop();
@@ -428,40 +699,59 @@
       document.getElementById('out-madrasah').textContent = document.getElementById('in-madrasah').value;
       document.getElementById('out-ujian').textContent = document.getElementById('in-ujian').value;
       document.getElementById('out-kelas').textContent = document.getElementById('in-kelas').value;
-      const sub = document.getElementById('sel-subkitab').value || '';
-      const bab = document.getElementById('sel-bab').value || '';
-      document.getElementById('out-mapel').textContent = latinKePegon(sub);
-      document.getElementById('out-bab').textContent = latinKePegon(bab);
+      const pel = document.getElementById('sel-pelajaran').value;
+      const sub = document.getElementById('sel-subkitab').value;
+      const babAr = document.getElementById('sel-bab').value || '';
+      document.getElementById('out-mapel').textContent = DATA_KITAB[pel]?.[sub]?.arab || '';
+      document.getElementById('out-bab').textContent = babAr;
     }
 
     function generateSoal() {
       updateKop();
       const jml = Math.max(1, parseInt(document.getElementById('in-jumlah').value || '5', 10));
-      const bab = document.getElementById('sel-bab').value;
-      const sub = document.getElementById('sel-subkitab').value.split('(')[0].trim();
-      const manualPegon = document.getElementById('out-pegon').value.trim();
+      const pel = document.getElementById('sel-pelajaran').value;
+      const sub = document.getElementById('sel-subkitab').value;
+      const subAr = DATA_KITAB[pel]?.[sub]?.arab || '';
+      const babAr = document.getElementById('sel-bab').value || '';
+      const tipe = document.getElementById('sel-tipe').value;
+      const manualArab = document.getElementById('out-arab').value.trim();
 
-      const pola = [
-        `جلا سكان ڤڠرتين ${latinKePegon(bab)} منوروت كتاب ${latinKePegon(sub)}`,
-        `سبوتكن ماچم ماچم اتاو بݢيان يڠ ترداڤت دالم ${latinKePegon(bab)}`,
-        `اڤا حكوم دان شرت شرت دالم ${latinKePegon(bab)}`,
-        `توليسكن چونتوه ڤنرڤن دالم كهيدوڤن سهاري هاري تنتڠ ${latinKePegon(bab)}`,
-        `مڠاڤا كيتا واجب ممڤلاجري ${latinKePegon(bab)} دالم كتاب ${latinKePegon(sub)}`
+      const polaArabId = [
+        `اِشْرَحْ مَعْنَى ${babAr} حَسَبَ كِتَابِ ${subAr}؟`,
+        `اُذْكُرْ أَقْسَامَ أَوْ أَنْوَاعَ ${babAr}؟`,
+        `مَا حُكْمُ وَشُرُوْطُ ${babAr}؟`,
+        `اُكْتُبْ مِثَالَ التَّطْبِيْقِ فِي الْحَيَاةِ الْيَوْمِيَّةِ عَنْ ${babAr}؟`,
+        `لِمَاذَا يَجِبُ عَلَيْنَا تَعَلُّمُ ${babAr} فِي كِتَابِ ${subAr}؟`
       ];
 
-      const ol = document.getElementById('list-soal');
-      ol.innerHTML = '';
+      const polaFusha = [
+        `مَا تَعْرِيْفُ ${babAr} فِي كِتَابِ ${subAr}؟`,
+        `اُذْكُرْ شُرُوْطَ وَأَرْكَانَ ${babAr}؟`,
+        `عَدِّدْ أَنْوَاعَ ${babAr} مَعَ التَّمْثِيْلِ؟`,
+        `مَا الْحُكْمُ الشَّرْعِيُّ فِي ${babAr}؟`,
+        `بَيِّنْ فَوَائِدَ تَعَلُّمِ ${babAr} فِي كِتَابِ ${subAr}؟`
+      ];
+
+      const pola = tipe === 'fusha' ? polaFusha : polaArabId;
+      const ul = document.getElementById('list-soal');
+      ul.innerHTML = '';
 
       for (let i = 0; i < jml; i++) {
         const li = document.createElement('li');
-        let teksSoal = '';
-        if (i === 0 && manualPegon) {
-          teksSoal = `${manualPegon}؟`;
+        const num = document.createElement('span');
+        num.className = 'soal-num';
+        num.textContent = `${angkaArab(i + 1)}.`;
+
+        const txt = document.createElement('span');
+        if (i === 0 && manualArab) {
+          txt.textContent = `${manualArab}؟`;
         } else {
-          teksSoal = `${pola[i % pola.length]}؟`;
+          txt.textContent = pola[i % pola.length];
         }
-        li.textContent = teksSoal;
-        ol.appendChild(li);
+
+        li.appendChild(num);
+        li.appendChild(txt);
+        ul.appendChild(li);
       }
     }
 
