@@ -582,7 +582,7 @@
       const statusEl = document.getElementById("fb-status");
       try {
         // Ganti URL di bawah dengan URL Firebase Anda (sama seperti di data_siswa.html)
-        const url = "https://kanjjeng-edukasi-default-rtdb.firebaseio.com/siswa.json";
+        const url = "https://kanjjeng-edukasi-default-rtdb.firebaseio.com/DataSiswa.json";
         const res = await fetch(url);
         if (!res.ok) throw new Error("Gagal mengambil data");
         fbDataSiswa = (await res.json()) || {};
