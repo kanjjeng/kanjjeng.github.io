@@ -426,17 +426,6 @@
         </div>
       </div>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label>Nama Guru Kelas / Mapel</label>
-          <input type="text" id="nama-guru" value="Busilan, S.Pd." oninput="renderAll()">
-        </div>
-        <div class="form-group">
-          <label>Kepala Sekolah</label>
-          <input type="text" id="nama-kepsek" value="Adi Suryo, S.Pd." oninput="renderAll()">
-        </div>
-      </div>
-
       <div class="form-group">
         <label>🔑 Gemini API Key (Opsional - untuk Rakit Soal AI)</label>
         <input type="password" id="gemini-api-key" placeholder="Tempel API Key dari Google AI Studio..." oninput="localStorage.setItem('gemini_api_key', this.value)">
@@ -1189,8 +1178,6 @@
       ? selectedBabIds.length + " Bab Terpilih (" + semTeks + ")"
       : "Semua Bab (" + semTeks + ")";
     const cp = document.getElementById("cp-input").value;
-    const guru = document.getElementById("nama-guru").value;
-    const kepsek = document.getElementById("nama-kepsek").value;
     const huruf = ["A", "B", "C", "D"];
 
     let pgHTML = generatedPG.map((item, idx) => `
@@ -1264,13 +1251,6 @@
         ${generatedPG.length > 0 ? `<div class="section-title">I. Berilah tanda silang (X) pada huruf A, B, C, atau D di depan jawaban yang paling benar!</div>${pgHTML}` : ""}
         ${generatedIsian.length > 0 ? `<div class="section-title">II. Isilah titik-titik di bawah ini dengan jawaban yang tepat!</div>${isianHTML}` : ""}
         ${generatedUraian.length > 0 ? `<div class="section-title">III. Jawablah pertanyaan-pertanyaan di bawah ini dengan jelas dan benar!</div>${uraianHTML}` : ""}
-
-        <table style="width:100%; margin-top:28px; text-align:center; font-size:11pt;">
-          <tr>
-            <td style="width:50%;">Mengetahui,<br>Kepala Sekolah<br><br><br><br><u><b>${kepsek}</b></u></td>
-            <td style="width:50%;">Guru Kelas / Mata Pelajaran<br><br><br><br><br><u><b>${guru}</b></u></td>
-          </tr>
-        </table>
       </div>
 
       <div id="sec-kisi" style="display:none;">
