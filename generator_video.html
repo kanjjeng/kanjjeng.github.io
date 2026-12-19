@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Prompt Video AI — Multi Genre + Gemini AI</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --purple: #a78bfa;
+      --border: #334155;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 20px 12px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.6rem; color: var(--accent); }
+    header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-ai {
+      border-color: #6366f188;
+      background: linear-gradient(180deg, #1e2240 0%, var(--card) 100%);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 680px) {
+      .grid, .grid-3 { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+    .check-row input { width: auto; }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #082f49; }
+    .btn-ai { background: var(--purple); color: #1e1b4b; }
+    .btn-success { background: var(--accent-2); color: #052e16; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      display: none;
+    }
+    .status-loading { background: #1e3a5f; border: 1px solid #38bdf866; color: #bae6fd; }
+    .status-error { background: #450a0a; border: 1px solid #f8717166; color: #fecaca; }
+    .status-ok { background: #052e16; border: 1px solid #22c55e66; color: #bbf7d0; }
+    .scene-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .scene-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .badge {
+      background: #0ea5e933;
+      color: var(--accent);
+      border: 1px solid #0ea5e955;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .prompt-box {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      margin: 6px 0 10px;
+      color: #e2e8f0;
+    }
+    .id-box {
+      background: #0f1f17;
+      border: 1px solid #1e3a2b;
+      color: #dcfce7;
+    }
+    .sub-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent-2);
+      color: #052e16;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      z-index: 999;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 24px;
+      padding-bottom: 16px;
+    }
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎬 Studio Prompt Video AI</h1>
+      <p>Multi-Genre + Gemini AI Otomatis (1 Kalimat Ide → Banyak Adegan EN + ID) untuk Google Flow AI, Kling, &amp; Runway</p>
+    </header>
+
+    <!-- 0. Pengaturan Gemini API -->
+    <div class="card card-ai">
+      <h2>✨ Koneksi Gemini AI (Opsional — untuk Mode Ide 1 Kalimat)</h2>
+      <div class="grid">
+        <div>
+          <label for="apiKey">Gemini API Key (dari Google AI Studio)</label>
+          <div class="pill-row">
+            <input id="apiKey" type="password" placeholder="Tempel API Key (AIza...)" />
+            <button class="btn-outline btn-sm" type="button" onclick="toggleKeyVisibility()">Lihat</button>
+          </div>
+          <div class="hint">Tersimpan otomatis hanya di browser Anda (localStorage). Aman dipakai di GitHub Pages.</div>
+        </div>
+        <div>
+          <label for="modelName">Model Gemini (Gratis / Free Tier)</label>
+          <select id="modelName">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Disarankan, Cepat &amp; Kuota Lega)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Lebih Kreatif)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash (Alternatif)</option>
+          </select>
+          <div class="hint">Jika muncul error 429, tunggu 1 menit atau ganti model di atas.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label for="storyIdea">Ketik 1 Kalimat Ide Cerita</label>
+        <textarea id="storyIdea" rows="2" placeholder="Contoh: Dua pendekar berebut pedang pusaka di atas tebing berkabut saat hujan turun, lalu berdamai setelah menyadari jebakan musuh."></textarea>
+      </div>
+
+      <div class="grid" style="margin-top:10px;">
+        <div>
+          <label for="sceneCount">Jumlah Adegan yang Diinginkan</label>
+          <select id="sceneCount">
+            <option value="2">2 Adegan (~16 detik)</option>
+            <option value="3" selected>3 Adegan (~24 detik)</option>
+            <option value="4">4 Adegan (~32 detik)</option>
+            <option value="5">5 Adegan (~40 detik)</option>
+            <option value="6">6 Adegan (~48 detik)</option>
+            <option value="8">8 Adegan (~64 detik)</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn-ai" id="btnAiGenerate" style="width:100%;" onclick="generateWithGemini()">
+            🤖 Pecah Ide Jadi Adegan &amp; Prompt (AI)
+          </button>
+        </div>
+      </div>
+
+      <div id="aiStatus" class="status-box"></div>
+    </div>
+
+    <!-- 1. Pengaturan Genre & Gaya -->
+    <div class="card">
+      <h2>1. Pilih Genre &amp; Gaya Visual</h2>
+      <div class="grid-3">
+        <div>
+          <label for="genre">Genre / Jenis Video</label>
+          <select id="genre">
+            <option value="wuxia">Drama Cina / Wuxia &amp; Xianxia</option>
+            <option value="silat">Silat Nusantara / Pendekar Klasik</option>
+            <option value="donghua">Animasi 3D / Donghua</option>
+            <option value="komedi">Komedi / Slapstick 3D</option>
+            <option value="kartun">Kartun / Animasi Anak</option>
+            <option value="gulat">Aksi Gulat / SmackDown Ring</option>
+            <option value="pesantren">Dakwah / Pesantren / Edukasi</option>
+            <option value="modern">Drama Modern / Keluarga</option>
+            <option value="tv">Acara TV / Presenter Studio</option>
+          </select>
+        </div>
+        <div>
+          <label for="ratio">Rasio Layar</label>
+          <select id="ratio">
+            <option value="16:9">16:9 (Landscape / YouTube)</option>
+            <option value="9:16">9:16 (Vertikal / Shorts / TikTok)</option>
+            <option value="1:1">1:1 (Persegi)</option>
+          </select>
+        </div>
+        <div>
+          <label for="duration">Durasi per Adegan</label>
+          <select id="duration">
+            <option value="8 detik">8 detik (Google Flow AI)</option>
+            <option value="5 detik">5 detik (Kling / Runway)</option>
+            <option value="10 detik">10 detik</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <label for="location">Lokasi / Latar Tempat</label>
+          <input id="location" type="text" placeholder="Contoh: istana kuno berkabut, halaman pesantren pagi hari, ring gulat..." />
+        </div>
+        <div>
+          <label for="mood">Suasana &amp; Pencahayaan</label>
+          <select id="mood">
+            <option value="dramatic cinematic lighting, misty atmosphere">Dramatis &amp; Sinematik</option>
+            <option value="warm golden morning sunlight, peaceful mood">Pagi Hangat &amp; Damai</option>
+            <option value="dark moody night lighting, glowing moonlight">Malam Misterius &amp; Tegang</option>
+            <option value="bright vibrant studio lighting, energetic mood">Terang, Meriah &amp; Bersemangat</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="lockFace" checked />
+        <label for="lockFace" style="margin:0; font-weight:500; cursor:pointer;">
+          Aktifkan Pengunci Wajah (wajah 100% identik dengan foto referensi, gerakan halus &amp; tidak kaku)
+        </label>
+      </div>
+    </div>
+
+    <!-- 2. Karakter -->
+    <div class="card">
+      <h2>2. Data Karakter (Agar Konsisten di Semua Adegan)</h2>
+      <div class="grid">
+        <div>
+          <label for="charName">Nama &amp; Ciri Karakter Utama</label>
+          <input id="charName" type="text" placeholder="Contoh: Mei Lin, pendekar wanita muda berwajah tegas" />
+        </div>
+        <div>
+          <label for="charOutfit">Pakaian / Kostum Tetap</label>
+          <input id="charOutfit" type="text" placeholder="Contoh: hanfu merah emas, rambut sanggul jepit giok" />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label for="char2">Karakter Pendamping / Lawan (Opsional)</label>
+        <input id="char2" type="text" placeholder="Contoh: prajurit berjubah hitam membawa pedang" />
+      </div>
+    </div>
+
+    <!-- 3. Mode Manual Adegan -->
+    <div class="card">
+      <h2>3. Adegan &amp; Dialog Manual (1 baris = 1 adegan)</h2>
+      <div style="margin-bottom:10px;">
+        <label for="scenes">Aksi / Kejadian per Adegan (Bahasa Indonesia)</label>
+        <textarea id="scenes" rows="5" placeholder="Tulis 1 adegan per baris, atau gunakan tombol AI di atas agar otomatis terisi."></textarea>
+      </div>
+      <div>
+        <label for="dialogues">Dialog per Adegan (Opsional — sesuaikan urutan baris)</label>
+        <textarea id="dialogues" rows="3" placeholder="Tulis dialog singkat per baris (sekitar 12–18 kata agar pas 8 detik)."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="generatePrompts()">⚡ Buat Prompt Manual</button>
+        <button class="btn-outline" onclick="loadExample()">✨ Isi Contoh Sesuai Genre</button>
+        <button class="btn-outline" onclick="clearAll()">🗑️ Kosongkan</button>
+      </div>
+    </div>
+
+    <!-- 4. Hasil -->
+    <div class="card" id="resultCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h2 style="margin:0;">4. Hasil Prompt Siap Pakai</h2>
+        <button class="btn-success btn-sm" onclick="copyAll()">📋 Copy Semua Prompt (EN)</button>
+      </div>
+      <div id="resultList"></div>
+    </div>
+
+    <footer>
+      Tips: Untuk hasil terbaik di Google Flow AI, unggah foto referensi karakter lalu tempel prompt bahasa Inggris per adegan.
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Berhasil disalin!</div>
+
+  <script>
+    const GENRE_STYLES = {
+      wuxia: {
+        label: "Drama Cina / Wuxia & Xianxia",
+        en: "cinematic Chinese historical wuxia drama style, authentic hanfu textures, flowing fabric, epic film look, ultra detailed 4k, smooth natural motion",
+        id: "gaya drama kolosal Cina/wuxia sinematik, detail hanfu autentik, kain berkibar halus, kualitas film 4K, gerakan alami",
+        exLoc: "halaman istana kuno di atas awan berkabut",
+        exChar: "pendekar wanita muda berwajah tegas dan anggun",
+        exOutfit: "hanfu putih-merah bersulam emas dengan jepit rambut giok",
+        exChar2: "pendekar lawan berjubah hitam di kejauhan",
+        exScenes: [
+          "Berdiri tenang di gerbang istana kuno sambil memegang pedang, angin mengibarkan jubahnya.",
+          "Menoleh tajam ke arah lawan yang datang mendekat dengan aura tegang.",
+          "Melancarkan gerakan pedang cepat dengan kilatan cahaya lembut dan gerakan kamera sinematik."
+        ],
+        exDialog: [
+          "Aku kembali bukan untuk membalas dendam, melainkan menegakkan kebenaran.",
+          "Jika kalian berani melangkah lagi, pedang ini tidak akan ragu.",
+          "Saksikanlah jurus terakhir perguruanku!"
+        ]
+      },
+      silat: {
+        label: "Silat Nusantara / Pendekar Klasik",
+        en: "classic Indonesian martial arts silat cinema style, traditional Nusantara warrior aesthetic, lush tropical forest environment, cinematic 4k, smooth fluid movement",
+        id: "gaya film silat Nusantara klasik, estetika pendekar tradisional, latar hutan tropis rindang, sinematik 4K, gerakan luwes dan halus",
+        exLoc: "pelataran padepokan di tengah hutan bambu berkabut",
+        exChar: "pendekar pria gagah berwajah kharismatik",
+        exOutfit: "baju pangsi hitam dengan ikat kepala batik dan sabuk kain merah",
+        exChar2: "musuh berpakaian gelap bersenjata golok",
+        exScenes: [
+          "Mengambil kuda-kuda silat dengan tenang di bawah pepohonan bambu yang bergoyang.",
+          "Menangkis serangan lawan dengan tangkas dan gerakan memutar yang halus.",
+          "Melepaskan pukulan tenaga dalam hingga debu dan daun kering beterbangan."
+        ],
+        exDialog: [
+          "Berhenti! Jangan pernah ganggu warga desa ini lagi.",
+          "Ilmu yang kau pakai hanya membawa kesengsaraan.",
+          "Hadapi jurusku!"
+        ]
+      },
+      donghua: {
+        label: "Animasi 3D / Donghua",
+        en: "high-end 3D donghua animation style, smooth non-stiff 3D character rendering, Unreal Engine 5 look, vivid lighting, cinematic depth of field, 4k",
+        id: "gaya animasi 3D donghua berkualitas tinggi, render karakter 3D halus dan tidak kaku, pencahayaan tajam, sinematik 4K",
+        exLoc: "tebing pegunungan magis dengan air terjun bercahaya",
+        exChar: "kesatria muda dengan mata bercahaya penuh tekad",
+        exOutfit: "jubah fantasi biru-perak dengan pelindung bahu berukir",
+        exChar2: "naga energi berwarna emas yang melayang di langit",
+        exScenes: [
+          "Menatap cakrawala dari puncak tebing dengan rambut tertiup angin kencang.",
+          "Mengangkat tangan dan memanggil bola energi bercahaya di telapak tangan.",
+          "Melompat melintasi jurang diikuti kilatan cahaya magis yang memukau."
+        ],
+        exDialog: [
+          "Hari ini, takdirku akan dimulai dari tempat ini.",
+          "Bangkitlah, kekuatan sejati yang tersimpan di dalam diriku!",
+          "Ayo kita taklukkan badai ini bersama!"
+        ]
+      },
+      komedi: {
+        label: "Komedi / Slapstick 3D",
+        en: "expressive 3D Pixar-style animated comedy, exaggerated funny facial expressions, playful slapstick timing, smooth non-stiff 3D rendering, bright vivid colors, 4k",
+        id: "gaya komedi animasi 3D ala Pixar, ekspresi wajah lucu dan ekspresif, gerakan slapstick lincah dan tidak kaku, warna cerah 4K",
+        exLoc: "halaman rumah kampung yang ramai dengan warung kopi kecil",
+        exChar: "pria kocak dengan ekspresi panik dan mata melotot lucu",
+        exOutfit: "kaos santai warna cerah, sarung dililit tinggi, dan sandal jepit",
+        exChar2: "teman jahil yang tertawa terbahak-bahak di belakang",
+        exScenes: [
+          "Berjalan percaya diri sambil membawa nampan penuh gelas teh, lalu terpeleset kulit pisang.",
+          "Mencoba menyeimbangkan badan dengan tangan berputar lucu di udara.",
+          "Jatuh terduduk dengan ekspresi kaget menggemaskan sementara teman-temannya tertawa."
+        ],
+        exDialog: [
+          "Tenang saja, aku ini ahli keseimbangan nomor satu!",
+          "Waduh, kok licin banget ini jalannya?!",
+          "Aduh... untung tehnya masih selamat di kepalaku!"
+        ]
+      },
+      kartun: {
+        label: "Kartun / Animasi Anak",
+        en: "colorful charming 3D kids cartoon animation style, cute friendly character proportions, clean smooth motion, cheerful atmosphere, soft global illumination, 4k",
+        id: "gaya kartun animasi anak 3D penuh warna, karakter lucu dan ramah, gerakan halus, suasana ceria 4K",
+        exLoc: "taman bermain hijau cerah dengan pepohonan dan pelangi",
+        exChar: "anak kecil ceria dengan senyum lebar dan mata berbinar",
+        exOutfit: "kaos kuning cerah, celana pendek biru, dan ransel kecil",
+        exChar2: "kucing oranye lucu yang melompat di sampingnya",
+        exScenes: [
+          "Berlari riang di taman sambil melambaikan tangan ke arah kamera.",
+          "Menunjuk kupu-kupu warna-warni yang terbang di atas bunga.",
+          "Tertawa bersama kucing kecilnya lalu bertepuk tangan gembira."
+        ],
+        exDialog: [
+          "Halo teman-teman! Yuk kita main dan belajar bersama hari ini!",
+          "Lihat, ada kupu-kupu cantik di dekat bunga itu!",
+          "Seru sekali! Besok kita main lagi ya!"
+        ]
+      },
+      gulat: {
+        label: "Aksi Gulat / SmackDown Ring",
+        en: "high-energy pro wrestling arena broadcast style, dramatic spotlights, roaring crowd, sparks and confetti, smooth dynamic action, cinematic 4k",
+        id: "gaya siaran gulat profesional di ring, lampu sorot dramatis, penonton bersorak, percikan kembang api dan konfeti, sinematik 4K",
+        exLoc: "ring gulat megah dengan lampu sorot stadion dan penonton penuh",
+        exChar: "pegulat gagah berotot dengan ekspresi penuh kemenangan",
+        exOutfit: "celana gulat hitam-emas dan sabuk juara di bahu",
+        exChar2: "lawan terjatuh di kanvas dan wasit menghitung",
+        exScenes: [
+          "Melompat dari tali ring dengan gerakan dramatis dan lampu sorot mengikuti.",
+          "Wasit mengangkat tangan pemenang sementara penonton bersorak riuh.",
+          "Berdiri di tengah ring mengangkat sabuk juara tinggi-tinggi dengan percikan konfeti."
+        ],
+        exDialog: [
+          "Malam ini, tidak ada yang bisa menghentikanku!",
+          "Akhirnya sabuk juara ini kembali ke tanganku!",
+          "Terima kasih untuk dukungan kalian semua!"
+        ]
+      },
+      pesantren: {
+        label: "Dakwah / Pesantren / Edukasi",
+        en: "realistic heartwarming Indonesian pesantren documentary drama style, natural warm atmosphere, respectful dignified tone, cinematic 4k, smooth natural motion",
+        id: "gaya drama dokumenter pesantren Indonesia yang hangat dan realistis, suasana penuh hormat, sinematik 4K, gerakan alami",
+        exLoc: "halaman depan masjid pesantren yang sejuk di pagi hari",
+        exChar: "dua santri muda ramah berwajah berseri",
+        exOutfit: "baju koko putih bersih, sarung rapi, dan peci hitam",
+        exChar2: "ustaz pembimbing tersenyum bijak di latar belakang",
+        exScenes: [
+          "Berjalan bersama sambil membawa mushaf Al-Qur'an menuju serambi masjid.",
+          "Duduk bersila menghadap ustaz sambil menyimak nasihat dengan penuh khidmat.",
+          "Berbicara dengan sopan menghadap kamera sambil tersenyum hangat."
+        ],
+        exDialog: [
+          "Assalamualaikum, mari kita jaga salat lima waktu setiap hari.",
+          "Ilmu yang bermanfaat akan selalu menerangi langkah hidup kita.",
+          "Semoga kita selalu istiqamah dalam kebaikan."
+        ]
+      },
+      modern: {
+        label: "Drama Modern / Keluarga",
+        en: "modern realistic cinema drama style, natural facial expressions, shallow depth of field, authentic everyday lighting, 4k, smooth camera movement",
+        id: "gaya drama film modern realistis, ekspresi wajah alami, latar agak blur (depth of field), pencahayaan natural, 4K",
+        exLoc: "ruang tamu rumah modern yang hangat saat sore hari",
+        exChar: "wanita muda berwajah lembut penuh emosi",
+        exOutfit: "kemeja pastel rapi dengan riasan wajah natural",
+        exChar2: "pria dewasa duduk di seberang meja",
+        exScenes: [
+          "Duduk terdiam di dekat jendela sambil memegang cangkir teh dengan tatapan sendu.",
+          "Menoleh perlahan dengan mata berkaca-kaca lalu menarik napas panjang.",
+          "Tersenyum lega sambil mengangguk perlahan ke arah lawan bicara."
+        ],
+        exDialog: [
+          "Sudah lama aku ingin mengatakan hal ini kepadamu.",
+          "Aku hanya butuh kejujuran, bukan janji yang sulit ditepati.",
+          "Terima kasih sudah mau mendengarkan dan memaafkan."
+        ]
+      },
+      tv: {
+        label: "Acara TV / Presenter Studio",
+        en: "professional Indonesian television studio broadcast style, sleek modern stage lighting, sharp broadcast camera quality, energetic atmosphere, 4k",
+        id: "gaya siaran studio TV profesional Indonesia, tata lampu panggung megah, kualitas kamera jernih, suasana meriah 4K",
+        exLoc: "studio TV besar dengan layar LED menyala dan tata lampu panggung",
+        exChar: "presenter profesional berwajah ceria dan percaya diri",
+        exOutfit: "jas modern rapi berwarna biru tua dengan mikrofon klip",
+        exChar2: "penonton studio bersorak di latar belakang yang agak buram",
+        exScenes: [
+          "Berdiri tegak menghadap kamera dengan senyum lebar dan gestur tangan terbuka.",
+          "Melangkah sedikit ke samping sambil menjelaskan dengan penuh semangat.",
+          "Mengacungkan jempol ke arah kamera dengan sorotan lampu panggung menyala."
+        ],
+        exDialog: [
+          "Halo pemirsa! Selamat datang di acara spesial penuh semangat hari ini!",
+          "Jangan lewatkan momen seru dan inspiratif yang sudah kami siapkan.",
+          "Tetap saksikan terus, sampai jumpa di segmen berikutnya!"
+        ]
+      }
+    };
+
+    const MOOD_ID = {
+      "dramatic cinematic lighting, misty atmosphere": "pencahayaan dramatis sinematik dan berkabut",
+      "warm golden morning sunlight, peaceful mood": "cahaya matahari pagi hangat dan damai",
+      "dark moody night lighting, glowing moonlight": "suasana malam gelap dengan cahaya bulan",
+      "bright vibrant studio lighting, energetic mood": "pencahayaan studio terang, meriah, dan bersemangat"
+    };
+
+    let lastAllEn = "";
+
+    // Muat API key tersimpan
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedKey = localStorage.getItem("gemini_video_api_key");
+      const savedModel = localStorage.getItem("gemini_video_model");
+      if (savedKey) document.getElementById("apiKey").value = savedKey;
+      if (savedModel) document.getElementById("modelName").value = savedModel;
+
+      document.getElementById("apiKey").addEventListener("input", (e) => {
+        localStorage.setItem("gemini_video_api_key", e.target.value.trim());
+      });
+      document.getElementById("modelName").addEventListener("change", (e) => {
+        localStorage.setItem("gemini_video_model", e.target.value);
+      });
+    });
+
+    function toggleKeyVisibility() {
+      const input = document.getElementById("apiKey");
+      input.type = input.type === "password" ? "text" : "password";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function setAiStatus(msg, type) {
+      const box = document.getElementById("aiStatus");
+      box.className = "status-box " + (type === "loading" ? "status-loading" : type === "error" ? "status-error" : "status-ok");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => showToast("Berhasil disalin!"));
+    }
+
+    function copyAll() {
+      if (!lastAllEn) return;
+      copyText(lastAllEn);
+    }
+
+    function loadExample() {
+      const g = GENRE_STYLES[document.getElementById("genre").value];
+      document.getElementById("location").value = g.exLoc;
+      document.getElementById("charName").value = g.exChar;
+      document.getElementById("charOutfit").value = g.exOutfit;
+      document.getElementById("char2").value = g.exChar2;
+      document.getElementById("scenes").value = g.exScenes.join("\n");
+      document.getElementById("dialogues").value = g.exDialog.join("\n");
+      showToast("Contoh " + g.label + " dimuat!");
+    }
+
+    function clearAll() {
+      document.getElementById("storyIdea").value = "";
+      document.getElementById("location").value = "";
+      document.getElementById("charName").value = "";
+      document.getElementById("charOutfit").value = "";
+      document.getElementById("char2").value = "";
+      document.getElementById("scenes").value = "";
+      document.getElementById("dialogues").value = "";
+      document.getElementById("resultCard").style.display = "none";
+      document.getElementById("resultList").innerHTML = "";
+      document.getElementById("aiStatus").style.display = "none";
+      lastAllEn = "";
+    }
+
+    function renderResults(sceneItems, ratio, duration, styleLabel) {
+      const listEl = document.getElementById("resultList");
+      listEl.innerHTML = "";
+      const allEnArr = [];
+
+      sceneItems.forEach((item, i) => {
+        const num = i + 1;
+        allEnArr.push(`=== SCENE ${num} (${duration}) ===\n${item.en}`);
+
+        const card = document.createElement("div");
+        card.className = "scene-card";
+        card.innerHTML = `
+          <div class="scene-head">
+            <div>
+              <span class="badge">Adegan ${num}</span>
+              <span style="color:var(--muted); font-size:0.82rem; margin-left:6px;">${duration} • ${ratio} • ${escapeHtml(styleLabel)}</span>
+            </div>
+            <button class="btn-primary btn-sm" data-copy-idx="${i}">📋 Copy Prompt (EN)</button>
+          </div>
+          <div class="sub-label">Prompt Video (Tempel ke Google Flow AI / Kling / Runway)</div>
+          <div class="prompt-box">${escapeHtml(item.en)}</div>
+          <div class="sub-label">Terjemahan &amp; Rincian Bahasa Indonesia</div>
+          <div class="prompt-box id-box">${escapeHtml(item.id)}</div>
+        `;
+        card.querySelector(`[data-copy-idx="${i}"]`).addEventListener("click", () => copyText(item.en));
+        listEl.appendChild(card);
+      });
+
+      lastAllEn = allEnArr.join("\n\n");
+      document.getElementById("resultCard").style.display = "block";
+      document.getElementById("resultCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function generatePrompts() {
+      const genreKey = document.getElementById("genre").value;
+      const style = GENRE_STYLES[genreKey];
+      const ratio = document.getElementById("ratio").value;
+      const duration = document.getElementById("duration").value;
+      const moodEn = document.getElementById("mood").value;
+      const moodId = MOOD_ID[moodEn] || moodEn;
+      const lockFace = document.getElementById("lockFace").checked;
+
+      const loc = document.getElementById("location").value.trim() || style.exLoc;
+      const charName = document.getElementById("charName").value.trim() || "karakter utama";
+      const charOutfit = document.getElementById("charOutfit").value.trim();
+      const char2 = document.getElementById("char2").value.trim();
+
+      const sceneLines = document.getElementById("scenes").value
+        .split("\n").map(s => s.trim()).filter(Boolean);
+      const dialogLines = document.getElementById("dialogues").value
+        .split("\n").map(s => s.trim());
+
+      if (sceneLines.length === 0) {
+        alert("Isi minimal 1 adegan dulu, klik 'Isi Contoh Sesuai Genre', atau pakai Mode AI di atas.");
+        return;
+      }
+
+      const faceLockEn = lockFace
+        ? "Keep face 100% identical to the reference photo, smooth natural facial expression, non-stiff motion."
+        : "";
+      const faceLockId = lockFace
+        ? "Jaga wajah 100% identik dengan foto referensi, ekspresi wajah alami, gerakan halus dan tidak kaku."
+        : "";
+
+      const items = sceneLines.map((scene, i) => {
+        const dialog = dialogLines[i] || "";
+        return {
+          en: [
+            `[${style.label} | Aspect Ratio: ${ratio} | Duration: ${duration}]`,
+            `Main character: ${charName}${charOutfit ? `, wearing ${charOutfit}` : ""}.`,
+            char2 ? `Other character: ${char2}.` : "",
+            `Setting: ${loc}.`,
+            `Action: ${scene}`,
+            dialog ? `Spoken dialogue (Indonesian): "${dialog}"` : "",
+            `Style & camera: ${style.en}, ${moodEn}, steady cinematic camera movement.`,
+            faceLockEn
+          ].filter(Boolean).join(" "),
+          id: [
+            `[${style.label} | Rasio: ${ratio} | Durasi: ${duration}]`,
+            `Karakter utama: ${charName}${charOutfit ? `, mengenakan ${charOutfit}` : ""}.`,
+            char2 ? `Karakter pendamping/lawan: ${char2}.` : "",
+            `Lokasi: ${loc}.`,
+            `Aksi: ${scene}`,
+            dialog ? `Dialog: "${dialog}"` : "",
+            `Gaya visual: ${style.id}, ${moodId}, gerakan kamera sinematik stabil.`,
+            faceLockId
+          ].filter(Boolean).join("\n")
+        };
+      });
+
+      renderResults(items, ratio, duration, style.label);
+    }
+
+    async function generateWithGemini() {
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const model = document.getElementById("modelName").value;
+      const storyIdea = document.getElementById("storyIdea").value.trim();
+      const sceneCount = parseInt(document.getElementById("sceneCount").value, 10);
+
+      if (!apiKey) {
+        setAiStatus("Tempel Gemini API Key dari Google AI Studio terlebih dahulu.", "error");
+        document.getElementById("apiKey").focus();
+        return;
+      }
+      if (!storyIdea) {
+        setAiStatus("Ketik 1 kalimat ide cerita terlebih dahulu.", "error");
+        document.getElementById("storyIdea").focus();
+        return;
+      }
+
+      const genreKey = document.getElementById("genre").value;
+      const style = GENRE_STYLES[genreKey];
+      const ratio = document.getElementById("ratio").value;
+      const duration = document.getElementById("duration").value;
+      const moodEn = document.getElementById("mood").value;
+      const lockFace = document.getElementById("lockFace").checked;
+      const loc = document.getElementById("location").value.trim();
+      const charName = document.getElementById("charName").value.trim();
+      const charOutfit = document.getElementById("charOutfit").value.trim();
+      const char2 = document.getElementById("char2").value.trim();
+
+      const btn = document.getElementById("btnAiGenerate");
+      btn.disabled = true;
+      setAiStatus("Sedang meminta Gemini AI memecah cerita menjadi " + sceneCount + " adegan...", "loading");
+
+      const systemInstruction = `Kamu adalah sutradara video AI profesional. Tugasmu memecah 1 kalimat ide cerita menjadi tepat ${sceneCount} adegan berurutan yang konsisten untuk generator video AI (seperti Google Flow AI / Kling / Runway).
+Aturan penting:
+- Genre: ${style.label} (${style.en}).
+- Rasio: ${ratio}. Durasi per adegan: ${duration}.
+- Suasana/pencahayaan: ${moodEn}.
+- Lokasi: ${loc || "tentukan sendiri agar sesuai ide cerita dan konsisten di semua adegan"}.
+- Karakter utama: ${charName || "tentukan sendiri dan jaga konsisten di semua adegan"}. Kostum tetap: ${charOutfit || "tentukan sendiri dan jaga konsisten"}.
+- Karakter lain: ${char2 || "jika relevan dengan cerita, jaga konsisten"}.
+- ${lockFace ? "Wajib tambahkan instruksi konsistensi wajah: 'Keep face 100% identical to the reference photo, smooth natural facial expression, non-stiff motion.'" : ""}
+- Dialog berbahasa Indonesia singkat (sekitar 12–18 kata agar pas ${duration}).
+- Balas HANYA JSON valid tanpa teks tambahan atau markdown backticks, dengan format persis:
+{
+  "location": "lokasi singkat bahasa Indonesia",
+  "main_character": "deskripsi karakter utama bahasa Indonesia",
+  "outfit": "deskripsi kostum tetap bahasa Indonesia",
+  "scenes": [
+    {
+      "action_id": "deskripsi aksi adegan bahasa Indonesia",
+      "dialogue_id": "dialog singkat bahasa Indonesia (kosongkan jika tanpa dialog)",
+      "prompt_en": "complete detailed English video generation prompt ready for Google Flow AI, including character, outfit, setting, action, camera movement, lighting, style, and Indonesian spoken dialogue in quotes if any",
+      "translation_id": "terjemahan lengkap dan rapi bahasa Indonesia dari prompt_en"
+    }
+  ]
+}`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${systemInstruction}\n\nIde cerita: ${storyIdea}` }] }],
+            generationConfig: {
+              temperature: 0.8,
+              responseMimeType: "application/json"
+            }
+          })
+        });
+
+        const data = await resp.json();
+        if (!resp.ok) {
+          const errMsg = data?.error?.message || `HTTP ${resp.status}`;
+          if (resp.status === 429) {
+            throw new Error(`Kuota sementara habis (429): ${errMsg}. Tunggu 1 menit atau ganti model ke gemini-3.5-flash-lite / gemini-3.6-flash.`);
+          }
+          throw new Error(errMsg);
+        }
+
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        const parsed = JSON.parse(cleaned);
+
+        if (!parsed.scenes || !Array.isArray(parsed.scenes) || parsed.scenes.length === 0) {
+          throw new Error("Format respons AI tidak lengkap. Silakan coba klik lagi.");
+        }
+
+        // Isi kolom manual agar mudah diedit ulang jika perlu
+        if (parsed.location && !loc) document.getElementById("location").value = parsed.location;
+        if (parsed.main_character && !charName) document.getElementById("charName").value = parsed.main_character;
+        if (parsed.outfit && !charOutfit) document.getElementById("charOutfit").value = parsed.outfit;
+        document.getElementById("scenes").value = parsed.scenes.map(s => s.action_id || "").join("\n");
+        document.getElementById("dialogues").value = parsed.scenes.map(s => s.dialogue_id || "").join("\n");
+
+        const items = parsed.scenes.map(s => ({
+          en: s.prompt_en || "",
+          id: s.translation_id || s.action_id || ""
+        }));
+
+        renderResults(items, ratio, duration, style.label);
+        setAiStatus(`Berhasil membuat ${items.length} adegan menggunakan ${model}!`, "ok");
+      } catch (err) {
+        setAiStatus("Gagal: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
