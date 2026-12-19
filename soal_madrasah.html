@@ -237,9 +237,13 @@
       </div>
 
       <div class="field">
-        <label>Upload Foto / Screenshot (SS) Kitab (Referensi)</label>
-        <input id="in-foto" type="file" accept="image/*" onchange="previewFoto(event)">
-        <img id="img-preview" class="preview-img" alt="Preview Foto Kitab">
+        <label>Upload Foto / Screenshot (SS) Kitab (Bisa Banyak & Drag)</label>
+        <div id="drop-zone" onclick="document.getElementById('in-foto').click()"
+             style="border: 2px dashed #94a3b8; border-radius: 10px; padding: 14px 10px; text-align: center; background: #f8fafc; cursor: pointer; font-size: 12px; color: #475569; transition: 0.2s;">
+          📁 <strong>Klik untuk pilih banyak gambar</strong><br>atau tarik & lepas (drag & drop) foto ke sini
+        </div>
+        <input id="in-foto" type="file" accept="image/*" multiple style="display:none;" onchange="tambahFoto(this.files)">
+        <div id="preview-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;"></div>
       </div>
 
       <div class="field">
@@ -811,13 +815,60 @@
       rec.start();
     }
 
-    function previewFoto(e) {
-      const file = e.target.files[0];
-      const img = document.getElementById('img-preview');
-      if (!file) { img.style.display = 'none'; return; }
-      const reader = new FileReader();
-      reader.onload = ev => { img.src = ev.target.result; img.style.display = 'block'; };
-      reader.readAsDataURL(file);
+    let daftarFoto = [];
+
+    function tambahFoto(files) {
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          daftarFoto.push({ name: file.name, src: ev.target.result });
+          renderPreviewFoto();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function hapusFoto(idx) {
+      daftarFoto.splice(idx, 1);
+      renderPreviewFoto();
+    }
+
+    function renderPreviewFoto() {
+      const grid = document.getElementById('preview-grid');
+      grid.innerHTML = '';
+      daftarFoto.forEach((f, i) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'position:relative; border:1px solid #cbd5e1; border-radius:6px; overflow:hidden; background:#fff;';
+        box.innerHTML = `
+          <img src="${f.src}" title="${f.name}" style="width:100%; height:72px; object-fit:cover; display:block;">
+          <button type="button" onclick="hapusFoto(${i})" style="position:absolute; top:2px; right:2px; background:rgba(220,38,38,0.9); color:#fff; border:none; border-radius:50%; width:18px; height:18px; font-size:11px; line-height:1; cursor:pointer;">×</button>
+        `;
+        grid.appendChild(box);
+      });
+    }
+
+    const dropZone = document.getElementById('drop-zone');
+    if (dropZone) {
+      ['dragenter', 'dragover'].forEach(ev => {
+        dropZone.addEventListener(ev, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.style.borderColor = '#047857';
+          dropZone.style.background = '#ecfdf5';
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        dropZone.addEventListener(ev, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.style.borderColor = '#94a3b8';
+          dropZone.style.background = '#f8fafc';
+        });
+      });
+      dropZone.addEventListener('drop', e => {
+        tambahFoto(e.dataTransfer.files);
+      });
     }
 
     function isiPelajaran() {
