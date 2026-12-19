@@ -1031,7 +1031,6 @@
     return [...arr].sort(() => Math.random() - 0.5);
   }
 
-  // Versi bersih agar tidak ada kata dobel "adalah adalah" / "yaitu yaitu"
   function balikKeIsian(item, idx) {
     const pola = idx % 3;
     const qBersih = item.q
@@ -1346,7 +1345,6 @@
     document.body.removeChild(link);
   }
 
-  // Muat API Key yang tersimpan di browser saat halaman dibuka
   window.addEventListener("DOMContentLoaded", () => {
     const savedKey = localStorage.getItem("gemini_api_key");
     if (savedKey && document.getElementById("gemini-api-key")) {
@@ -1407,7 +1405,7 @@ Keluarkan HANYA format JSON murni tanpa teks tambahan atau markdown, dengan stru
 `;
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`;
       const res = await fetch(url, {
         method: "POST",
         headers: {
