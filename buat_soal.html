@@ -392,8 +392,11 @@
       </div>
 
       <div class="form-group">
-        <label>Pilih Bab / Lingkup Materi (Sesuai RPP)</label>
-        <select id="bab-select" onchange="onBabChange()"></select>
+        <label>Pilih Bab / Lingkup Materi (Bisa Centang 1 atau Beberapa Bab)</label>
+        <div id="bab-checkbox-list" style="max-height:145px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; background:#ffffff; font-size:0.84rem; line-height:1.7;">
+          <!-- Daftar centang Bab diisi otomatis -->
+        </div>
+        <select id="bab-select" style="display:none;"></select>
       </div>
 
       <div id="sub-materi-info" class="sub-box"></div>
@@ -957,37 +960,63 @@
   function updateBabOptions() {
     const mapel = document.getElementById("mapel").value;
     const sem = document.getElementById("semester-select").value;
-    const babSelect = document.getElementById("bab-select");
     const allBabs = kurikulumRPP[mapel] || kurikulumRPP["IPAS"];
     const filteredBabs = sem === "ALL" ? allBabs : allBabs.filter(b => b.sem === sem);
 
-    const semLabel = sem === "1" ? "Semester 1 (Ganjil)" : (sem === "2" ? "Semester 2 (Genap)" : "2 Semester (Setahun)");
-    let optionsHTML = `<option value="ALL">Semua Bab - Gabungan ${semLabel}</option>`;
+    const listEl = document.getElementById("bab-checkbox-list");
+    let html = `
+      <label style="display:flex; align-items:center; gap:6px; font-weight:700; color:#0f766e; cursor:pointer; border-bottom:1px solid #e2e8f0; padding-bottom:4px; margin-bottom:4px;">
+        <input type="checkbox" id="chk-semua-bab" checked onchange="toggleSemuaBab(this)" style="width:auto;">
+        Pilih Semua Bab (${sem === "1" ? "Sem 1" : (sem === "2" ? "Sem 2" : "2 Semester")})
+      </label>
+    `;
+
     filteredBabs.forEach(b => {
-      optionsHTML += `<option value="${b.id}">[Sem ${b.sem}] ${b.nama}</option>`;
+      html += `
+        <label style="display:flex; align-items:center; gap:6px; font-weight:500; cursor:pointer;">
+          <input type="checkbox" class="chk-bab" value="${b.id}" checked onchange="onBabCheckboxChange()" style="width:auto;">
+          [Sem ${b.sem}] ${b.nama}
+        </label>
+      `;
     });
 
-    babSelect.innerHTML = optionsHTML;
+    listEl.innerHTML = html;
     onBabChange();
+  }
+
+  function toggleSemuaBab(master) {
+    document.querySelectorAll(".chk-bab").forEach(c => c.checked = master.checked);
+    onBabChange();
+  }
+
+  function onBabCheckboxChange() {
+    const all = Array.from(document.querySelectorAll(".chk-bab"));
+    const allChecked = all.every(c => c.checked);
+    const master = document.getElementById("chk-semua-bab");
+    if (master) master.checked = allChecked;
+    onBabChange();
+  }
+
+  function getSelectedBabIds() {
+    const checked = Array.from(document.querySelectorAll(".chk-bab:checked")).map(c => c.value);
+    return checked;
   }
 
   function onBabChange() {
     const mapel = document.getElementById("mapel").value;
     const sem = document.getElementById("semester-select").value;
-    const babId = document.getElementById("bab-select").value;
     const allBabs = kurikulumRPP[mapel] || kurikulumRPP["IPAS"];
     const filteredBabs = sem === "ALL" ? allBabs : allBabs.filter(b => b.sem === sem);
+    const selectedIds = getSelectedBabIds();
 
-    if (babId === "ALL") {
-      const gabSub = filteredBabs.map(b => `<b>[Sem ${b.sem}] ${b.nama}:</b> ${b.sub.join(", ")}`);
-      const gabCP = filteredBabs.map(b => b.cp).slice(0, 2).join(" ");
-      document.getElementById("cp-input").value = gabCP;
-      document.getElementById("sub-materi-info").innerHTML = `<b>Sub-Materi RPP:</b><br>• ` + gabSub.join("<br>• ");
-    } else {
-      const selected = allBabs.find(b => b.id === babId) || allBabs[0];
-      document.getElementById("cp-input").value = selected.cp;
-      document.getElementById("sub-materi-info").innerHTML = `<b>Sub-Materi RPP:</b><br>• ` + selected.sub.join("<br>• ");
-    }
+    const activeBabs = selectedIds.length > 0
+      ? filteredBabs.filter(b => selectedIds.includes(b.id))
+      : filteredBabs;
+
+    const gabSub = activeBabs.map(b => `<b>[Sem ${b.sem}] ${b.nama}:</b> ${b.sub.join(", ")}`);
+    const gabCP = activeBabs.map(b => b.cp).slice(0, 2).join(" ");
+    document.getElementById("cp-input").value = gabCP;
+    document.getElementById("sub-materi-info").innerHTML = `<b>Sub-Materi RPP (${activeBabs.length} Bab dipilih):</b><br>• ` + gabSub.join("<br>• ");
 
     generateOtomatis();
   }
@@ -996,37 +1025,48 @@
     return [...arr].sort(() => Math.random() - 0.5);
   }
 
- function generateOtomatis() {
+ // Fungsi pembantu untuk membalik kalimat soal agar tidak terasa ganda
+  function balikKeIsian(item, idx) {
+    const pola = idx % 3;
+    const qBersih = item.q.replace(/\.{2,}$/, "").replace(/\?$/, "").trim();
+    if (pola === 0) {
+      return qBersih + " adalah ....";
+    } else if (pola === 1) {
+      return `Lengkapilah pernyataan berikut: "${qBersih} yaitu ...."`;
+    } else {
+      return `Jawaban yang tepat untuk pertanyaan: "${qBersih}" adalah ....`;
+    }
+  }
+
+  function generateOtomatis() {
     const mapel = document.getElementById("mapel").value;
     const sem = document.getElementById("semester-select").value;
-    const babId = document.getElementById("bab-select").value;
+    const selectedBabIds = getSelectedBabIds();
     const jmlPG = Math.max(0, parseInt(document.getElementById("jml-pg").value) || 0);
     const jmlIsian = Math.max(0, parseInt(document.getElementById("jml-isian").value) || 0);
     const jmlUraian = Math.max(0, parseInt(document.getElementById("jml-uraian").value) || 0);
 
-    // Ambil pool soal PG/Isian sesuai Semester & Bab
-    let pool = bankSoal[mapel] || bankSoal["IPAS"];
+    // Filter bank soal sesuai Semester & Bab yang dicentang
+    let basePool = bankSoal[mapel] || bankSoal["IPAS"];
     if (sem !== "ALL") {
-      const bySem = pool.filter(i => i.sem === sem);
-      if (bySem.length > 0) pool = bySem;
+      const bySem = basePool.filter(i => i.sem === sem);
+      if (bySem.length > 0) basePool = bySem;
     }
-    if (babId !== "ALL") {
-      const byBab = pool.filter(i => i.bab === babId);
+
+    let pool = basePool;
+    if (selectedBabIds.length > 0) {
+      const byBab = basePool.filter(i => selectedBabIds.includes(i.bab));
       if (byBab.length > 0) pool = byBab;
     }
 
-    // Jika soal di 1 Bab terlalu sedikit, otomatis gabungkan dari 1 Semester agar tidak ganda
-    const fullSemPool = (sem !== "ALL")
-      ? (bankSoal[mapel] || bankSoal["IPAS"]).filter(i => i.sem === sem)
-      : (bankSoal[mapel] || bankSoal["IPAS"]);
-
+    // Gabungkan tanpa duplikat jika 1 bab stoknya sedikit
     const acakUtama = shuffle(pool);
-    const sisaPool = shuffle(fullSemPool.filter(i => !pool.includes(i)));
-    const poolGabungan = [...acakUtama, ...sisaPool];
+    const sisaLain = shuffle(basePool.filter(i => !pool.includes(i)));
+    const poolUnik = [...acakUtama, ...sisaLain];
 
-    // Ambil soal PG tanpa duplikat (maksimal sejumlah stok unik yang ada)
-    const batasPG = Math.min(jmlPG, poolGabungan.length);
-    generatedPG = poolGabungan.slice(0, batasPG).map(item => ({
+    // 1. Romawi I (PG): Maksimal sejumlah stok unik agar tidak ganda di dalam PG
+    const batasPG = Math.min(jmlPG, poolUnik.length);
+    generatedPG = poolUnik.slice(0, batasPG).map(item => ({
       q: item.q,
       img: item.img || "",
       a: item.a,
@@ -1034,18 +1074,25 @@
       level: item.level
     }));
 
-    // Ambil soal Isian dari sisa stok yang BELUM dipakai di PG (jika cukup)
-    const sisaUntukIsian = poolGabungan.slice(batasPG);
-    const sumberIsian = sisaUntukIsian.length > 0 ? sisaUntukIsian : [];
-    const batasIsian = Math.min(jmlIsian, sumberIsian.length);
-    generatedIsian = sumberIsian.slice(0, batasIsian).map(item => ({
-      q: item.q,
-      img: item.img || "",
-      a: item.a,
-      level: item.level
-    }));
+    // 2. Romawi II (Isian): Ambil dari sisa stok dulu; jika habis, balik format soalnya agar tetap berbeda & penuh
+    const sisaUntukIsian = poolUnik.slice(batasPG);
+    generatedIsian = [];
+    for (let i = 0; i < jmlIsian; i++) {
+      if (i < sisaUntukIsian.length) {
+        const item = sisaUntukIsian[i];
+        generatedIsian.push({ q: item.q, img: item.img || "", a: item.a, level: item.level });
+      } else {
+        const itemDibalik = poolUnik[i % poolUnik.length];
+        generatedIsian.push({
+          q: balikKeIsian(itemDibalik, i),
+          img: "",
+          a: itemDibalik.a,
+          level: itemDibalik.level
+        });
+      }
+    }
 
-    // Ambil soal Uraian tanpa duplikat
+    // 3. Romawi III (Uraian): Tidak diulang (maksimal sesuai stok uraian unik yang ada)
     let poolUraian = bankUraian[mapel] || bankUraian["IPAS"];
     if (sem !== "ALL") {
       const uBySem = poolUraian.filter(i => i.sem === sem);
@@ -1132,8 +1179,10 @@
     const kelas = document.getElementById("kelas").value;
     const fase = getFase(kelas);
     const mapel = document.getElementById("mapel").value;
-    const babSelect = document.getElementById("bab-select");
-    const babText = babSelect.options[babSelect.selectedIndex]?.text || "";
+    const selectedBabIds = getSelectedBabIds();
+    const babText = selectedBabIds.length > 0
+      ? selectedBabIds.length + " Bab Terpilih (" + semTeks + ")"
+      : "Semua Bab (" + semTeks + ")";
     const cp = document.getElementById("cp-input").value;
     const guru = document.getElementById("nama-guru").value;
     const kepsek = document.getElementById("nama-kepsek").value;
