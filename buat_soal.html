@@ -436,8 +436,13 @@
           <input type="text" id="nama-kepsek" value="Adi Suryo, S.Pd." oninput="renderAll()">
         </div>
       </div>
-
+<div class="form-group">
+     <label>🔑 Gemini API Key (Opsional - untuk Rakit Soal AI)</label>
+     <input type="password" id="gemini-api-key" placeholder="Tempel API Key dari Google AI Studio..." oninput="localStorage.setItem('gemini_api_key', this.value)">
+     <small style="color:#64748b; font-size:0.75rem;">Tersimpan aman di browser Anda sendiri (tidak diunggah ke GitHub).</small>
+   </div>
       <div class="btn-group">
+        <button class="btn" style="background:#7c3aed; color:white;" onclick="generateDenganAI()">✨ Rakit Soal Otomatis dengan AI (Full & Anti-Ganda)</button>
         <button class="btn btn-primary" onclick="generateOtomatis()">⚡ Rakit Soal Sesuai Semester & Bab (+ Gambar)</button>
         <button class="btn btn-accent" onclick="generateDariTeks()">🧠 Rakit Soal dari Teks Materi Input</button>
         <button class="btn btn-word" onclick="exportToWord()">📄 Unduh File Word (.doc) Siap Cetak</button>
@@ -1339,7 +1344,110 @@
     link.click();
     document.body.removeChild(link);
   }
+// Muat API Key yang tersimpan di browser saat halaman dibuka
+  window.addEventListener("DOMContentLoaded", () => {
+    const savedKey = localStorage.getItem("gemini_api_key");
+    if (savedKey && document.getElementById("gemini-api-key")) {
+      document.getElementById("gemini-api-key").value = savedKey;
+    }
+  });
 
+  async function generateDenganAI() {
+    const apiKey = (document.getElementById("gemini-api-key")?.value || "").trim();
+    if (!apiKey) {
+      alert("Silakan masukkan Gemini API Key Anda terlebih dahulu pada kolom 'Gemini API Key'.");
+      return;
+    }
+
+    const mapel = document.getElementById("mapel").value;
+    const kelas = document.getElementById("kelas").value;
+    const sem = document.getElementById("semester-select").value;
+    const semTeks = sem === "1" ? "Semester 1 (Ganjil)" : (sem === "2" ? "Semester 2 (Genap)" : "Semester 1 & 2");
+    const jmlPG = Math.max(0, parseInt(document.getElementById("jml-pg").value) || 0);
+    const jmlIsian = Math.max(0, parseInt(document.getElementById("jml-isian").value) || 0);
+    const jmlUraian = Math.max(0, parseInt(document.getElementById("jml-uraian").value) || 0);
+    const cp = document.getElementById("cp-input").value;
+    const subMateri = document.getElementById("sub-materi-info").innerText;
+    const materiTambahan = document.getElementById("materi-input").value.trim();
+
+    const btn = event.target;
+    const teksAsli = btn.innerHTML;
+    btn.innerHTML = "⏳ AI sedang merakit soal... mohon tunggu...";
+    btn.disabled = true;
+
+    const prompt = `
+Anda adalah guru SD profesional Kurikulum Merdeka di Indonesia.
+Buatkan naskah soal ujian yang 100% unik (tidak ada soal yang sama/ganda antara PG, Isian, dan Uraian) untuk:
+- Mata Pelajaran: ${mapel}
+- Kelas: ${kelas} SD
+- Semester: ${semTeks}
+- CP/TP: ${cp}
+- Lingkup Bab & Sub-Materi: ${subMateri}
+${materiTambahan ? `- Materi Tambahan: ${materiTambahan}` : ""}
+
+Jumlah soal yang WAJIB dibuat:
+- Pilihan Ganda (pg): ${jmlPG} soal (4 opsi jawaban A-D, salah satu harus sama persis dengan field "a")
+- Isian Singkat (isian): ${jmlIsian} soal (pertanyaan singkat dengan jawaban pasti)
+- Uraian/Esai (uraian): ${jmlUraian} soal (pertanyaan analisis/penjelasan)
+
+Keluarkan HANYA format JSON murni tanpa teks tambahan atau markdown, dengan struktur tepat seperti ini:
+{
+  "pg": [
+    { "q": "Pertanyaan...", "a": "Jawaban benar", "opts": ["Opsi 1", "Opsi 2", "Opsi 3", "Opsi 4"], "level": "C2 (Memahami)" }
+  ],
+  "isian": [
+    { "q": "Pertanyaan isian...", "a": "Jawaban singkat", "level": "C1 (Mengingat)" }
+  ],
+  "uraian": [
+    { "q": "Pertanyaan uraian...", "a": "Kunci jawaban lengkap", "level": "C4 (Menganalisis)" }
+  ]
+}
+`;
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+
+      if (!res.ok) throw new Error("API Key tidak valid atau kuota habis (" + res.status + ")");
+      const data = await res.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      const hasil = JSON.parse(rawText);
+
+      generatedPG = (hasil.pg || []).map(item => ({
+        q: item.q,
+        img: "",
+        a: item.a,
+        opts: shuffle(item.opts || [item.a]),
+        level: item.level || "C2 (Memahami)"
+      }));
+      generatedIsian = (hasil.isian || []).map(item => ({
+        q: item.q,
+        img: "",
+        a: item.a,
+        level: item.level || "C2 (Memahami)"
+      }));
+      generatedUraian = (hasil.uraian || []).map(item => ({
+        q: item.q,
+        img: "",
+        a: item.a,
+        level: item.level || "C4 (Menganalisis)"
+      }));
+
+      renderAll();
+    } catch (err) {
+      alert("Gagal merakit soal dengan AI: " + err.message);
+    } finally {
+      btn.innerHTML = teksAsli;
+      btn.disabled = false;
+    }
+  }
   updateBabOptions();
 </script>
 </body>
