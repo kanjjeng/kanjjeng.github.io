@@ -256,8 +256,12 @@
     }
 
     .soal-item {
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       page-break-inside: avoid;
+    }
+
+    .soal-img {
+      margin: 6px 0 6px 18px;
     }
 
     .opsi-grid {
@@ -310,7 +314,7 @@
 
   <div class="header-card">
     <h1>📝 Generator Soal Otomatis Kurikulum Merdeka</h1>
-    <p>Susun Naskah Soal (PG, Isian, Uraian), Kisi-Kisi CP/TP/KD, dan Kunci Jawaban dalam sekali klik—siap ekspor ke Word (F4/A4).</p>
+    <p>Susun Naskah Soal (PG, Isian, Uraian) lengkap dengan gambar SVG, Kisi-Kisi CP/TP/KD, dan Kunci Jawaban—siap cetak F4/A4.</p>
   </div>
 
   <div class="grid-layout">
@@ -355,9 +359,9 @@
           <label>Mata Pelajaran</label>
           <select id="mapel" onchange="updateFaseDanMateri()">
             <option value="IPAS">IPAS (IPA & IPS)</option>
+            <option value="Matematika">Matematika</option>
             <option value="Bahasa Indonesia">Bahasa Indonesia</option>
             <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
-            <option value="Matematika">Matematika</option>
             <option value="Bahasa Inggris">Bahasa Inggris</option>
             <option value="PAI & Budi Pekerti">PAI & Budi Pekerti</option>
             <option value="PJOK">PJOK</option>
@@ -372,18 +376,18 @@
       </div>
 
       <div class="form-group">
-        <label>Materi Pokok / Ringkasan Bahan Soal (Opsional - Bisa Isi Semua Pelajaran)</label>
-        <textarea id="materi-input" placeholder="Tempel ringkasan materi atau poin-poin pelajaran di sini, lalu klik 'Rakit Soal dari Teks Materi Input' agar otomatis menjadi soal PG, Isian & Uraian!"></textarea>
+        <label>Materi Pokok / Ringkasan Bahan Soal (Opsional)</label>
+        <textarea id="materi-input" placeholder="Tempel ringkasan materi atau poin-poin pelajaran di sini, lalu klik 'Rakit Soal dari Teks Materi Input'!"></textarea>
       </div>
 
       <div class="form-row-3">
         <div class="form-group">
           <label>Romawi I (PG)</label>
-          <input type="number" id="jml-pg" value="20" min="0" max="40">
+          <input type="number" id="jml-pg" value="10" min="0" max="40">
         </div>
         <div class="form-group">
           <label>Romawi II (Isian)</label>
-          <input type="number" id="jml-isian" value="10" min="0" max="20">
+          <input type="number" id="jml-isian" value="5" min="0" max="20">
         </div>
         <div class="form-group">
           <label>Romawi III (Uraian)</label>
@@ -403,7 +407,7 @@
       </div>
 
       <div class="btn-group">
-        <button class="btn btn-primary" onclick="generateOtomatis()">⚡ Rakit Soal Otomatis (Bank Materi)</button>
+        <button class="btn btn-primary" onclick="generateOtomatis()">⚡ Rakit Soal Otomatis (Bank Materi + Gambar)</button>
         <button class="btn btn-accent" onclick="generateDariTeks()">🧠 Rakit Soal dari Teks Materi Input</button>
         <button class="btn btn-word" onclick="exportToWord()">📄 Unduh File Word (.doc) Siap Cetak</button>
         <button class="btn btn-print" onclick="window.print()">🖨️ Cetak Langsung / Simpan PDF</button>
@@ -426,47 +430,258 @@
 </div>
 
 <script>
-  // Bank Soal Terstruktur Kurikulum Merdeka
+  // Kumpulan Bank Soal PG & Isian lengkap dengan gambar SVG inline
   const bankSoal = {
     "IPAS": [
-      { q: "Hubungan timbal balik antara makhluk hidup dengan lingkungannya disebut ....", a: "ekosistem", opts: ["ekosistem", "populasi", "habitat", "komunitas"], level: "C1 (Mengingat)" },
-      { q: "Tumbuhan hijau membuat makanannya sendiri melalui proses fotosintesis dengan bantuan ....", a: "cahaya matahari", opts: ["cahaya matahari", "angin kencang", "oksigen malam", "tanah liat"], level: "C2 (Memahami)" },
-      { q: "Dalam rantai makanan di sawah, ular berperan sebagai ....", a: "konsumen tingkat II", opts: ["produsen", "konsumen tingkat I", "konsumen tingkat II", "pengurai"], level: "C3 (Menerapkan)" },
-      { q: "Komponen abiotik yang sangat memengaruhi suhu dan kelembapan suatu ekosistem adalah ....", a: "sinar matahari dan air", opts: ["sinar matahari dan air", "rumput dan belalang", "jamur dan bakteri", "burung dan serangga"], level: "C2 (Memahami)" },
-      { q: "Peristiwa perpindahan panas tanpa disertai perpindahan zat perantaranya disebut ....", a: "konduksi", opts: ["konduksi", "konveksi", "radiasi", "evaporasi"], level: "C1 (Mengingat)" },
-      { q: "Bagian mata yang berfungsi mengatur banyak sedikitnya cahaya yang masuk adalah ....", a: "pupil", opts: ["pupil", "kornea", "retina", "lensa mata"], level: "C2 (Memahami)" }
-    ],
-    "Bahasa Indonesia": [
-      { q: "Ide utama yang dibahas dalam suatu bacaan atau paragraf disebut ....", a: "gagasan pokok", opts: ["gagasan pokok", "kalimat penjelas", "kata kunci", "amanat cerita"], level: "C1 (Mengingat)" },
-      { q: "Kata tanya yang digunakan untuk menanyakan sebab terjadinya suatu peristiwa adalah ....", a: "mengapa", opts: ["mengapa", "di mana", "kapan", "siapa"], level: "C2 (Memahami)" },
-      { q: "Kalimat yang berisi pendapat atau gagasan penulis terhadap suatu hal disebut kalimat ....", a: "opini", opts: ["opini", "fakta", "perintah", "tanya"], level: "C2 (Memahami)" },
-      { q: "Imbuhan 'me-' pada kata dasar 'sapu' akan berubah menjadi ....", a: "menyapu", opts: ["menyapu", "mensapu", "mesapu", "mengsapu"], level: "C3 (Menerapkan)" },
-      { q: "Teks yang bertujuan menggambarkan suatu objek secara rinci seolah-olah pembaca melihatnya sendiri adalah teks ....", a: "deskripsi", opts: ["deskripsi", "narasi", "prosedur", "eksplanasi"], level: "C2 (Memahami)" }
-    ],
-    "Pendidikan Pancasila": [
-      { q: "Lambang sila keempat Pancasila yang berbunyi Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan adalah ....", a: "kepala banteng", opts: ["kepala banteng", "pohon beringin", "rantai emas", "padi dan kapas"], level: "C1 (Mengingat)" },
-      { q: "Mengutamakan musyawarah untuk mufakat dalam mengambil keputusan bersama mencerminkan pengamalan Pancasila sila ke- ....", a: "empat", opts: ["empat", "dua", "tiga", "lima"], level: "C3 (Menerapkan)" },
-      { q: "Semboyan Bhinneka Tunggal Ika memiliki arti ....", a: "berbeda-beda tetapi tetap satu jua", opts: ["berbeda-beda tetapi tetap satu jua", "bersatu kita teguh bercerai kita runtuh", "satu nusa satu bangsa", "maju terus pantang mundur"], level: "C2 (Memahami)" },
-      { q: "Segala sesuatu yang harus kita laksanakan dengan penuh tanggung jawab disebut ....", a: "kewajiban", opts: ["kewajiban", "hak", "aturan", "norma"], level: "C1 (Mengingat)" },
-      { q: "Menjaga kebersihan lingkungan sekolah merupakan tanggung jawab ....", a: "seluruh warga sekolah", opts: ["seluruh warga sekolah", "petugas kebersihan saja", "kepala sekolah saja", "siswa piket saja"], level: "C3 (Menerapkan)" }
+      {
+        q: "Hubungan timbal balik antara makhluk hidup dengan lingkungannya disebut ....",
+        a: "ekosistem",
+        opts: ["ekosistem", "populasi", "habitat", "komunitas"],
+        level: "C1 (Mengingat)"
+      },
+      {
+        q: "Perhatikan gambar proses fotosintesis di bawah ini! Tumbuhan hijau membuat makanannya sendiri dengan bantuan ....",
+        img: `<svg width="290" height="105" viewBox="0 0 290 105" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <circle cx="42" cy="36" r="18" fill="#facc15" stroke="#ca8a04" stroke-width="2"/>
+                <text x="42" y="68" font-size="9" text-anchor="middle" fill="#1e293b" font-family="Arial">Cahaya</text>
+                <line x1="65" y1="42" x2="115" y2="52" stroke="#ca8a04" stroke-width="2"/>
+                <polygon points="115,52 107,46 108,55" fill="#ca8a04"/>
+                <rect x="135" y="62" width="12" height="30" fill="#78350f"/>
+                <circle cx="141" cy="46" r="22" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+                <text x="141" y="49" font-size="9" text-anchor="middle" fill="#ffffff" font-weight="bold" font-family="Arial">Tumbuhan</text>
+                <line x1="170" y1="46" x2="215" y2="46" stroke="#0284c7" stroke-width="2"/>
+                <polygon points="215,46 207,42 207,50" fill="#0284c7"/>
+                <text x="248" y="49" font-size="10" text-anchor="middle" fill="#0f766e" font-weight="bold" font-family="Arial">Oksigen (O2)</text>
+                <text x="141" y="100" font-size="9" text-anchor="middle" fill="#475569" font-family="Arial">Air & Mineral dari Akar</text>
+              </svg>`,
+        a: "cahaya matahari",
+        opts: ["cahaya matahari", "angin kencang", "oksigen malam", "tanah liat"],
+        level: "C2 (Memahami)"
+      },
+      {
+        q: "Perhatikan diagram rantai makanan di sawah berikut! Pada rantai makanan tersebut, ular berperan sebagai ....",
+        img: `<svg width="340" height="72" viewBox="0 0 340 72" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <rect x="8" y="20" width="60" height="32" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="38" y="40" font-size="11" text-anchor="middle" fill="#14532d" font-weight="bold" font-family="Arial">Padi</text>
+                <text x="80" y="40" font-size="14" text-anchor="middle" fill="#334155">→</text>
+                <rect x="92" y="20" width="60" height="32" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                <text x="122" y="40" font-size="11" text-anchor="middle" fill="#78350f" font-weight="bold" font-family="Arial">Tikus</text>
+                <text x="164" y="40" font-size="14" text-anchor="middle" fill="#334155">→</text>
+                <rect x="176" y="20" width="60" height="32" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                <text x="206" y="40" font-size="11" text-anchor="middle" fill="#7f1d1d" font-weight="bold" font-family="Arial">Ular (?)</text>
+                <text x="248" y="40" font-size="14" text-anchor="middle" fill="#334155">→</text>
+                <rect x="260" y="20" width="68" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+                <text x="294" y="40" font-size="11" text-anchor="middle" fill="#0c4a6e" font-weight="bold" font-family="Arial">Elang</text>
+              </svg>`,
+        a: "konsumen tingkat II",
+        opts: ["produsen", "konsumen tingkat I", "konsumen tingkat II", "pengurai"],
+        level: "C3 (Menerapkan)"
+      },
+      {
+        q: "Komponen abiotik yang sangat memengaruhi suhu dan kelembapan suatu ekosistem adalah ....",
+        a: "sinar matahari dan air",
+        opts: ["sinar matahari dan air", "rumput dan belalang", "jamur dan bakteri", "burung dan serangga"],
+        level: "C2 (Memahami)"
+      },
+      {
+        q: "Peristiwa perpindahan panas tanpa disertai perpindahan zat perantaranya disebut ....",
+        a: "konduksi",
+        opts: ["konduksi", "konveksi", "radiasi", "evaporasi"],
+        level: "C1 (Mengingat)"
+      },
+      {
+        q: "Perhatikan gambar bagian mata berikut! Bagian mata yang ditunjuk panah dan berfungsi mengatur banyak sedikitnya cahaya yang masuk adalah ....",
+        img: `<svg width="240" height="86" viewBox="0 0 240 86" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <ellipse cx="95" cy="43" rx="58" ry="26" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+                <circle cx="95" cy="43" r="18" fill="#0284c7" stroke="#0369a1" stroke-width="1.5"/>
+                <circle cx="95" cy="43" r="8" fill="#0f172a"/>
+                <line x1="103" y1="43" x2="178" y2="43" stroke="#dc2626" stroke-width="2"/>
+                <polygon points="103,43 111,39 111,47" fill="#dc2626"/>
+                <text x="200" y="47" font-size="11" text-anchor="middle" fill="#dc2626" font-weight="bold" font-family="Arial">? (Tanda)</text>
+              </svg>`,
+        a: "pupil",
+        opts: ["pupil", "kornea", "retina", "lensa mata"],
+        level: "C2 (Memahami)"
+      }
     ],
     "Matematika": [
-      { q: "Hasil dari 245 + 378 adalah ....", a: "623", opts: ["623", "613", "523", "633"], level: "C3 (Menerapkan)" },
-      { q: "Bentuk pecahan paling sederhana dari 12/18 adalah ....", a: "2/3", opts: ["2/3", "3/4", "4/6", "1/2"], level: "C3 (Menerapkan)" },
-      { q: "Keliling persegi yang memiliki panjang sisi 15 cm adalah ....", a: "60 cm", opts: ["60 cm", "225 cm", "30 cm", "45 cm"], level: "C3 (Menerapkan)" },
-      { q: "Bangun ruang yang memiliki 6 sisi berbentuk persegi yang sama luas adalah ....", a: "kubus", opts: ["kubus", "balok", "prisma segitiga", "limas segi empat"], level: "C1 (Mengingat)" },
-      { q: "Jika harga 3 buku tulis adalah Rp12.000,00, maka harga 5 buku tulis yang sama adalah ....", a: "Rp20.000,00", opts: ["Rp20.000,00", "Rp18.000,00", "Rp24.000,00", "Rp15.000,00"], level: "C4 (Menganalisis)" }
+      {
+        q: "Hasil dari 245 + 378 adalah ....",
+        a: "623",
+        opts: ["623", "613", "523", "633"],
+        level: "C3 (Menerapkan)"
+      },
+      {
+        q: "Perhatikan gambar pecahan yang diarsir berikut! Bentuk pecahan paling sederhana yang senilai dengan 12/18 adalah ....",
+        img: `<svg width="220" height="58" viewBox="0 0 220 58" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <rect x="20" y="14" width="60" height="30" fill="#0f766e" stroke="#1e293b" stroke-width="1.5"/>
+                <rect x="80" y="14" width="60" height="30" fill="#0f766e" stroke="#1e293b" stroke-width="1.5"/>
+                <rect x="140" y="14" width="60" height="30" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+                <text x="110" y="54" font-size="9" text-anchor="middle" fill="#475569" font-family="Arial">Daerah diarsir = 2 dari 3 bagian</text>
+              </svg>`,
+        a: "2/3",
+        opts: ["2/3", "3/4", "4/6", "1/2"],
+        level: "C3 (Menerapkan)"
+      },
+      {
+        q: "Perhatikan bangun datar persegi berikut! Keliling persegi dengan panjang sisi 15 cm adalah ....",
+        img: `<svg width="160" height="105" viewBox="0 0 160 105" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <rect x="42" y="16" width="66" height="66" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                <text x="75" y="96" font-size="11" text-anchor="middle" fill="#0c4a6e" font-weight="bold" font-family="Arial">s = 15 cm</text>
+                <text x="130" y="52" font-size="10" text-anchor="middle" fill="#0c4a6e" font-family="Arial">15 cm</text>
+              </svg>`,
+        a: "60 cm",
+        opts: ["60 cm", "225 cm", "30 cm", "45 cm"],
+        level: "C3 (Menerapkan)"
+      },
+      {
+        q: "Perhatikan gambar bangun ruang berikut! Bangun ruang yang memiliki 6 sisi berbentuk persegi yang sama luas adalah ....",
+        img: `<svg width="160" height="105" viewBox="0 0 160 105" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <rect x="40" y="34" width="54" height="54" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+                <polygon points="40,34 62,16 116,16 94,34" fill="#fde68a" stroke="#d97706" stroke-width="1.8"/>
+                <polygon points="94,34 116,16 116,70 94,88" fill="#fcd34d" stroke="#d97706" stroke-width="1.8"/>
+              </svg>`,
+        a: "kubus",
+        opts: ["kubus", "balok", "prisma segitiga", "limas segi empat"],
+        level: "C1 (Mengingat)"
+      },
+      {
+        q: "Jika harga 3 buku tulis adalah Rp12.000,00, maka harga 5 buku tulis yang sama adalah ....",
+        a: "Rp20.000,00",
+        opts: ["Rp20.000,00", "Rp18.000,00", "Rp24.000,00", "Rp15.000,00"],
+        level: "C4 (Menganalisis)"
+      }
+    ],
+    "Bahasa Indonesia": [
+      {
+        q: "Perhatikan bagan struktur paragraf di bawah ini! Ide utama yang dibahas dalam suatu bacaan atau paragraf disebut ....",
+        img: `<svg width="310" height="80" viewBox="0 0 310 80" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <rect x="14" y="14" width="120" height="52" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="74" y="38" font-size="10" text-anchor="middle" fill="#14532d" font-weight="bold" font-family="Arial">Inti Paragraf (?)</text>
+                <text x="74" y="52" font-size="8" text-anchor="middle" fill="#166534" font-family="Arial">(Awal/Akhir/Campuran)</text>
+                <line x1="134" y1="40" x2="170" y2="40" stroke="#475569" stroke-width="1.5"/>
+                <rect x="170" y="14" width="126" height="52" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+                <text x="233" y="44" font-size="10" text-anchor="middle" fill="#0c4a6e" font-family="Arial">Kalimat-kalimat Penjelas</text>
+              </svg>`,
+        a: "gagasan pokok",
+        opts: ["gagasan pokok", "kalimat penjelas", "kata kunci", "amanat cerita"],
+        level: "C1 (Mengingat)"
+      },
+      {
+        q: "Kata tanya yang digunakan untuk menanyakan sebab terjadinya suatu peristiwa adalah ....",
+        a: "mengapa",
+        opts: ["mengapa", "di mana", "kapan", "siapa"],
+        level: "C2 (Memahami)"
+      },
+      {
+        q: "Kalimat yang berisi pendapat atau gagasan penulis terhadap suatu hal disebut kalimat ....",
+        a: "opini",
+        opts: ["opini", "fakta", "perintah", "tanya"],
+        level: "C2 (Memahami)"
+      },
+      {
+        q: "Imbuhan 'me-' pada kata dasar 'sapu' akan berubah menjadi ....",
+        a: "menyapu",
+        opts: ["menyapu", "mensapu", "mesapu", "mengsapu"],
+        level: "C3 (Menerapkan)"
+      },
+      {
+        q: "Teks yang bertujuan menggambarkan suatu objek secara rinci seolah-olah pembaca melihatnya sendiri adalah teks ....",
+        a: "deskripsi",
+        opts: ["deskripsi", "narasi", "prosedur", "eksplanasi"],
+        level: "C2 (Memahami)"
+      }
+    ],
+    "Pendidikan Pancasila": [
+      {
+        q: "Perhatikan kartu sila keempat Pancasila berikut! Lambang sila yang berbunyi Kerakyatan yang Dipimpin oleh Hikmat Kebijaksanaan dalam Permusyawaratan/Perwakilan adalah ....",
+        img: `<svg width="260" height="62" viewBox="0 0 260 62" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <rect x="10" y="10" width="240" height="42" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+                <text x="130" y="35" font-size="11" text-anchor="middle" fill="#991b1b" font-weight="bold" font-family="Arial">SILA KE-4: MUSYAWARAH</text>
+              </svg>`,
+        a: "kepala banteng",
+        opts: ["kepala banteng", "pohon beringin", "rantai emas", "padi dan kapas"],
+        level: "C1 (Mengingat)"
+      },
+      {
+        q: "Mengutamakan musyawarah untuk mufakat dalam mengambil keputusan bersama mencerminkan pengamalan Pancasila sila ke- ....",
+        a: "empat",
+        opts: ["empat", "dua", "tiga", "lima"],
+        level: "C3 (Menerapkan)"
+      },
+      {
+        q: "Perhatikan pita semboyan bangsa Indonesia di bawah ini! Semboyan tersebut memiliki arti ....",
+        img: `<svg width="280" height="54" viewBox="0 0 280 54" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <rect x="16" y="12" width="248" height="30" rx="14" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+                <text x="140" y="31" font-size="11" text-anchor="middle" fill="#713f12" font-weight="bold" font-family="Arial">BHINNEKA TUNGGAL IKA</text>
+              </svg>`,
+        a: "berbeda-beda tetapi tetap satu jua",
+        opts: ["berbeda-beda tetapi tetap satu jua", "bersatu kita teguh bercerai kita runtuh", "satu nusa satu bangsa", "maju terus pantang mundur"],
+        level: "C2 (Memahami)"
+      },
+      {
+        q: "Segala sesuatu yang harus kita laksanakan dengan penuh tanggung jawab disebut ....",
+        a: "kewajiban",
+        opts: ["kewajiban", "hak", "aturan", "norma"],
+        level: "C1 (Mengingat)"
+      },
+      {
+        q: "Menjaga kebersihan lingkungan sekolah merupakan tanggung jawab ....",
+        a: "seluruh warga sekolah",
+        opts: ["seluruh warga sekolah", "petugas kebersihan saja", "kepala sekolah saja", "siswa piket saja"],
+        level: "C3 (Menerapkan)"
+      }
     ],
     "Bahasa Inggris": [
-      { q: "The English word for 'Perpustakaan' is ....", a: "library", opts: ["library", "canteen", "classroom", "laboratory"], level: "C1 (Mengingat)" },
-      { q: "Rina feels thirsty. She wants to drink a glass of ....", a: "water", opts: ["water", "bread", "rice", "apple"], level: "C2 (Memahami)" },
-      { q: "Today is Monday. Tomorrow will be ....", a: "Tuesday", opts: ["Tuesday", "Sunday", "Wednesday", "Friday"], level: "C2 (Memahami)" },
-      { q: "'My mother is cooking in the kitchen.' The underlined word 'kitchen' means ....", a: "dapur", opts: ["dapur", "kamar tidur", "ruang tamu", "halaman"], level: "C2 (Memahami)" },
-      { q: "How many days are there in a week?", a: "Seven days", opts: ["Seven days", "Five days", "Six days", "Twelve days"], level: "C1 (Mengingat)" }
+      {
+        q: "The English word for 'Perpustakaan' is ....",
+        a: "library",
+        opts: ["library", "canteen", "classroom", "laboratory"],
+        level: "C1 (Mengingat)"
+      },
+      {
+        q: "Rina feels thirsty. She wants to drink a glass of ....",
+        a: "water",
+        opts: ["water", "bread", "rice", "apple"],
+        level: "C2 (Memahami)"
+      },
+      {
+        q: "Look at the calendar! Today is Monday. Tomorrow will be ....",
+        img: `<svg width="240" height="68" viewBox="0 0 240 68" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <rect x="20" y="14" width="84" height="40" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                <text x="62" y="38" font-size="11" text-anchor="middle" fill="#1e40af" font-weight="bold" font-family="Arial">Monday</text>
+                <text x="120" y="38" font-size="14" text-anchor="middle" fill="#334155">→</text>
+                <rect x="136" y="14" width="84" height="40" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                <text x="178" y="38" font-size="11" text-anchor="middle" fill="#92400e" font-weight="bold" font-family="Arial">? (Tomorrow)</text>
+              </svg>`,
+        a: "Tuesday",
+        opts: ["Tuesday", "Sunday", "Wednesday", "Friday"],
+        level: "C2 (Memahami)"
+      },
+      {
+        q: "Look at the house map! 'My mother is cooking in the kitchen.' The word 'kitchen' means ....",
+        img: `<svg width="260" height="72" viewBox="0 0 260 72" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <rect x="14" y="14" width="76" height="44" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+                <text x="52" y="40" font-size="10" text-anchor="middle" fill="#0c4a6e" font-family="Arial">Bedroom</text>
+                <rect x="90" y="14" width="80" height="44" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                <text x="130" y="40" font-size="10" text-anchor="middle" fill="#991b1b" font-weight="bold" font-family="Arial">Kitchen (?)</text>
+                <rect x="170" y="14" width="76" height="44" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+                <text x="208" y="40" font-size="10" text-anchor="middle" fill="#14532d" font-family="Arial">Living Room</text>
+              </svg>`,
+        a: "dapur",
+        opts: ["dapur", "kamar tidur", "ruang tamu", "halaman"],
+        level: "C2 (Memahami)"
+      },
+      {
+        q: "How many days are there in a week?",
+        a: "Seven days",
+        opts: ["Seven days", "Five days", "Six days", "Twelve days"],
+        level: "C1 (Mengingat)"
+      }
     ]
   };
 
-  // Bank Soal Uraian (Romawi III)
+  // Bank Soal Uraian (Romawi III) lengkap dengan gambar SVG bila diperlukan
   const bankUraian = {
     "IPAS": [
       { q: "Jelaskan perbedaan antara komponen biotik dan komponen abiotik dalam suatu ekosistem beserta contohnya masing-masing!", a: "Biotik adalah komponen hidup (contoh: tumbuhan, hewan, manusia). Abiotik adalah komponen tak hidup (contoh: air, tanah, sinar matahari).", level: "C2 (Memahami)" },
@@ -474,6 +689,22 @@
       { q: "Sebutkan dan jelaskan tiga cara perpindahan panas (kalor)!", a: "1. Konduksi (melalui zat padat tanpa perpindahan partikel). 2. Konveksi (melalui zat cair/gas disertai perpindahan partikel). 3. Radiasi (tanpa zat perantara).", level: "C2 (Memahami)" },
       { q: "Mengapa tumbuhan hijau disebut sebagai produsen dalam rantai makanan?", a: "Karena tumbuhan hijau dapat membuat makanannya sendiri melalui proses fotosintesis.", level: "C2 (Memahami)" },
       { q: "Sebutkan tiga cara menjaga kesehatan organ mata!", a: "Membaca di tempat terang, tidak menatap layar terlalu lama, dan mengonsumsi makanan yang mengandung vitamin A.", level: "C3 (Menerapkan)" }
+    ],
+    "Matematika": [
+      {
+        q: "Perhatikan gambar kebun berbentuk persegi panjang di bawah ini! Hitunglah keliling dan luas kebun tersebut!",
+        img: `<svg width="240" height="96" viewBox="0 0 240 96" style="border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;">
+                <rect x="34" y="18" width="144" height="54" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+                <text x="106" y="88" font-size="11" text-anchor="middle" fill="#14532d" font-weight="bold" font-family="Arial">p = 18 m</text>
+                <text x="206" y="49" font-size="11" text-anchor="middle" fill="#14532d" font-weight="bold" font-family="Arial">l = 12 m</text>
+              </svg>`,
+        a: "Keliling = 2 × (18 + 12) = 60 m. Luas = 18 × 12 = 216 m².",
+        level: "C3 (Menerapkan)"
+      },
+      { q: "Ibu membeli 3 kg apel dengan harga Rp25.000,00 per kg. Jika ibu membayar dengan uang Rp100.000,00, berapa uang kembalian yang diterima ibu?", a: "Total belanja = 3 × 25.000 = Rp75.000,00. Kembalian = 100.000 - 75.000 = Rp25.000,00.", level: "C4 (Menganalisis)" },
+      { q: "Sebutkan 3 sifat-sifat bangun ruang kubus!", a: "Memiliki 6 sisi berbentuk persegi yang sama luas, 12 rusuk sama panjang, dan 8 titik sudut.", level: "C1 (Mengingat)" },
+      { q: "Hitunglah hasil penjumlahan pecahan berikut: 1/4 + 2/8 = ....", a: "1/4 + 2/8 = 2/8 + 2/8 = 4/8 = 1/2.", level: "C3 (Menerapkan)" },
+      { q: "Jika 4 buku tulis berharga Rp16.000,00, berapakah harga 7 buku tulis yang sama?", a: "Harga 1 buku = Rp4.000,00. Harga 7 buku = 7 × 4.000 = Rp28.000,00.", level: "C4 (Menganalisis)" }
     ],
     "Bahasa Indonesia": [
       { q: "Jelaskan perbedaan antara kalimat fakta dan kalimat opini beserta contohnya!", a: "Fakta adalah hal yang benar-benar terjadi dan dapat dibuktikan. Opini adalah pendapat atau gagasan seseorang.", level: "C2 (Memahami)" },
@@ -488,13 +719,6 @@
       { q: "Jelaskan perbedaan antara hak dan kewajiban!", a: "Hak adalah sesuatu yang pantas kita terima, sedangkan kewajiban adalah sesuatu yang harus kita laksanakan dengan tanggung jawab.", level: "C2 (Memahami)" },
       { q: "Mengapa menjaga kebersihan sekolah menjadi tanggung jawab seluruh warga sekolah?", a: "Agar lingkungan belajar menjadi nyaman, sehat, bersih, dan terhindar dari penyakit.", level: "C3 (Menerapkan)" },
       { q: "Sebutkan 3 contoh kewajiban siswa di sekolah!", a: "Mematuhi tata tertib sekolah, mengikuti upacara dengan khidmat, dan mengerjakan tugas dari guru.", level: "C1 (Mengingat)" }
-    ],
-    "Matematika": [
-      { q: "Sebuah kebun berbentuk persegi panjang memiliki panjang 18 m dan lebar 12 m. Hitunglah keliling dan luas kebun tersebut!", a: "Keliling = 2 × (18 + 12) = 60 m. Luas = 18 × 12 = 216 m².", level: "C3 (Menerapkan)" },
-      { q: "Ibu membeli 3 kg apel dengan harga Rp25.000,00 per kg. Jika ibu membayar dengan uang Rp100.000,00, berapa uang kembalian yang diterima ibu?", a: "Total belanja = 3 × 25.000 = Rp75.000,00. Kembalian = 100.000 - 75.000 = Rp25.000,00.", level: "C4 (Menganalisis)" },
-      { q: "Sebutkan 3 sifat-sifat bangun ruang kubus!", a: "Memiliki 6 sisi berbentuk persegi yang sama luas, 12 rusuk sama panjang, dan 8 titik sudut.", level: "C1 (Mengingat)" },
-      { q: "Hitunglah hasil penjumlahan pecahan berikut: 1/4 + 2/8 = ....", a: "1/4 + 2/8 = 2/8 + 2/8 = 4/8 = 1/2.", level: "C3 (Menerapkan)" },
-      { q: "Jika 4 buku tulis berharga Rp16.000,00, berapakah harga 7 buku tulis yang sama?", a: "Harga 1 buku = Rp4.000,00. Harga 7 buku = 7 × 4.000 = Rp28.000,00.", level: "C4 (Menganalisis)" }
     ],
     "Bahasa Inggris": [
       { q: "Translate the following sentences into Indonesian: 'I go to school every morning with my friends.'", a: "Saya pergi ke sekolah setiap pagi bersama teman-teman saya.", level: "C2 (Memahami)" },
@@ -519,9 +743,9 @@
     const mapel = document.getElementById("mapel").value;
     const cpDefault = {
       "IPAS": "Peserta didik memahami hubungan antar komponen ekosistem, perubahan wujud zat, serta sistem organ tubuh manusia.",
+      "Matematika": "Peserta didik melakukan operasi hitung bilangan cacah, pecahan, serta menentukan keliling dan luas bangun datar.",
       "Bahasa Indonesia": "Peserta didik mampu memahami ide pokok, informasi tersurat dan tersirat dari teks narasi maupun deskripsi.",
       "Pendidikan Pancasila": "Peserta didik memahami nilai-nilai Pancasila dalam kehidupan sehari-hari serta hak dan kewajiban di sekolah.",
-      "Matematika": "Peserta didik melakukan operasi hitung bilangan cacah, pecahan, serta menentukan keliling dan luas bangun datar.",
       "Bahasa Inggris": "Students use simple English vocabulary and sentences to interact in classroom and daily contexts.",
       "PAI & Budi Pekerti": "Peserta didik memahami pesan pokok surah-surah pendek, akhlak mulia, dan keteladanan para Nabi.",
       "PJOK": "Peserta didik mempraktikkan variasi gerak dasar lokomotor, non-lokomotor, dan pola hidup sehat.",
@@ -549,6 +773,7 @@
       const item = acak[i % acak.length];
       generatedPG.push({
         q: item.q,
+        img: item.img || "",
         a: item.a,
         opts: shuffle(item.opts),
         level: item.level
@@ -560,6 +785,7 @@
       const item = acak[(i + 1) % acak.length];
       generatedIsian.push({
         q: item.q,
+        img: item.img || "",
         a: item.a,
         level: item.level
       });
@@ -573,6 +799,7 @@
       const item = acakUraian[i % acakUraian.length];
       generatedUraian.push({
         q: item.q,
+        img: item.img || "",
         a: item.a,
         level: item.level
       });
@@ -626,6 +853,7 @@
 
       generatedPG.push({
         q: blanked,
+        img: "",
         a: cleanAns,
         opts: shuffle([cleanAns, ...distractors]),
         level: "C2 (Memahami)"
@@ -642,6 +870,7 @@
 
       generatedIsian.push({
         q: blanked,
+        img: "",
         a: cleanAns,
         level: "C2 (Memahami)"
       });
@@ -652,6 +881,7 @@
       const sent = sentences[(i + 2) % sentences.length];
       generatedUraian.push({
         q: `Jelaskan maksud dari pernyataan berikut berdasarkan materi yang telah dipelajari: "${sent}."`,
+        img: "",
         a: sent,
         level: "C4 (Menganalisis)"
       });
@@ -678,6 +908,7 @@
       pgHTML += `
         <div class="soal-item">
           <div>${idx + 1}. ${item.q}</div>
+          ${item.img ? `<div class="soal-img">${item.img}</div>` : ""}
           <div class="opsi-grid">
             ${item.opts.map((opt, oIdx) => `<div>${huruf[oIdx]}. ${opt}</div>`).join("")}
           </div>
@@ -690,6 +921,7 @@
       isianHTML += `
         <div class="soal-item">
           <div>${idx + 1}. ${item.q}</div>
+          ${item.img ? `<div class="soal-img">${item.img}</div>` : ""}
         </div>
       `;
     });
@@ -699,6 +931,7 @@
       uraianHTML += `
         <div class="soal-item">
           <div>${idx + 1}. ${item.q}</div>
+          ${item.img ? `<div class="soal-img">${item.img}</div>` : ""}
           <div style="margin-top:6px; border-bottom:1px dotted #94a3b8; height:18px;"></div>
           <div style="margin-top:6px; border-bottom:1px dotted #94a3b8; height:18px;"></div>
         </div>
