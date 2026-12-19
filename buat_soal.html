@@ -111,6 +111,12 @@
       gap: 10px;
     }
 
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
     label {
       display: block;
       font-size: 0.82rem;
@@ -367,17 +373,21 @@
 
       <div class="form-group">
         <label>Materi Pokok / Ringkasan Bahan Soal (Opsional - Bisa Isi Semua Pelajaran)</label>
-        <textarea id="materi-input" placeholder="Tempel ringkasan materi atau poin-poin pelajaran di sini, lalu klik 'Rakit Soal dari Materi Input' agar otomatis menjadi soal PG & Isian!"></textarea>
+        <textarea id="materi-input" placeholder="Tempel ringkasan materi atau poin-poin pelajaran di sini, lalu klik 'Rakit Soal dari Teks Materi Input' agar otomatis menjadi soal PG, Isian & Uraian!"></textarea>
       </div>
 
-      <div class="form-row">
+      <div class="form-row-3">
         <div class="form-group">
-          <label>Jumlah Pilihan Ganda</label>
-          <input type="number" id="jml-pg" value="5" min="1" max="25">
+          <label>Romawi I (PG)</label>
+          <input type="number" id="jml-pg" value="20" min="0" max="40">
         </div>
         <div class="form-group">
-          <label>Jumlah Isian & Uraian</label>
-          <input type="number" id="jml-isian" value="3" min="0" max="15">
+          <label>Romawi II (Isian)</label>
+          <input type="number" id="jml-isian" value="10" min="0" max="20">
+        </div>
+        <div class="form-group">
+          <label>Romawi III (Uraian)</label>
+          <input type="number" id="jml-uraian" value="5" min="0" max="15">
         </div>
       </div>
 
@@ -416,7 +426,7 @@
 </div>
 
 <script>
-  // Bank Soal Terstruktur Kurikulum Merdeka (Dapat diperluas kapan saja)
+  // Bank Soal Terstruktur Kurikulum Merdeka
   const bankSoal = {
     "IPAS": [
       { q: "Hubungan timbal balik antara makhluk hidup dengan lingkungannya disebut ....", a: "ekosistem", opts: ["ekosistem", "populasi", "habitat", "komunitas"], level: "C1 (Mengingat)" },
@@ -456,8 +466,48 @@
     ]
   };
 
+  // Bank Soal Uraian (Romawi III)
+  const bankUraian = {
+    "IPAS": [
+      { q: "Jelaskan perbedaan antara komponen biotik dan komponen abiotik dalam suatu ekosistem beserta contohnya masing-masing!", a: "Biotik adalah komponen hidup (contoh: tumbuhan, hewan, manusia). Abiotik adalah komponen tak hidup (contoh: air, tanah, sinar matahari).", level: "C2 (Memahami)" },
+      { q: "Apa yang akan terjadi jika populasi ular di sawah punah? Jelaskan dampaknya terhadap rantai makanan!", a: "Populasi tikus akan meningkat pesat sehingga hasil panen padi petani akan rusak atau menurun.", level: "C4 (Menganalisis)" },
+      { q: "Sebutkan dan jelaskan tiga cara perpindahan panas (kalor)!", a: "1. Konduksi (melalui zat padat tanpa perpindahan partikel). 2. Konveksi (melalui zat cair/gas disertai perpindahan partikel). 3. Radiasi (tanpa zat perantara).", level: "C2 (Memahami)" },
+      { q: "Mengapa tumbuhan hijau disebut sebagai produsen dalam rantai makanan?", a: "Karena tumbuhan hijau dapat membuat makanannya sendiri melalui proses fotosintesis.", level: "C2 (Memahami)" },
+      { q: "Sebutkan tiga cara menjaga kesehatan organ mata!", a: "Membaca di tempat terang, tidak menatap layar terlalu lama, dan mengonsumsi makanan yang mengandung vitamin A.", level: "C3 (Menerapkan)" }
+    ],
+    "Bahasa Indonesia": [
+      { q: "Jelaskan perbedaan antara kalimat fakta dan kalimat opini beserta contohnya!", a: "Fakta adalah hal yang benar-benar terjadi dan dapat dibuktikan. Opini adalah pendapat atau gagasan seseorang.", level: "C2 (Memahami)" },
+      { q: "Sebutkan 4 kata tanya beserta fungsinya masing-masing!", a: "Apa (menanyakan benda/hal), Siapa (menanyakan orang), Kapan (menanyakan waktu), Mengapa (menanyakan sebab).", level: "C1 (Mengingat)" },
+      { q: "Apa yang dimaksud dengan gagasan pokok dalam sebuah paragraf?", a: "Ide utama atau inti permasalahan yang dibahas dalam suatu paragraf.", level: "C1 (Mengingat)" },
+      { q: "Jelaskan tujuan dari teks deskripsi!", a: "Menggambarkan suatu objek secara rinci sehingga pembaca seolah-olah melihat atau merasakannya sendiri.", level: "C2 (Memahami)" },
+      { q: "Buatlah 2 kalimat efektif yang menggunakan imbuhan 'me-'!", a: "Contoh: 1. Ibu menyapu halaman rumah. 2. Adik membaca buku cerita di kamar.", level: "C3 (Menerapkan)" }
+    ],
+    "Pendidikan Pancasila": [
+      { q: "Sebutkan 3 contoh pengamalan sila keempat Pancasila di lingkungan sekolah!", a: "Bermusyawarah memilih ketua kelas, menghargai pendapat teman saat diskusi, dan menerima hasil keputusan bersama.", level: "C3 (Menerapkan)" },
+      { q: "Jelaskan arti semboyan Bhinneka Tunggal Ika bagi bangsa Indonesia!", a: "Berbeda-beda tetapi tetap satu jua; meskipun beragam suku, agama, dan budaya, bangsa Indonesia tetap bersatu.", level: "C2 (Memahami)" },
+      { q: "Jelaskan perbedaan antara hak dan kewajiban!", a: "Hak adalah sesuatu yang pantas kita terima, sedangkan kewajiban adalah sesuatu yang harus kita laksanakan dengan tanggung jawab.", level: "C2 (Memahami)" },
+      { q: "Mengapa menjaga kebersihan sekolah menjadi tanggung jawab seluruh warga sekolah?", a: "Agar lingkungan belajar menjadi nyaman, sehat, bersih, dan terhindar dari penyakit.", level: "C3 (Menerapkan)" },
+      { q: "Sebutkan 3 contoh kewajiban siswa di sekolah!", a: "Mematuhi tata tertib sekolah, mengikuti upacara dengan khidmat, dan mengerjakan tugas dari guru.", level: "C1 (Mengingat)" }
+    ],
+    "Matematika": [
+      { q: "Sebuah kebun berbentuk persegi panjang memiliki panjang 18 m dan lebar 12 m. Hitunglah keliling dan luas kebun tersebut!", a: "Keliling = 2 × (18 + 12) = 60 m. Luas = 18 × 12 = 216 m².", level: "C3 (Menerapkan)" },
+      { q: "Ibu membeli 3 kg apel dengan harga Rp25.000,00 per kg. Jika ibu membayar dengan uang Rp100.000,00, berapa uang kembalian yang diterima ibu?", a: "Total belanja = 3 × 25.000 = Rp75.000,00. Kembalian = 100.000 - 75.000 = Rp25.000,00.", level: "C4 (Menganalisis)" },
+      { q: "Sebutkan 3 sifat-sifat bangun ruang kubus!", a: "Memiliki 6 sisi berbentuk persegi yang sama luas, 12 rusuk sama panjang, dan 8 titik sudut.", level: "C1 (Mengingat)" },
+      { q: "Hitunglah hasil penjumlahan pecahan berikut: 1/4 + 2/8 = ....", a: "1/4 + 2/8 = 2/8 + 2/8 = 4/8 = 1/2.", level: "C3 (Menerapkan)" },
+      { q: "Jika 4 buku tulis berharga Rp16.000,00, berapakah harga 7 buku tulis yang sama?", a: "Harga 1 buku = Rp4.000,00. Harga 7 buku = 7 × 4.000 = Rp28.000,00.", level: "C4 (Menganalisis)" }
+    ],
+    "Bahasa Inggris": [
+      { q: "Translate the following sentences into Indonesian: 'I go to school every morning with my friends.'", a: "Saya pergi ke sekolah setiap pagi bersama teman-teman saya.", level: "C2 (Memahami)" },
+      { q: "Mention 5 rooms in a house in English and their meanings!", a: "Kitchen (dapur), bedroom (kamar tidur), living room (ruang tamu), bathroom (kamar mandi), dining room (ruang makan).", level: "C1 (Mengingat)" },
+      { q: "Write 3 sentences about your daily activities in English!", a: "Contoh: I wake up at 5 o'clock. I take a bath. I have breakfast.", level: "C3 (Menerapkan)" },
+      { q: "Mention the days of the week in English in the correct order!", a: "Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.", level: "C1 (Mengingat)" },
+      { q: "Translate into English: 'Ibu saya sedang memasak di dapur.'", a: "My mother is cooking in the kitchen.", level: "C3 (Menerapkan)" }
+    ]
+  };
+
   let generatedPG = [];
   let generatedIsian = [];
+  let generatedUraian = [];
 
   function getFase(kelas) {
     if (kelas === "1" || kelas === "2") return "Fase A";
@@ -487,8 +537,9 @@
 
   function generateOtomatis() {
     const mapel = document.getElementById("mapel").value;
-    const jmlPG = parseInt(document.getElementById("jml-pg").value) || 5;
-    const jmlIsian = parseInt(document.getElementById("jml-isian").value) || 3;
+    const jmlPG = Math.max(0, parseInt(document.getElementById("jml-pg").value) || 0);
+    const jmlIsian = Math.max(0, parseInt(document.getElementById("jml-isian").value) || 0);
+    const jmlUraian = Math.max(0, parseInt(document.getElementById("jml-uraian").value) || 0);
 
     const pool = bankSoal[mapel] || bankSoal["IPAS"];
     const acak = shuffle(pool);
@@ -514,6 +565,19 @@
       });
     }
 
+    const poolUraian = bankUraian[mapel] || bankUraian["IPAS"];
+    const acakUraian = shuffle(poolUraian);
+
+    generatedUraian = [];
+    for (let i = 0; i < jmlUraian; i++) {
+      const item = acakUraian[i % acakUraian.length];
+      generatedUraian.push({
+        q: item.q,
+        a: item.a,
+        level: item.level
+      });
+    }
+
     renderAll();
   }
 
@@ -531,10 +595,10 @@
       return;
     }
 
-    const jmlPG = parseInt(document.getElementById("jml-pg").value) || 5;
-    const jmlIsian = parseInt(document.getElementById("jml-isian").value) || 3;
+    const jmlPG = Math.max(0, parseInt(document.getElementById("jml-pg").value) || 0);
+    const jmlIsian = Math.max(0, parseInt(document.getElementById("jml-isian").value) || 0);
+    const jmlUraian = Math.max(0, parseInt(document.getElementById("jml-uraian").value) || 0);
 
-    // Kumpulkan kata kunci panjang sebagai bank jawaban & pengecoh
     const allKeywords = [];
     sentences.forEach(s => {
       const words = s.replace(/[^a-zA-Z0-9\s-]/g, "").split(/\s+/);
@@ -583,6 +647,16 @@
       });
     }
 
+    generatedUraian = [];
+    for (let i = 0; i < jmlUraian; i++) {
+      const sent = sentences[(i + 2) % sentences.length];
+      generatedUraian.push({
+        q: `Jelaskan maksud dari pernyataan berikut berdasarkan materi yang telah dipelajari: "${sent}."`,
+        a: sent,
+        level: "C4 (Menganalisis)"
+      });
+    }
+
     renderAll();
   }
 
@@ -620,12 +694,24 @@
       `;
     });
 
+    let uraianHTML = "";
+    generatedUraian.forEach((item, idx) => {
+      uraianHTML += `
+        <div class="soal-item">
+          <div>${idx + 1}. ${item.q}</div>
+          <div style="margin-top:6px; border-bottom:1px dotted #94a3b8; height:18px;"></div>
+          <div style="margin-top:6px; border-bottom:1px dotted #94a3b8; height:18px;"></div>
+        </div>
+      `;
+    });
+
     // Kisi-kisi
     let kisiRows = "";
+    let kisiNo = 1;
     generatedPG.forEach((item, idx) => {
       kisiRows += `
         <tr>
-          <td style="text-align:center;">${idx + 1}</td>
+          <td style="text-align:center;">${kisiNo++}</td>
           <td>${cp}</td>
           <td>Peserta didik dapat menentukan konsep terkait: <i>${item.a}</i></td>
           <td style="text-align:center;">${item.level}</td>
@@ -637,11 +723,23 @@
     generatedIsian.forEach((item, idx) => {
       kisiRows += `
         <tr>
-          <td style="text-align:center;">${generatedPG.length + idx + 1}</td>
+          <td style="text-align:center;">${kisiNo++}</td>
           <td>${cp}</td>
           <td>Peserta didik dapat melengkapi pernyataan tentang: <i>${item.a}</i></td>
           <td style="text-align:center;">${item.level}</td>
           <td style="text-align:center;">Isian</td>
+          <td style="text-align:center;">${idx + 1}</td>
+        </tr>
+      `;
+    });
+    generatedUraian.forEach((item, idx) => {
+      kisiRows += `
+        <tr>
+          <td style="text-align:center;">${kisiNo++}</td>
+          <td>${cp}</td>
+          <td>Peserta didik dapat menjelaskan/menguraikan: <i>${item.q.substring(0, 60)}...</i></td>
+          <td style="text-align:center;">${item.level}</td>
+          <td style="text-align:center;">Uraian</td>
           <td style="text-align:center;">${idx + 1}</td>
         </tr>
       `;
@@ -654,6 +752,7 @@
     }).join(" &nbsp;&nbsp;|&nbsp;&nbsp; ");
 
     let kunciIsian = generatedIsian.map((item, idx) => `${idx + 1}. <b>${item.a}</b>`).join("<br>");
+    let kunciUraian = generatedUraian.map((item, idx) => `<div style="margin-bottom:6px;">${idx + 1}. ${item.a}</div>`).join("");
 
     const html = `
       <div id="sec-naskah">
@@ -678,10 +777,11 @@
           <b>Capaian Pembelajaran (CP) / TP / KD:</b><br>${cp}
         </div>
 
-        <div class="section-title">I. Berilah tanda silang (X) pada huruf A, B, C, atau D di depan jawaban yang paling benar!</div>
-        ${pgHTML}
+        ${generatedPG.length > 0 ? `<div class="section-title">I. Berilah tanda silang (X) pada huruf A, B, C, atau D di depan jawaban yang paling benar!</div>${pgHTML}` : ""}
 
         ${generatedIsian.length > 0 ? `<div class="section-title">II. Isilah titik-titik di bawah ini dengan jawaban yang tepat!</div>${isianHTML}` : ""}
+
+        ${generatedUraian.length > 0 ? `<div class="section-title">III. Jawablah pertanyaan-pertanyaan di bawah ini dengan jelas dan benar!</div>${uraianHTML}` : ""}
 
         <table style="width:100%; margin-top:28px; text-align:center; font-size:11pt;">
           <tr>
@@ -711,9 +811,9 @@
 
       <div id="sec-kunci" style="display:none;">
         <h3 style="text-align:center; margin-bottom:12px;">KUNCI JAWABAN & PEDOMAN PENSKORAN</h3>
-        <p><b>I. Pilihan Ganda (Skor @ 1):</b></p>
-        <div style="margin:8px 0 16px 0; line-height:1.8;">${kunciPG}</div>
-        ${generatedIsian.length > 0 ? `<p><b>II. Isian Singkat (Skor @ 2):</b></p><div style="margin-top:8px;">${kunciIsian}</div>` : ""}
+        ${generatedPG.length > 0 ? `<p><b>I. Pilihan Ganda (Skor @ 1):</b></p><div style="margin:8px 0 16px 0; line-height:1.8;">${kunciPG}</div>` : ""}
+        ${generatedIsian.length > 0 ? `<p><b>II. Isian Singkat (Skor @ 2):</b></p><div style="margin:8px 0 16px 0;">${kunciIsian}</div>` : ""}
+        ${generatedUraian.length > 0 ? `<p><b>III. Uraian / Esai (Skor @ 4):</b></p><div style="margin-top:8px;">${kunciUraian}</div>` : ""}
       </div>
     `;
 
