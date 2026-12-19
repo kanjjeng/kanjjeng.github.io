@@ -1391,7 +1391,7 @@ Jumlah soal yang WAJIB dibuat:
 - Uraian/Esai (uraian): ${jmlUraian} soal (pertanyaan analisis/penjelasan)
 
 ATURAN GAMBAR SVG:
-Untuk minimal 3–5 soal yang bersifat visual (seperti bangun datar/ruang, pecahan, diagram batang, rantai makanan, bagian tubuh/mata, atau arah panah), wajib sertakan kode SVG inline sederhana, bersih, dan berwarna cerah pada field "img" (misalnya lebar 220–300px, tinggi 80–120px, background #f8fafc, border #cbd5e1). Jika soal tidak butuh gambar, isi "img": "".
+Untuk setiap soal yang membahas bangun datar/ruang (misalnya taman persegi, persegi panjang, kubus), pecahan, diagram batang, rantai makanan, bagian tubuh/mata, atau arah panah — baik di bagian PG, Isian, maupun Uraian — wajib sertakan kode SVG inline sederhana, bersih, berlabel jelas, dan berwarna cerah pada field "img" (misalnya lebar 220–300px, tinggi 80–120px, background #f8fafc, border #cbd5e1). Jika soal benar-benar murni teks tanpa unsur visual, isi "img": "".
 
 Keluarkan HANYA format JSON murni tanpa teks tambahan atau markdown, dengan struktur tepat seperti ini:
 {
@@ -1402,7 +1402,7 @@ Keluarkan HANYA format JSON murni tanpa teks tambahan atau markdown, dengan stru
     { "q": "Pertanyaan isian...", "img": "", "a": "Jawaban singkat", "level": "C1 (Mengingat)" }
   ],
   "uraian": [
-    { "q": "Pertanyaan uraian...", "img": "", "a": "Kunci jawaban lengkap", "level": "C4 (Menganalisis)" }
+    { "q": "Pertanyaan uraian...", "img": "<svg width='220' height='100' viewBox='0 0 220 100' style='border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc;'>...</svg>", "a": "Kunci jawaban lengkap", "level": "C4 (Menganalisis)" }
   ]
 }
 `;
