@@ -996,7 +996,7 @@
     return [...arr].sort(() => Math.random() - 0.5);
   }
 
-  function generateOtomatis() {
+ function generateOtomatis() {
     const mapel = document.getElementById("mapel").value;
     const sem = document.getElementById("semester-select").value;
     const babId = document.getElementById("bab-select").value;
@@ -1004,6 +1004,7 @@
     const jmlIsian = Math.max(0, parseInt(document.getElementById("jml-isian").value) || 0);
     const jmlUraian = Math.max(0, parseInt(document.getElementById("jml-uraian").value) || 0);
 
+    // Ambil pool soal PG/Isian sesuai Semester & Bab
     let pool = bankSoal[mapel] || bankSoal["IPAS"];
     if (sem !== "ALL") {
       const bySem = pool.filter(i => i.sem === sem);
@@ -1014,46 +1015,50 @@
       if (byBab.length > 0) pool = byBab;
     }
 
-    const acak = shuffle(pool);
-    generatedPG = [];
-    for (let i = 0; i < jmlPG; i++) {
-      const item = acak[i % acak.length];
-      generatedPG.push({
-        q: item.q,
-        img: item.img || "",
-        a: item.a,
-        opts: shuffle(item.opts),
-        level: item.level
-      });
-    }
+    // Jika soal di 1 Bab terlalu sedikit, otomatis gabungkan dari 1 Semester agar tidak ganda
+    const fullSemPool = (sem !== "ALL")
+      ? (bankSoal[mapel] || bankSoal["IPAS"]).filter(i => i.sem === sem)
+      : (bankSoal[mapel] || bankSoal["IPAS"]);
 
-    generatedIsian = [];
-    for (let i = 0; i < jmlIsian; i++) {
-      const item = acak[(i + 1) % acak.length];
-      generatedIsian.push({
-        q: item.q,
-        img: item.img || "",
-        a: item.a,
-        level: item.level
-      });
-    }
+    const acakUtama = shuffle(pool);
+    const sisaPool = shuffle(fullSemPool.filter(i => !pool.includes(i)));
+    const poolGabungan = [...acakUtama, ...sisaPool];
 
+    // Ambil soal PG tanpa duplikat (maksimal sejumlah stok unik yang ada)
+    const batasPG = Math.min(jmlPG, poolGabungan.length);
+    generatedPG = poolGabungan.slice(0, batasPG).map(item => ({
+      q: item.q,
+      img: item.img || "",
+      a: item.a,
+      opts: shuffle(item.opts),
+      level: item.level
+    }));
+
+    // Ambil soal Isian dari sisa stok yang BELUM dipakai di PG (jika cukup)
+    const sisaUntukIsian = poolGabungan.slice(batasPG);
+    const sumberIsian = sisaUntukIsian.length > 0 ? sisaUntukIsian : [];
+    const batasIsian = Math.min(jmlIsian, sumberIsian.length);
+    generatedIsian = sumberIsian.slice(0, batasIsian).map(item => ({
+      q: item.q,
+      img: item.img || "",
+      a: item.a,
+      level: item.level
+    }));
+
+    // Ambil soal Uraian tanpa duplikat
     let poolUraian = bankUraian[mapel] || bankUraian["IPAS"];
     if (sem !== "ALL") {
       const uBySem = poolUraian.filter(i => i.sem === sem);
       if (uBySem.length > 0) poolUraian = uBySem;
     }
     const acakUraian = shuffle(poolUraian);
-    generatedUraian = [];
-    for (let i = 0; i < jmlUraian; i++) {
-      const item = acakUraian[i % acakUraian.length];
-      generatedUraian.push({
-        q: item.q,
-        img: item.img || "",
-        a: item.a,
-        level: item.level
-      });
-    }
+    const batasUraian = Math.min(jmlUraian, acakUraian.length);
+    generatedUraian = acakUraian.slice(0, batasUraian).map(item => ({
+      q: item.q,
+      img: item.img || "",
+      a: item.a,
+      level: item.level
+    }));
 
     renderAll();
   }
