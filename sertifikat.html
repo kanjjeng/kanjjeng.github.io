@@ -364,7 +364,24 @@
         <label>Nomor Sertifikat</label>
         <input id="in-no" type="text" value="Nomor: 421.2 / 015 / 433.101.03 / 2026" oninput="updateCert()">
       </div>
-
+<div class="field" style="background:#f0fdf4; border:1px solid #bbf7d0; padding:10px; border-radius:8px;">
+        <label style="color:#166534;">🔗 Tarik Nama dari Data Induk (Firebase)</label>
+        <div class="row-2" style="margin-top:4px;">
+          <select id="fb-kelas" onchange="isiDropdownSiswa()">
+            <option value="">-- Pilih Kelas --</option>
+            <option value="1">Kelas 1</option>
+            <option value="2">Kelas 2</option>
+            <option value="3">Kelas 3</option>
+            <option value="4">Kelas 4</option>
+            <option value="5">Kelas 5</option>
+            <option value="6">Kelas 6</option>
+          </select>
+          <select id="fb-siswa" onchange="pilihSiswaDariFB()">
+            <option value="">-- Pilih Siswa --</option>
+          </select>
+        </div>
+        <div id="fb-status" style="font-size:11px; color:#15803d; margin-top:4px;">Memuat data induk...</div>
+      </div>
       <div class="field">
         <label>Nama Penerima / Juara</label>
         <input id="in-name" type="text" value="Ahmad Fauzi" oninput="updateCert()">
@@ -559,6 +576,52 @@
     }
 
     updateCert();
+    let fbDataSiswa = {};
+
+    async function tarikDataInduk() {
+      const statusEl = document.getElementById("fb-status");
+      try {
+        // Ganti URL di bawah dengan URL Firebase Anda (sama seperti di data_siswa.html)
+        const url = "GANTI_DENGAN_URL_FIREBASE_ANDA/siswa.json";
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Gagal mengambil data");
+        fbDataSiswa = (await res.json()) || {};
+        statusEl.textContent = "✓ Data induk siap. Pilih kelas lalu siswa.";
+      } catch (e) {
+        statusEl.textContent = "Mode manual (gagal memuat Firebase).";
+      }
+    }
+
+    function isiDropdownSiswa() {
+      const kls = document.getElementById("fb-kelas").value;
+      const sel = document.getElementById("fb-siswa");
+      sel.innerHTML = `<option value="">-- Pilih Siswa --</option>`;
+      if (!kls || !fbDataSiswa) return;
+
+      const list = [];
+      Object.values(fbDataSiswa).forEach(s => {
+        if (!s) return;
+        const k = String(s.kelas || "").replace(/\D/g, "");
+        if (k === kls && s.nama) list.push(s.nama);
+      });
+
+      list.sort().forEach(nama => {
+        const opt = document.createElement("option");
+        opt.value = nama;
+        opt.textContent = nama;
+        sel.appendChild(opt);
+      });
+    }
+
+    function pilihSiswaDariFB() {
+      const nama = document.getElementById("fb-siswa").value;
+      if (nama) {
+        document.getElementById("in-name").value = nama;
+        updateCert();
+      }
+    }
+
+    tarikDataInduk();
   </script>
 </body>
 </html>
