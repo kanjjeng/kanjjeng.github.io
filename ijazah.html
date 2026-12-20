@@ -420,14 +420,24 @@
     .photo-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .sig-name { font-weight: 700; text-decoration: underline; margin-top: 50px; color: #0f172a; }
 
-    /* TABEL DAFTAR NILAI HALAMAN 2 (KOLOM HURUF / NOMINAL LEBIH PANJANG) */
+    /* TABEL DAFTAR NILAI HALAMAN 2 (IDENTITAS RATA TEPI KIRI SEJAJAR TABEL) */
     .identitas-nilai {
       width: 100%;
-      margin: 8px 0 10px;
+      margin: 10px 0 10px;
       font-size: 12px;
       border-collapse: collapse;
     }
-    .identitas-nilai td { padding: 2.5px 4px; }
+    .identitas-nilai td {
+      padding: 3px 0;
+      text-align: left;
+      vertical-align: top;
+    }
+    .identitas-nilai td.lbl-kiri { width: 20%; white-space: nowrap; }
+    .identitas-nilai td.sep { width: 2%; text-align: center; }
+    .identitas-nilai td.val-kiri { width: 32%; font-weight: 700; }
+    .identitas-nilai td.lbl-kanan { width: 13%; white-space: nowrap; }
+    .identitas-nilai td.val-kanan { width: 31%; font-weight: 700; white-space: nowrap; }
+
     .nilai-table {
       width: 100%;
       border-collapse: collapse;
@@ -727,16 +737,20 @@
 
             <table class="identitas-nilai">
               <tr>
-                <td style="width:24%;">Nama Lengkap</td><td style="width:2%;">:</td>
-                <td style="width:34%; font-weight:700;" id="n-nama">AHMAD FAUZI</td>
-                <td style="width:14%;">No. Induk</td><td style="width:2%;">:</td>
-                <td style="width:24%; font-weight:700;" id="n-nis">2026001</td>
+                <td class="lbl-kiri">Nama Lengkap</td>
+                <td class="sep">:</td>
+                <td class="val-kiri" id="n-nama">AHMAD FAUZI</td>
+                <td class="lbl-kanan">No. Induk</td>
+                <td class="sep">:</td>
+                <td class="val-kanan" id="n-nis">2026001</td>
               </tr>
               <tr>
-                <td>Tempat, Tgl Lahir</td><td>:</td>
-                <td style="font-weight:700;" id="n-ttl">Bangkalan, 12 Mei 2014</td>
-                <td>No. Ijazah</td><td>:</td>
-                <td style="font-weight:700;" id="n-no">No. 015/MD-DBK/VI/2026</td>
+                <td class="lbl-kiri">Tempat, Tgl Lahir</td>
+                <td class="sep">:</td>
+                <td class="val-kiri" id="n-ttl">Bangkalan, 12 Mei 2014</td>
+                <td class="lbl-kanan">No. Ijazah</td>
+                <td class="sep">:</td>
+                <td class="val-kanan" id="n-no">No. 015/MD-DBK/VI/2026</td>
               </tr>
             </table>
 
