@@ -425,35 +425,37 @@
   <div class="layout">
     <!-- PANEL EDIT -->
     <div class="panel">
-      <h2>📂 0. Impor Data Santri (Excel / Word)</h2>
+      <h2>1. Pilih Lembaga & Kop</h2>
+      <div class="field">
+        <label>Pilih Lembaga (Bingkai, Kop &amp; Data Santri Terpisah)</label>
+        <select id="in-lembaga" onchange="gantiLembaga()">
+          <option value="md">Madrasah Darussalam Batu Kessel</option>
+          <option value="tpa">TPA Raudlatul Atfal Darussalam Batu Kessel</option>
+        </select>
+      </div>
+
+      <h2 id="import-heading">📂 Impor Data Santri — Madrasah Darussalam</h2>
       <div class="import-box">
         <div class="field" style="margin-bottom:6px;">
-          <label>Upload File Excel (.xlsx/.xls/.csv) atau Word (.docx)</label>
+          <label id="import-label">Upload Excel/Word khusus Madrasah Darussalam (.xlsx/.xls/.csv/.docx)</label>
           <input id="in-import" type="file" accept=".xlsx,.xls,.csv,.docx" onchange="imporData(event)">
         </div>
-        <button type="button" class="btn btn-tpl" onclick="unduhTemplateExcel()">⬇️ Unduh Format Excel Madrasah</button>
-        <div id="import-status" class="import-status">Khusus data madrasah (mandiri, tidak terhubung data SD). Tetap bisa input manual di bawah.</div>
+        <button type="button" class="btn btn-tpl" onclick="unduhTemplateExcel()">⬇️ Unduh Format Excel</button>
+        <div id="import-status" class="import-status">Data Madrasah &amp; TPA RA tersimpan terpisah. Tetap bisa input manual di bawah.</div>
 
         <div id="siswa-picker-wrap" style="display:none; margin-top:8px;">
           <div class="field" style="margin-bottom:4px;">
-            <label>Pilih Santri / Siswa dari File:</label>
+            <label>Pilih Santri / Siswa:</label>
             <select id="sel-siswa" onchange="pilihSiswa(this.value)"></select>
           </div>
           <div class="row-2">
             <button type="button" class="btn btn-nav" style="margin-top:0;" onclick="geserSiswa(-1)">◀ Sebelumnya</button>
             <button type="button" class="btn btn-nav" style="margin-top:0;" onclick="geserSiswa(1)">Berikutnya ▶</button>
           </div>
+          <button type="button" class="btn-del" style="width:100%; margin-top:6px;" onclick="kosongkanDataLembaga()">✕ Kosongkan Data Lembaga Ini</button>
         </div>
       </div>
 
-      <h2>1. Pilih Lembaga & Kop</h2>
-      <div class="field">
-        <label>Pilih Lembaga (Otomatis Ubah Bingkai & Kop)</label>
-        <select id="in-lembaga" onchange="gantiLembaga()">
-          <option value="md">Madrasah Darussalam Batu Kessel</option>
-          <option value="tpa">TPA Raudlatul Atfal Darussalam Batu Kessel</option>
-        </select>
-      </div>
       <div class="field">
         <label>Nama Sekolah (Tulisan Arab)</label>
         <input id="in-school-ar" type="text" value="مَدْرَسَةُ دَارُ السَّلَامِ" oninput="updateIjazah()">
@@ -474,7 +476,7 @@
         </div>
       </div>
 
-      <h2>2. Data Ijazah & Santri / Siswa (Bisa Manual)</h2>
+      <h2>2. Data Ijazah &amp; Santri / Siswa (Bisa Manual)</h2>
       <div class="field">
         <label>Nomor Ijazah</label>
         <input id="in-no" type="text" value="No. 015/MD-DBK/VI/2026" oninput="updateIjazah()">
@@ -517,9 +519,9 @@
         </div>
       </div>
 
-      <h2>3. Tanggal & Penandatangan</h2>
+      <h2>3. Tanggal &amp; Penandatangan</h2>
       <div class="field">
-        <label>Tempat & Tanggal Terbit</label>
+        <label>Tempat &amp; Tanggal Terbit</label>
         <input id="in-tgl" type="text" value="Bangkalan, 20 Juni 2026" oninput="updateIjazah()">
       </div>
       <div class="row-2">
@@ -544,7 +546,7 @@
       </div>
 
       <button class="btn btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF (A4)</button>
-      <button class="btn btn-reset" onclick="location.reload()">🔄 Reset Form</button>
+      <button class="btn btn-reset" onclick="location.reload()">🔄 Refresh Tampilan</button>
     </div>
 
     <!-- PREVIEW IJAZAH -->
@@ -635,10 +637,32 @@
   </div>
 
   <script>
-    let dataSantri = [];
+    // Penyimpanan TERPISAH untuk Madrasah Darussalam ('md') dan TPA Raudlatul Atfal ('tpa')
+    const STORAGE_KEY = 'ijazah_darussalam_data_terpisah_v1';
+    let dataSantriPerLembaga = { md: [], tpa: [] };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (Array.isArray(saved.md)) dataSantriPerLembaga.md = saved.md;
+      if (Array.isArray(saved.tpa)) dataSantriPerLembaga.tpa = saved.tpa;
+    } catch (e) {}
+
+    function simpanLokal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dataSantriPerLembaga));
+      } catch (e) {}
+    }
+
+    function lembagaAktif() {
+      return document.getElementById('in-lembaga').value;
+    }
+
+    function namaLembagaAktif() {
+      return lembagaAktif() === 'md' ? 'Madrasah Darussalam' : 'TPA Raudlatul Atfal';
+    }
 
     function gantiLembaga() {
-      const jenis = document.getElementById('in-lembaga').value;
+      const jenis = lembagaAktif();
       const page = document.getElementById('ijazah-page');
 
       if (jenis === 'md') {
@@ -656,6 +680,12 @@
         document.getElementById('in-open').value = 'Yang bertanda tangan di bawah ini, Kepala TPA Raudlatul Atfal Darussalam Batu Kessel, menerangkan bahwa:';
         document.getElementById('in-jab2').value = 'Kepala TPA';
       }
+
+      document.getElementById('import-heading').textContent = `📂 Impor Data Santri — ${namaLembagaAktif()}`;
+      document.getElementById('import-label').textContent = `Upload Excel/Word khusus ${namaLembagaAktif()} (.xlsx/.xls/.csv/.docx)`;
+      document.getElementById('in-import').value = '';
+
+      tampilkanDaftarSantri(true);
       updateIjazah();
     }
 
@@ -708,11 +738,17 @@
       }
     }
 
-    // === FITUR IMPOR EXCEL & WORD (PINTAR, MANDIRI, TIDAK TERHUBUNG DATA SD) ===
+    // === FITUR IMPOR EXCEL & WORD (TERPISAH PER LEMBAGA) ===
     function unduhTemplateExcel() {
+      const jenis = lembagaAktif();
+      const kode = jenis === 'md' ? 'MD-DBK' : 'TPA-DBK';
+      const namaFile = jenis === 'md'
+        ? 'Template_Ijazah_Madrasah_Darussalam.xlsx'
+        : 'Template_Ijazah_TPA_Raudlatul_Atfal.xlsx';
+
       const ws = XLSX.utils.json_to_sheet([
         {
-          "Nomor Ijazah": "No. 001/MD-DBK/VI/2026",
+          "Nomor Ijazah": `No. 001/${kode}/VI/2026`,
           "Nama Lengkap": "AHMAD FAUZI",
           "Tempat Tanggal Lahir": "Bangkalan, 12 Mei 2014",
           "Nama Orang Tua": "H. Abdurrahman",
@@ -720,7 +756,7 @@
           "Status": "LULUS"
         },
         {
-          "Nomor Ijazah": "No. 002/MD-DBK/VI/2026",
+          "Nomor Ijazah": `No. 002/${kode}/VI/2026`,
           "Nama Lengkap": "SITI AMINAH",
           "Tempat Tanggal Lahir": "Bangkalan, 24 Agustus 2014",
           "Nama Orang Tua": "H. Sulaiman",
@@ -730,7 +766,7 @@
       ]);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Data Santri");
-      XLSX.writeFile(wb, "Template_Ijazah_Madrasah_Darussalam.xlsx");
+      XLSX.writeFile(wb, namaFile);
     }
 
     function cariNilai(row, keywords) {
@@ -744,29 +780,42 @@
       return '';
     }
 
-    function tampilkanDaftarSantri() {
+    function tampilkanDaftarSantri(resetKeKosong = false) {
+      const jenis = lembagaAktif();
+      const list = dataSantriPerLembaga[jenis] || [];
       const wrap = document.getElementById('siswa-picker-wrap');
       const sel = document.getElementById('sel-siswa');
       const status = document.getElementById('import-status');
-      if (dataSantri.length === 0) {
+
+      if (list.length === 0) {
         wrap.style.display = 'none';
-        status.textContent = 'Tidak ada data santri yang terbaca. Pastikan file berisi kolom Nama.';
+        sel.innerHTML = '';
+        status.textContent = `Belum ada file data untuk ${namaLembagaAktif()}. Silakan upload Excel/Word atau input manual.`;
+        if (resetKeKosong) {
+          document.getElementById('in-nama').value = '';
+          document.getElementById('in-ttl').value = '';
+          document.getElementById('in-ortu').value = '';
+          document.getElementById('in-nis').value = '';
+          updateIjazah();
+        }
         return;
       }
+
       sel.innerHTML = '';
-      dataSantri.forEach((s, i) => {
+      list.forEach((s, i) => {
         const opt = document.createElement('option');
         opt.value = i;
         opt.textContent = `${i + 1}. ${s.nama || '(Tanpa Nama)'}`;
         sel.appendChild(opt);
       });
       wrap.style.display = 'block';
-      status.textContent = `✅ Berhasil memuat ${dataSantri.length} data santri dari file.`;
+      status.textContent = `✅ ${list.length} data santri tersimpan untuk ${namaLembagaAktif()}.`;
       pilihSiswa(0);
     }
 
     function pilihSiswa(idx) {
-      const s = dataSantri[Number(idx)];
+      const list = dataSantriPerLembaga[lembagaAktif()] || [];
+      const s = list[Number(idx)];
       if (!s) return;
       if (s.no) document.getElementById('in-no').value = s.no;
       if (s.nama) document.getElementById('in-nama').value = s.nama;
@@ -778,18 +827,28 @@
     }
 
     function geserSiswa(step) {
-      if (dataSantri.length === 0) return;
+      const list = dataSantriPerLembaga[lembagaAktif()] || [];
+      if (list.length === 0) return;
       const sel = document.getElementById('sel-siswa');
       let next = Number(sel.value) + step;
-      if (next < 0) next = dataSantri.length - 1;
-      if (next >= dataSantri.length) next = 0;
+      if (next < 0) next = list.length - 1;
+      if (next >= list.length) next = 0;
       sel.value = next;
       pilihSiswa(next);
+    }
+
+    function kosongkanDataLembaga() {
+      const jenis = lembagaAktif();
+      dataSantriPerLembaga[jenis] = [];
+      simpanLokal();
+      document.getElementById('in-import').value = '';
+      tampilkanDaftarSantri(true);
     }
 
     function imporData(e) {
       const file = e.target.files[0];
       if (!file) return;
+      const jenis = lembagaAktif();
       const ext = file.name.split('.').pop().toLowerCase();
       const status = document.getElementById('import-status');
       status.textContent = '⏳ Membaca file...';
@@ -800,7 +859,6 @@
           try {
             const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
             const sheet = wb.Sheets[wb.SheetNames[0]];
-            // Baca semua baris sebagai array dulu untuk otomatis mencari baris header asli
             const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
             let headerIdx = rawRows.findIndex(r =>
               r.some(cell => String(cell).toLowerCase().includes('nama'))
@@ -808,7 +866,7 @@
             if (headerIdx === -1) headerIdx = 0;
 
             const headers = rawRows[headerIdx].map(h => String(h).trim().toLowerCase());
-            dataSantri = rawRows.slice(headerIdx + 1).map(cells => {
+            dataSantriPerLembaga[jenis] = rawRows.slice(headerIdx + 1).map(cells => {
               const obj = {};
               headers.forEach((h, i) => { if (h) obj[h] = cells[i] ?? ''; });
               return {
@@ -820,6 +878,7 @@
                 status: cariNilai(obj, ['status', 'ket', 'lulus']) || 'LULUS'
               };
             }).filter(s => s.nama && s.nama.length > 1);
+            simpanLokal();
             tampilkanDaftarSantri();
           } catch (err) {
             status.textContent = 'Gagal membaca Excel: ' + err.message;
@@ -836,7 +895,7 @@
               const trs = Array.from(div.querySelectorAll('table tr'));
               if (trs.length > 1) {
                 const headers = Array.from(trs[0].querySelectorAll('th, td')).map(c => c.textContent.trim().toLowerCase());
-                dataSantri = trs.slice(1).map(tr => {
+                dataSantriPerLembaga[jenis] = trs.slice(1).map(tr => {
                   const cells = Array.from(tr.querySelectorAll('td, th')).map(c => c.textContent.trim());
                   const obj = {};
                   headers.forEach((h, i) => obj[h] = cells[i] || '');
@@ -849,6 +908,7 @@
                     status: cariNilai(obj, ['status', 'ket', 'lulus']) || 'LULUS'
                   };
                 }).filter(s => s.nama && s.nama.length > 1);
+                simpanLokal();
                 tampilkanDaftarSantri();
               } else {
                 status.textContent = 'Di file Word tidak ditemukan tabel data santri. Gunakan tabel atau file Excel.';
@@ -864,6 +924,7 @@
       }
     }
 
+    tampilkanDaftarSantri();
     updateIjazah();
   </script>
 </body>
