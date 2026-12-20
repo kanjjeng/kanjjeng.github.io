@@ -279,6 +279,9 @@
           <label for="genre">Genre / Jenis Video</label>
           <select id="genre">
             <option value="wuxia">Drama Cina / Wuxia &amp; Xianxia</option>
+            <option value="korea">Drama Korea (K-Drama)</option>
+            <option value="india">Drama India (Bollywood)</option>
+            <option value="indonesia">Drama Indonesia (Sinetron / FTV)</option>
             <option value="silat">Silat Nusantara / Pendekar Klasik</option>
             <option value="donghua">Animasi 3D / Donghua</option>
             <option value="komedi">Komedi / Slapstick 3D</option>
@@ -310,7 +313,7 @@
       <div class="grid" style="margin-top:12px;">
         <div>
           <label for="location">Lokasi / Latar Tempat</label>
-          <input id="location" type="text" placeholder="Contoh: istana kuno berkabut, halaman pesantren pagi hari, ring gulat..." />
+          <input id="location" type="text" placeholder="Contoh: jalanan Seoul malam hari, istana megah India, teras rumah Indonesia..." />
         </div>
         <div>
           <label for="mood">Suasana &amp; Pencahayaan</label>
@@ -337,16 +340,16 @@
       <div class="grid">
         <div>
           <label for="charName">Nama &amp; Ciri Karakter Utama</label>
-          <input id="charName" type="text" placeholder="Contoh: Mei Lin, pendekar wanita muda berwajah tegas" />
+          <input id="charName" type="text" placeholder="Contoh: Jihoon, pria muda tampan berwajah lembut" />
         </div>
         <div>
           <label for="charOutfit">Pakaian / Kostum Tetap</label>
-          <input id="charOutfit" type="text" placeholder="Contoh: hanfu merah emas, rambut sanggul jepit giok" />
+          <input id="charOutfit" type="text" placeholder="Contoh: mantel panjang cokelat muda dan syal rajut" />
         </div>
       </div>
       <div style="margin-top:12px;">
         <label for="char2">Karakter Pendamping / Lawan (Opsional)</label>
-        <input id="char2" type="text" placeholder="Contoh: prajurit berjubah hitam membawa pedang" />
+        <input id="char2" type="text" placeholder="Contoh: wanita muda memegang payung bening" />
       </div>
     </div>
 
@@ -403,6 +406,63 @@
           "Aku kembali bukan untuk membalas dendam, melainkan menegakkan kebenaran.",
           "Jika kalian berani melangkah lagi, pedang ini tidak akan ragu.",
           "Saksikanlah jurus terakhir perguruanku!"
+        ]
+      },
+      korea: {
+        label: "Drama Korea (K-Drama)",
+        en: "cinematic Korean drama (K-drama) aesthetic, soft dreamy bokeh, Seoul street or cozy cafe ambiance, gentle romantic lighting, natural emotional acting, shallow depth of field, 4k, smooth camera movement",
+        id: "gaya drama Korea (K-Drama) sinematik, bokeh lembut, suasana jalanan Seoul atau kafe hangat, pencahayaan romantis natural, akting emosional alami, 4K",
+        exLoc: "trotoar jalanan kota Seoul di musim gugur dengan lampu kafe hangat dan daun berguguran",
+        exChar: "pria muda berwajah lembut dan penuh perhatian",
+        exOutfit: "mantel panjang warna krem, sweater rajut hitam, dan syal tipis",
+        exChar2: "wanita muda berwajah sendu mengenakan jaket pastel sambil memegang payung bening",
+        exScenes: [
+          "Berdiri di bawah lampu jalan saat gerimis turun, menatap seseorang yang datang dari kejauhan.",
+          "Melangkah mendekat dan memayungi lawan bicara dengan ekspresi khawatir namun lembut.",
+          "Tersenyum tipis sambil menatap mata lawan bicara dengan sorotan kamera close-up perlahan."
+        ],
+        exDialog: [
+          "Kenapa kamu masih menunggu di sini saat hujan turun?",
+          "Aku tidak pernah berniat membuatmu menunggu sendirian lagi.",
+          "Mulai hari ini, biarkan aku selalu berada di sisimu."
+        ]
+      },
+      india: {
+        label: "Drama India (Bollywood)",
+        en: "vibrant cinematic Indian Bollywood drama style, rich colorful fabrics, ornate traditional jewelry and architecture, dramatic expressive emotions, golden warm lighting, slight slow-motion glamour, 4k",
+        id: "gaya drama India (Bollywood) yang megah dan penuh warna, kain tradisional kaya detail, arsitektur klasik mewah, ekspresi dramatis emosional, cahaya keemasan 4K",
+        exLoc: "halaman istana klasik India yang megah dengan pilar berukir dan kelopak bunga berjatuhan",
+        exChar: "wanita muda anggun dengan tatapan mata ekspresif dan berwibawa",
+        exOutfit: "sari sutra merah marun bersulam emas dengan perhiasan tradisional India",
+        exChar2: "pria gagah mengenakan sherwani krem-emas yang berdiri menatap dari balkon",
+        exScenes: [
+          "Menoleh perlahan ke arah kamera dengan kain sari berkibar halus ditiup angin senja.",
+          "Berjalan menyusuri koridor pilar dengan ekspresi haru dan sorotan lampu hangat keemasan.",
+          "Menatap tajam ke arah pria di kejauhan dengan gerakan kamera zoom-in dramatis."
+        ],
+        exDialog: [
+          "Hati ini sudah lama menunggu jawaban yang sebenarnya.",
+          "Takdir mempertemukan kita kembali bukan tanpa alasan.",
+          "Jika cinta ini tulus, tidak ada yang bisa memisahkan kita."
+        ]
+      },
+      indonesia: {
+        label: "Drama Indonesia (Sinetron / FTV)",
+        en: "realistic modern Indonesian TV drama (FTV / sinetron) cinema style, authentic everyday Indonesian neighborhood and home setting, natural emotional facial expressions, warm daylight, smooth steady camera movement, 4k",
+        id: "gaya drama Indonesia (FTV / sinetron) realistis, latar rumah dan lingkungan khas Indonesia yang autentik, ekspresi wajah emosional alami, pencahayaan hangat 4K",
+        exLoc: "teras rumah keluarga Indonesia yang asri saat sore hari dengan tanaman hijau",
+        exChar: "wanita muda Indonesia berwajah tulus dan penuh emosi",
+        exOutfit: "blus kasual warna biru lembut yang rapi dan natural",
+        exChar2: "pria muda Indonesia mengenakan kemeja lengan panjang digulung",
+        exScenes: [
+          "Duduk di kursi teras sambil menatap jalanan dengan ekspresi gelisah menunggu seseorang.",
+          "Berdiri kaget saat lawan bicara datang membawa sebuah surat penting.",
+          "Berbicara dengan suara bergetar namun tegas di depan pintu rumah."
+        ],
+        exDialog: [
+          "Aku sudah menunggu sejak tadi, dari mana saja kamu?",
+          "Aku hanya ingin tahu kebenarannya langsung dari mulutmu sendiri.",
+          "Maafkan aku, semuanya pasti bisa kita bicarakan baik-baik."
         ]
       },
       silat: {
