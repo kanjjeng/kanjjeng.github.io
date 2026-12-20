@@ -75,6 +75,24 @@
     }
     .field textarea { resize: vertical; min-height: 58px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .file-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .file-row input[type="file"] { flex: 1; }
+    .btn-del {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-del:hover { background: #b91c1c; }
     .btn {
       border: none;
       border-radius: 8px;
@@ -142,7 +160,7 @@
       background-image:
         radial-gradient(rgba(46, 125, 50, 0.045) 1px, transparent 1px);
       background-size: 12px 12px;
-      padding: 14mm 15mm 12mm;
+      padding: 12mm 15mm 12mm;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -221,17 +239,17 @@
       border-bottom: 3px double #1b7a18;
       padding-bottom: 8px;
     }
+    .logo-preview {
+      max-height: 68px;
+      margin: 0 auto 6px;
+      display: none;
+    }
     .bismillah {
       font-family: 'Amiri', serif;
       font-size: 22px;
       font-weight: 700;
       color: #14532d;
       margin: 0 0 2px;
-    }
-    .logo-preview {
-      max-height: 62px;
-      margin: 2px auto 4px;
-      display: none;
     }
     .school-ar {
       font-family: 'Amiri', serif;
@@ -410,7 +428,10 @@
       </div>
       <div class="field">
         <label>Upload Logo Lembaga (Opsional)</label>
-        <input type="file" accept="image/*" onchange="loadImage(event, 'out-logo')">
+        <div class="file-row">
+          <input id="in-logo" type="file" accept="image/*" onchange="loadImage(event, 'out-logo')">
+          <button type="button" class="btn-del" onclick="hapusGambar('in-logo', 'out-logo')">✕ Hapus</button>
+        </div>
       </div>
 
       <h2>2. Data Ijazah & Santri / Siswa</h2>
@@ -450,7 +471,10 @@
       </div>
       <div class="field">
         <label>Upload Pas Foto 3x4 (Opsional)</label>
-        <input type="file" accept="image/*" onchange="loadImage(event, 'out-photo', true)">
+        <div class="file-row">
+          <input id="in-photo" type="file" accept="image/*" onchange="loadImage(event, 'out-photo', true)">
+          <button type="button" class="btn-del" onclick="hapusGambar('in-photo', 'out-photo', true)">✕ Hapus</button>
+        </div>
       </div>
 
       <h2>3. Tanggal & Penandatangan</h2>
@@ -496,8 +520,9 @@
 
               <div>
                 <div class="kop-wrap">
-                  <p class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+                  <!-- LOGO PALING ATAS, DI ATAS BISMILLAH -->
                   <img id="out-logo" class="logo-preview" alt="Logo Lembaga">
+                  <p class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
                   <h2 class="school-ar" id="out-school-ar">مَدْرَسَةُ دَارِ السَّلَامِ</h2>
                   <p class="school-id" id="out-school-id">MADRASAH DARUSSALAM BATU KESSEL</p>
                   <p class="school-addr" id="out-addr">Dsn. Batu Kessel, Ds. Bandang Laok, Kec. Kokop, Kab. Bangkalan</p>
@@ -629,6 +654,16 @@
         }
       };
       reader.readAsDataURL(file);
+    }
+
+    function hapusGambar(inputId, targetId, showPlaceholder = false) {
+      document.getElementById(inputId).value = '';
+      const img = document.getElementById(targetId);
+      img.src = '';
+      img.style.display = 'none';
+      if (showPlaceholder) {
+        document.getElementById('photo-placeholder').style.display = 'block';
+      }
     }
 
     updateIjazah();
