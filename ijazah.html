@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembuat Ijazah - Darussalam Batu Kessel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Montserrat', sans-serif;
+      background: #e5ebe7;
+      color: #1e293b;
+    }
+    .topbar {
+      background: #14532d;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .topbar a {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1460px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
+    .panel {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      max-height: calc(100vh - 90px);
+      overflow-y: auto;
+    }
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: #14532d;
+      border-bottom: 2px solid #dcfce7;
+      padding-bottom: 5px;
+    }
+    .field { margin-bottom: 9px; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 3px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .field textarea { resize: vertical; min-height: 58px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      color: #fff;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .btn-print { background: #15803d; }
+    .btn-reset { background: #475569; }
+
+    /* AREA KERTAS IJAZAH A4 PORTRAIT */
+    .paper-wrap {
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+      padding-bottom: 20px;
+    }
+    .ijazah-page {
+      width: 210mm;
+      height: 297mm;
+      background-color: #fbfefb;
+      position: relative;
+      padding: 10mm;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      background-image:
+        repeating-linear-gradient(45deg, rgba(46, 125, 50, 0.03) 0, rgba(46, 125, 50, 0.03) 1px, transparent 1px, transparent 10px),
+        repeating-linear-gradient(-45deg, rgba(46, 125, 50, 0.03) 0, rgba(46, 125, 50, 0.03) 1px, transparent 1px, transparent 10px);
+    }
+
+    /* === 1. BINGKAI MADRASAH DARUSSALAM (HIJAU KLASIK GARIS GANDA) === */
+    .frame-outer {
+      width: 100%;
+      height: 100%;
+      border: 4px solid #2f9e2b;
+      padding: 5px;
+      position: relative;
+      background-image:
+        linear-gradient(135deg, rgba(47,158,43,0.18) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(47,158,43,0.18) 25%, transparent 25%),
+        linear-gradient(45deg, rgba(47,158,43,0.18) 25%, transparent 25%),
+        linear-gradient(315deg, rgba(47,158,43,0.18) 25%, transparent 25%);
+      background-position: 8px 0, 8px 0, 0 0, 0 0;
+      background-size: 16px 16px;
+      background-repeat: repeat;
+    }
+    .frame-mid {
+      width: 100%;
+      height: 100%;
+      border: 2.5px solid #1b7a18;
+      padding: 10px;
+      background:
+        repeating-linear-gradient(90deg, rgba(47,158,43,0.22) 0 4px, transparent 4px 8px),
+        repeating-linear-gradient(0deg, rgba(47,158,43,0.22) 0 4px, transparent 4px 8px);
+      position: relative;
+    }
+    .frame-inner {
+      width: 100%;
+      height: 100%;
+      border: 3px solid #2f9e2b;
+      background-color: #f9fdf9;
+      background-image:
+        radial-gradient(rgba(46, 125, 50, 0.045) 1px, transparent 1px);
+      background-size: 12px 12px;
+      padding: 14mm 16mm 12mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* === 2. BINGKAI TPA RAUDLATUL ATFAL (MOTIF WAJIK TEBAL HIJAU TOSKA) === */
+    .ijazah-page.tema-ra {
+      background-color: #ffffff;
+      background-image: none;
+    }
+    .ijazah-page.tema-ra .frame-outer {
+      border: 4px solid #00a859;
+      padding: 6px;
+      background-color: #00a859;
+      background-image:
+        linear-gradient(135deg, #ffffff 25%, transparent 25%),
+        linear-gradient(225deg, #ffffff 25%, transparent 25%),
+        linear-gradient(45deg, #ffffff 25%, transparent 25%),
+        linear-gradient(315deg, #ffffff 25%, #00a859 25%);
+      background-position: 10px 0, 10px 0, 0 0, 0 0;
+      background-size: 20px 20px;
+      background-repeat: repeat;
+    }
+    .ijazah-page.tema-ra .frame-mid {
+      border: 3px solid #ffffff;
+      padding: 5px;
+      background: #009245;
+      background-image:
+        radial-gradient(circle, #ffffff 2.5px, transparent 3px);
+      background-size: 14px 14px;
+    }
+    .ijazah-page.tema-ra .frame-inner {
+      border: 3px solid #00a859;
+      background-color: #fafffc;
+      background-image: none;
+    }
+    .ijazah-page.tema-ra .corner {
+      width: 18px;
+      height: 18px;
+      background: #00a859;
+      border: 2px solid #ffffff;
+      border-radius: 3px;
+    }
+    .ijazah-page.tema-ra .school-ar,
+    .ijazah-page.tema-ra .ijazah-title,
+    .ijazah-page.tema-ra .lulus-badge {
+      color: #007a3d;
+    }
+    .ijazah-page.tema-ra .kop-wrap {
+      border-bottom-color: #00a859;
+    }
+    .ijazah-page.tema-ra .lulus-badge {
+      border-color: #00a859;
+      background: #e6f7ee;
+    }
+
+    /* Ornamen sudut */
+    .corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      background: #1b7a18;
+      border: 2px solid #bbf7d0;
+      transform: rotate(45deg);
+      z-index: 2;
+    }
+    .c-tl { top: -6px; left: -6px; }
+    .c-tr { top: -6px; right: -6px; }
+    .c-bl { bottom: -6px; left: -6px; }
+    .c-br { bottom: -6px; right: -6px; }
+
+    /* ISI IJAZAH */
+    .kop-wrap {
+      text-align: center;
+      border-bottom: 3px double #1b7a18;
+      padding-bottom: 8px;
+    }
+    .bismillah {
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #14532d;
+      margin: 0 0 2px;
+    }
+    .logo-preview {
+      max-height: 62px;
+      margin: 2px auto 4px;
+      display: none;
+    }
+    .school-ar {
+      font-family: 'Amiri', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #14532d;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .school-id {
+      font-family: 'Cinzel', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #166534;
+      letter-spacing: 0.8px;
+      margin: 2px 0 0;
+      text-transform: uppercase;
+    }
+    .school-addr {
+      font-size: 11px;
+      color: #334155;
+      margin: 3px 0 0;
+    }
+
+    .title-wrap {
+      text-align: center;
+      margin: 10px 0 8px;
+    }
+    .ijazah-title {
+      font-family: 'Cinzel', serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #14532d;
+      margin: 0;
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+    .ijazah-ar-title {
+      font-family: 'Amiri', serif;
+      font-size: 20px;
+      color: #166534;
+      margin: 4px 0 2px;
+    }
+    .ijazah-no {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .body-text {
+      font-size: 13.5px;
+      line-height: 1.7;
+      text-align: center;
+      color: #0f172a;
+    }
+    .data-table {
+      width: 92%;
+      margin: 10px auto 12px;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .data-table td {
+      padding: 5px 4px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .data-table td.lbl { width: 38%; font-weight: 500; }
+    .data-table td.sep { width: 3%; }
+    .data-table td.val { width: 59%; font-weight: 700; color: #0f172a; }
+    .recipient-highlight {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      letter-spacing: 1px;
+      color: #14532d;
+      text-transform: uppercase;
+    }
+
+    .lulus-box {
+      text-align: center;
+      margin: 8px 0;
+    }
+    .lulus-badge {
+      display: inline-block;
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #14532d;
+      border: 2px solid #166534;
+      padding: 4px 28px;
+      border-radius: 6px;
+      background: #dcfce7;
+      margin: 4px 0 8px;
+    }
+
+    .footer-sign {
+      display: grid;
+      grid-template-columns: 1fr 120px 1fr;
+      align-items: end;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 12.5px;
+      text-align: center;
+    }
+    .photo-box {
+      width: 30mm;
+      height: 40mm;
+      border: 1.5px dashed #166534;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #64748b;
+      background: #fff;
+      overflow: hidden;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .sig-name {
+      font-weight: 700;
+      text-decoration: underline;
+      margin-top: 52px;
+      color: #0f172a;
+    }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff; }
+      .topbar, .panel { display: none !important; }
+      .layout { display: block; padding: 0; margin: 0; }
+      .paper-wrap { padding: 0; }
+      .ijazah-page { box-shadow: none; width: 210mm; height: 297mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>📜 Pembuat Ijazah - Madrasah & TPA Darussalam Batu Kessel</h1>
+    <a href="index.html">← Kembali ke Portal</a>
+  </div>
+
+  <div class="layout">
+    <!-- PANEL EDIT -->
+    <div class="panel">
+      <h2>1. Pilih Lembaga & Kop</h2>
+      <div class="field">
+        <label>Pilih Lembaga (Otomatis Ubah Bingkai & Kop)</label>
+        <select id="in-lembaga" onchange="gantiLembaga()">
+          <option value="md">Madrasah Darussalam Batu Kessel</option>
+          <option value="tpa">TPA Raudlatul Atfal Darussalam Batu Kessel</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Nama Sekolah (Tulisan Arab)</label>
+        <input id="in-school-ar" type="text" value="مَدْرَسَةُ دَارِ السَّلَامِ بَاتُوْ كِيْسِيْل" oninput="updateIjazah()">
+      </div>
+      <div class="field">
+        <label>Nama Sekolah (Latin)</label>
+        <input id="in-school-id" type="text" value="MADRASAH DARUSSALAM BATU KESSEL" oninput="updateIjazah()">
+      </div>
+      <div class="field">
+        <label>Alamat Lembaga</label>
+        <input id="in-addr" type="text" value="Dsn. Batu Kessel, Ds. Bandang Laok, Kec. Kokop, Kab. Bangkalan" oninput="updateIjazah()">
+      </div>
+      <div class="field">
+        <label>Upload Logo Lembaga (Opsional)</label>
+        <input type="file" accept="image/*" onchange="loadImage(event, 'out-logo')">
+      </div>
+
+      <h2>2. Data Ijazah & Santri / Siswa</h2>
+      <div class="field">
+        <label>Nomor Ijazah</label>
+        <input id="in-no" type="text" value="No. 015/MD-DBK/VI/2026" oninput="updateIjazah()">
+      </div>
+      <div class="field">
+        <label>Kalimat Pembuka</label>
+        <textarea id="in-open" oninput="updateIjazah()">Yang bertanda tangan di bawah ini, Kepala Madrasah Darussalam Batu Kessel, menerangkan bahwa:</textarea>
+      </div>
+      <div class="field">
+        <label>Nama Lengkap</label>
+        <input id="in-nama" type="text" value="AHMAD FAUZI" oninput="updateIjazah()">
+      </div>
+      <div class="field">
+        <label>Tempat, Tanggal Lahir</label>
+        <input id="in-ttl" type="text" value="Bangkalan, 12 Mei 2014" oninput="updateIjazah()">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Nama Orang Tua / Wali</label>
+          <input id="in-ortu" type="text" value="H. Abdurrahman" oninput="updateIjazah()">
+        </div>
+        <div class="field">
+          <label>No. Induk / NISN</label>
+          <input id="in-nis" type="text" value="2026001" oninput="updateIjazah()">
+        </div>
+      </div>
+      <div class="field">
+        <label>Status Kelulusan</label>
+        <input id="in-status" type="text" value="LULUS" oninput="updateIjazah()">
+      </div>
+      <div class="field">
+        <label>Kalimat Penutup</label>
+        <textarea id="in-close" oninput="updateIjazah()">dari satuan pendidikan tersebut di atas pada Tahun Ajaran 2025/2026 setelah memenuhi seluruh kriteria kelulusan yang ditetapkan. Semoga ilmu yang diperoleh bermanfaat dunia dan akhirat.</textarea>
+      </div>
+      <div class="field">
+        <label>Upload Pas Foto 3x4 (Opsional)</label>
+        <input type="file" accept="image/*" onchange="loadImage(event, 'out-photo', true)">
+      </div>
+
+      <h2>3. Tanggal & Penandatangan</h2>
+      <div class="field">
+        <label>Tempat & Tanggal Terbit</label>
+        <input id="in-tgl" type="text" value="Bangkalan, 20 Juni 2026" oninput="updateIjazah()">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Jabatan Kiri</label>
+          <input id="in-jab1" type="text" value="Sekretaris / Wali Kelas" oninput="updateIjazah()">
+        </div>
+        <div class="field">
+          <label>Jabatan Kanan</label>
+          <input id="in-jab2" type="text" value="Kepala Madrasah" oninput="updateIjazah()">
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Nama Penandatangan Kiri</label>
+          <input id="in-ttd1" type="text" value="Busilan, S.Pd." oninput="updateIjazah()">
+        </div>
+        <div class="field">
+          <label>Nama Penandatangan Kanan</label>
+          <input id="in-ttd2" type="text" value="KH. Ahmad Fauzi" oninput="updateIjazah()">
+        </div>
+      </div>
+
+      <button class="btn btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF (A4)</button>
+      <button class="btn btn-reset" onclick="location.reload()">🔄 Reset Form</button>
+    </div>
+
+    <!-- PREVIEW IJAZAH -->
+    <div class="paper-wrap">
+      <div class="ijazah-page" id="ijazah-page">
+        <div class="frame-outer">
+          <div class="corner c-tl"></div>
+          <div class="corner c-tr"></div>
+          <div class="corner c-bl"></div>
+          <div class="corner c-br"></div>
+          <div class="frame-mid">
+            <div class="frame-inner">
+
+              <div>
+                <div class="kop-wrap">
+                  <p class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+                  <img id="out-logo" class="logo-preview" alt="Logo Lembaga">
+                  <h2 class="school-ar" id="out-school-ar">مَدْرَسَةُ دَارِ السَّلَامِ بَاتُوْ كِيْسِيْل</h2>
+                  <p class="school-id" id="out-school-id">MADRASAH DARUSSALAM BATU KESSEL</p>
+                  <p class="school-addr" id="out-addr">Dsn. Batu Kessel, Ds. Bandang Laok, Kec. Kokop, Kab. Bangkalan</p>
+                </div>
+
+                <div class="title-wrap">
+                  <h1 class="ijazah-title">IJAZAH</h1>
+                  <p class="ijazah-ar-title">شَهَادَةُ التَّخَرُّجِ وَالنَّجَاحِ</p>
+                  <p class="ijazah-no" id="out-no">No. 015/MD-DBK/VI/2026</p>
+                </div>
+
+                <p class="body-text" id="out-open">
+                  Yang bertanda tangan di bawah ini, Kepala Madrasah Darussalam Batu Kessel, menerangkan bahwa:
+                </p>
+
+                <table class="data-table">
+                  <tr>
+                    <td class="lbl">Nama Lengkap</td>
+                    <td class="sep">:</td>
+                    <td class="val recipient-highlight" id="out-nama">AHMAD FAUZI</td>
+                  </tr>
+                  <tr>
+                    <td class="lbl">Tempat, Tanggal Lahir</td>
+                    <td class="sep">:</td>
+                    <td class="val" id="out-ttl">Bangkalan, 12 Mei 2014</td>
+                  </tr>
+                  <tr>
+                    <td class="lbl">Nama Orang Tua / Wali</td>
+                    <td class="sep">:</td>
+                    <td class="val" id="out-ortu">H. Abdurrahman</td>
+                  </tr>
+                  <tr>
+                    <td class="lbl">Nomor Induk / NISN</td>
+                    <td class="sep">:</td>
+                    <td class="val" id="out-nis">2026001</td>
+                  </tr>
+                </table>
+
+                <div class="lulus-box">
+                  <p class="body-text" style="margin:0;">Dinyatakan:</p>
+                  <div class="lulus-badge" id="out-status">LULUS</div>
+                  <p class="body-text" id="out-close" style="margin:0;">
+                    dari satuan pendidikan tersebut di atas pada Tahun Ajaran 2025/2026 setelah memenuhi seluruh kriteria kelulusan yang ditetapkan. Semoga ilmu yang diperoleh bermanfaat dunia dan akhirat.
+                  </p>
+                </div>
+              </div>
+
+              <div class="footer-sign">
+                <div>
+                  <div style="visibility:hidden;">.</div>
+                  <div id="out-jab1">Sekretaris / Wali Kelas</div>
+                  <div class="sig-name" id="out-ttd1">Busilan, S.Pd.</div>
+                </div>
+                <div class="photo-box">
+                  <span id="photo-placeholder">Pas Foto<br>3 × 4</span>
+                  <img id="out-photo" alt="Pas Foto">
+                </div>
+                <div>
+                  <div id="out-tgl">Bangkalan, 20 Juni 2026</div>
+                  <div id="out-jab2">Kepala Madrasah</div>
+                  <div class="sig-name" id="out-ttd2">KH. Ahmad Fauzi</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function gantiLembaga() {
+      const jenis = document.getElementById('in-lembaga').value;
+      const page = document.getElementById('ijazah-page');
+
+      if (jenis === 'md') {
+        page.classList.remove('tema-ra');
+        document.getElementById('in-school-ar').value = 'مَدْرَسَةُ دَارِ السَّلَامِ بَاتُوْ كِيْسِيْل';
+        document.getElementById('in-school-id').value = 'MADRASAH DARUSSALAM BATU KESSEL';
+        document.getElementById('in-no').value = 'No. 015/MD-DBK/VI/2026';
+        document.getElementById('in-open').value = 'Yang bertanda tangan di bawah ini, Kepala Madrasah Darussalam Batu Kessel, menerangkan bahwa:';
+        document.getElementById('in-jab2').value = 'Kepala Madrasah';
+      } else {
+        page.classList.add('tema-ra');
+        document.getElementById('in-school-ar').value = 'رَوْضَةُ الْأَطْفَالِ دَارِ السَّلَامِ بَاتُوْ كِيْسِيْل';
+        document.getElementById('in-school-id').value = 'TPA RAUDLATUL ATFAL DARUSSALAM BATU KESSEL';
+        document.getElementById('in-no').value = 'No. 015/TPA-DBK/VI/2026';
+        document.getElementById('in-open').value = 'Yang bertanda tangan di bawah ini, Kepala TPA Raudlatul Atfal Darussalam Batu Kessel, menerangkan bahwa:';
+        document.getElementById('in-jab2').value = 'Kepala TPA';
+      }
+      updateIjazah();
+    }
+
+    function updateIjazah() {
+      const map = [
+        ['in-school-ar', 'out-school-ar'],
+        ['in-school-id', 'out-school-id'],
+        ['in-addr', 'out-addr'],
+        ['in-no', 'out-no'],
+        ['in-open', 'out-open'],
+        ['in-nama', 'out-nama'],
+        ['in-ttl', 'out-ttl'],
+        ['in-ortu', 'out-ortu'],
+        ['in-nis', 'out-nis'],
+        ['in-status', 'out-status'],
+        ['in-close', 'out-close'],
+        ['in-tgl', 'out-tgl'],
+        ['in-jab1', 'out-jab1'],
+        ['in-jab2', 'out-jab2'],
+        ['in-ttd1', 'out-ttd1'],
+        ['in-ttd2', 'out-ttd2']
+      ];
+      map.forEach(([inp, out]) => {
+        document.getElementById(out).textContent = document.getElementById(inp).value;
+      });
+    }
+
+    function loadImage(e, targetId, hidePlaceholder = false) {
+      const file = e.target.files[0];
+      const img = document.getElementById(targetId);
+      if (!file) { img.style.display = 'none'; return; }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        img.src = ev.target.result;
+        img.style.display = 'block';
+        if (hidePlaceholder) {
+          document.getElementById('photo-placeholder').style.display = 'none';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    updateIjazah();
+  </script>
+</body>
+</html>
