@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pembuat Ijazah - Darussalam Batu Kessel</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Library ringan untuk baca Excel (.xlsx/.xls/.csv) & Word (.docx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -35,7 +38,7 @@
     }
     .layout {
       display: grid;
-      grid-template-columns: 370px 1fr;
+      grid-template-columns: 380px 1fr;
       gap: 18px;
       padding: 18px;
       max-width: 1460px;
@@ -51,12 +54,13 @@
       overflow-y: auto;
     }
     .panel h2 {
-      margin: 0 0 10px;
-      font-size: 14px;
+      margin: 12px 0 10px;
+      font-size: 13.5px;
       color: #14532d;
       border-bottom: 2px solid #dcfce7;
       padding-bottom: 5px;
     }
+    .panel h2:first-child { margin-top: 0; }
     .field { margin-bottom: 9px; }
     .field label {
       display: block;
@@ -96,9 +100,9 @@
     .btn {
       border: none;
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       font-weight: 700;
-      font-size: 12.5px;
+      font-size: 12px;
       cursor: pointer;
       color: #fff;
       width: 100%;
@@ -106,6 +110,21 @@
     }
     .btn-print { background: #15803d; }
     .btn-reset { background: #475569; }
+    .btn-tpl { background: #0369a1; padding: 7px 10px; font-size: 11.5px; }
+    .btn-nav { background: #166534; padding: 7px 10px; font-size: 11.5px; }
+    .import-box {
+      background: #f0fdf4;
+      border: 1.5px dashed #16a34a;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .import-status {
+      font-size: 11px;
+      color: #166534;
+      margin-top: 5px;
+      font-weight: 600;
+    }
 
     /* AREA KERTAS IJAZAH A4 PORTRAIT */
     .paper-wrap {
@@ -406,6 +425,27 @@
   <div class="layout">
     <!-- PANEL EDIT -->
     <div class="panel">
+      <h2>📂 0. Impor Data Santri (Excel / Word)</h2>
+      <div class="import-box">
+        <div class="field" style="margin-bottom:6px;">
+          <label>Upload File Excel (.xlsx/.xls/.csv) atau Word (.docx)</label>
+          <input id="in-import" type="file" accept=".xlsx,.xls,.csv,.docx" onchange="imporData(event)">
+        </div>
+        <button type="button" class="btn btn-tpl" onclick="unduhTemplateExcel()">⬇️ Unduh Format Excel Madrasah</button>
+        <div id="import-status" class="import-status">Khusus data madrasah (mandiri, tidak terhubung data SD). Tetap bisa input manual di bawah.</div>
+
+        <div id="siswa-picker-wrap" style="display:none; margin-top:8px;">
+          <div class="field" style="margin-bottom:4px;">
+            <label>Pilih Santri / Siswa dari File:</label>
+            <select id="sel-siswa" onchange="pilihSiswa(this.value)"></select>
+          </div>
+          <div class="row-2">
+            <button type="button" class="btn btn-nav" style="margin-top:0;" onclick="geserSiswa(-1)">◀ Sebelumnya</button>
+            <button type="button" class="btn btn-nav" style="margin-top:0;" onclick="geserSiswa(1)">Berikutnya ▶</button>
+          </div>
+        </div>
+      </div>
+
       <h2>1. Pilih Lembaga & Kop</h2>
       <div class="field">
         <label>Pilih Lembaga (Otomatis Ubah Bingkai & Kop)</label>
@@ -416,7 +456,7 @@
       </div>
       <div class="field">
         <label>Nama Sekolah (Tulisan Arab)</label>
-        <input id="in-school-ar" type="text" value="مَدْرَسَةُ دَارِ السَّلَامِ" oninput="updateIjazah()">
+        <input id="in-school-ar" type="text" value="مَدْرَسَةُ دَارُ السَّلَامِ" oninput="updateIjazah()">
       </div>
       <div class="field">
         <label>Nama Sekolah (Latin)</label>
@@ -434,7 +474,7 @@
         </div>
       </div>
 
-      <h2>2. Data Ijazah & Santri / Siswa</h2>
+      <h2>2. Data Ijazah & Santri / Siswa (Bisa Manual)</h2>
       <div class="field">
         <label>Nomor Ijazah</label>
         <input id="in-no" type="text" value="No. 015/MD-DBK/VI/2026" oninput="updateIjazah()">
@@ -523,7 +563,7 @@
                   <!-- LOGO PALING ATAS, DI ATAS BISMILLAH -->
                   <img id="out-logo" class="logo-preview" alt="Logo Lembaga">
                   <p class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
-                  <h2 class="school-ar" id="out-school-ar">مَدْرَسَةُ دَارِ السَّلَامِ</h2>
+                  <h2 class="school-ar" id="out-school-ar">مَدْرَسَةُ دَارُ السَّلَامِ</h2>
                   <p class="school-id" id="out-school-id">MADRASAH DARUSSALAM BATU KESSEL</p>
                   <p class="school-addr" id="out-addr">Dsn. Batu Kessel, Ds. Bandang Laok, Kec. Kokop, Kab. Bangkalan</p>
                 </div>
@@ -595,20 +635,22 @@
   </div>
 
   <script>
+    let dataSantri = [];
+
     function gantiLembaga() {
       const jenis = document.getElementById('in-lembaga').value;
       const page = document.getElementById('ijazah-page');
 
       if (jenis === 'md') {
         page.classList.remove('tema-ra');
-        document.getElementById('in-school-ar').value = 'مَدْرَسَةُ دَارِ السَّلَامِ';
+        document.getElementById('in-school-ar').value = 'مَدْرَسَةُ دَارُ السَّلَامِ';
         document.getElementById('in-school-id').value = 'MADRASAH DARUSSALAM BATU KESSEL';
         document.getElementById('in-no').value = 'No. 015/MD-DBK/VI/2026';
         document.getElementById('in-open').value = 'Yang bertanda tangan di bawah ini, Kepala Madrasah Darussalam Batu Kessel, menerangkan bahwa:';
         document.getElementById('in-jab2').value = 'Kepala Madrasah';
       } else {
         page.classList.add('tema-ra');
-        document.getElementById('in-school-ar').value = 'رَوْضَةُ الْأَطْفَالِ دَارِ السَّلَامِ';
+        document.getElementById('in-school-ar').value = 'رَوْضَةُ الْأَطْفَالِ دَارُ السَّلَامِ';
         document.getElementById('in-school-id').value = 'TPA RAUDLATUL ATFAL DARUSSALAM BATU KESSEL';
         document.getElementById('in-no').value = 'No. 015/TPA-DBK/VI/2026';
         document.getElementById('in-open').value = 'Yang bertanda tangan di bawah ini, Kepala TPA Raudlatul Atfal Darussalam Batu Kessel, menerangkan bahwa:';
@@ -663,6 +705,151 @@
       img.style.display = 'none';
       if (showPlaceholder) {
         document.getElementById('photo-placeholder').style.display = 'block';
+      }
+    }
+
+    // === FITUR IMPOR EXCEL & WORD (MANDIRI, TIDAK TERHUBUNG DATA SD) ===
+    function unduhTemplateExcel() {
+      const ws = XLSX.utils.json_to_sheet([
+        {
+          "Nomor Ijazah": "No. 001/MD-DBK/VI/2026",
+          "Nama Lengkap": "AHMAD FAUZI",
+          "Tempat Tanggal Lahir": "Bangkalan, 12 Mei 2014",
+          "Nama Orang Tua": "H. Abdurrahman",
+          "No Induk": "2026001",
+          "Status": "LULUS"
+        },
+        {
+          "Nomor Ijazah": "No. 002/MD-DBK/VI/2026",
+          "Nama Lengkap": "SITI AMINAH",
+          "Tempat Tanggal Lahir": "Bangkalan, 24 Agustus 2014",
+          "Nama Orang Tua": "H. Sulaiman",
+          "No Induk": "2026002",
+          "Status": "LULUS"
+        }
+      ]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Data Santri");
+      XLSX.writeFile(wb, "Template_Ijazah_Madrasah_Darussalam.xlsx");
+    }
+
+    function cariNilai(row, keywords) {
+      const keys = Object.keys(row);
+      for (const kw of keywords) {
+        const found = keys.find(k => k.toLowerCase().includes(kw));
+        if (found && row[found] !== undefined && row[found] !== null) {
+          return String(row[found]).trim();
+        }
+      }
+      return '';
+    }
+
+    function tampilkanDaftarSantri() {
+      const wrap = document.getElementById('siswa-picker-wrap');
+      const sel = document.getElementById('sel-siswa');
+      const status = document.getElementById('import-status');
+      if (dataSantri.length === 0) {
+        wrap.style.display = 'none';
+        status.textContent = 'Tidak ada data santri yang terbaca. Pastikan format kolom sesuai template.';
+        return;
+      }
+      sel.innerHTML = '';
+      dataSantri.forEach((s, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `${i + 1}. ${s.nama || '(Tanpa Nama)'}`;
+        sel.appendChild(opt);
+      });
+      wrap.style.display = 'block';
+      status.textContent = `✅ Berhasil memuat ${dataSantri.length} data santri dari file.`;
+      pilihSiswa(0);
+    }
+
+    function pilihSiswa(idx) {
+      const s = dataSantri[Number(idx)];
+      if (!s) return;
+      if (s.no) document.getElementById('in-no').value = s.no;
+      if (s.nama) document.getElementById('in-nama').value = s.nama;
+      if (s.ttl) document.getElementById('in-ttl').value = s.ttl;
+      if (s.ortu) document.getElementById('in-ortu').value = s.ortu;
+      if (s.nis) document.getElementById('in-nis').value = s.nis;
+      if (s.status) document.getElementById('in-status').value = s.status;
+      updateIjazah();
+    }
+
+    function geserSiswa(step) {
+      if (dataSantri.length === 0) return;
+      const sel = document.getElementById('sel-siswa');
+      let next = Number(sel.value) + step;
+      if (next < 0) next = dataSantri.length - 1;
+      if (next >= dataSantri.length) next = 0;
+      sel.value = next;
+      pilihSiswa(next);
+    }
+
+    function imporData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      const status = document.getElementById('import-status');
+      status.textContent = '⏳ Membaca file...';
+
+      if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+            dataSantri = rows.map(r => ({
+              no: cariNilai(r, ['nomor', 'no ijazah', 'no.']),
+              nama: cariNilai(r, ['nama lengkap', 'nama santri', 'nama siswa', 'nama']),
+              ttl: cariNilai(r, ['tempat', 'ttl', 'lahir']),
+              ortu: cariNilai(r, ['orang tua', 'ortu', 'wali', 'ayah']),
+              nis: cariNilai(r, ['induk', 'nis', 'nisn']),
+              status: cariNilai(r, ['status', 'ket', 'lulus']) || 'LULUS'
+            })).filter(s => s.nama);
+            tampilkanDaftarSantri();
+          } catch (err) {
+            status.textContent = 'Gagal membaca Excel: ' + err.message;
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      } else if (ext === 'docx') {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          mammoth.convertToHtml({ arrayBuffer: ev.target.result })
+            .then(result => {
+              const div = document.createElement('div');
+              div.innerHTML = result.value;
+              const trs = Array.from(div.querySelectorAll('table tr'));
+              if (trs.length > 1) {
+                const headers = Array.from(trs[0].querySelectorAll('th, td')).map(c => c.textContent.trim().toLowerCase());
+                dataSantri = trs.slice(1).map(tr => {
+                  const cells = Array.from(tr.querySelectorAll('td, th')).map(c => c.textContent.trim());
+                  const obj = {};
+                  headers.forEach((h, i) => obj[h] = cells[i] || '');
+                  return {
+                    no: cariNilai(obj, ['nomor', 'no ijazah', 'no.']),
+                    nama: cariNilai(obj, ['nama lengkap', 'nama santri', 'nama siswa', 'nama']),
+                    ttl: cariNilai(obj, ['tempat', 'ttl', 'lahir']),
+                    ortu: cariNilai(obj, ['orang tua', 'ortu', 'wali', 'ayah']),
+                    nis: cariNilai(obj, ['induk', 'nis', 'nisn']),
+                    status: cariNilai(obj, ['status', 'ket', 'lulus']) || 'LULUS'
+                  };
+                }).filter(s => s.nama);
+                tampilkanDaftarSantri();
+              } else {
+                status.textContent = 'Di file Word tidak ditemukan tabel data santri. Gunakan tabel atau file Excel.';
+              }
+            })
+            .catch(err => {
+              status.textContent = 'Gagal membaca Word: ' + err.message;
+            });
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        status.textContent = 'Format tidak didukung. Gunakan .xlsx, .xls, .csv, atau .docx.';
       }
     }
 
