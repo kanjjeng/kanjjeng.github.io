@@ -222,6 +222,11 @@
       gap: 8px;
       align-items: center;
     }
+    .divider {
+      border: none;
+      border-top: 1px dashed var(--border);
+      margin: 14px 0;
+    }
   </style>
 </head>
 <body>
@@ -339,35 +344,56 @@
       <div class="check-row">
         <input type="checkbox" id="lockFace" checked />
         <label for="lockFace" style="margin:0; font-weight:500; cursor:pointer;">
-          Aktifkan Pengunci Wajah (wajah 100% identik dengan foto referensi, gerakan halus &amp; tidak kaku)
+          Aktifkan Pengunci Wajah &amp; Tubuh (identik dengan foto/sheet referensi, gerakan halus &amp; tidak kaku)
         </label>
       </div>
     </div>
 
-    <!-- 2. Karakter -->
+    <!-- 2. Karakter + Pilihan Pria/Wanita -->
     <div class="card">
-      <h2>2. Data Karakter (Agar Konsisten di Semua Adegan)</h2>
-      <div class="grid">
+      <h2>2. Data Karakter (Otomatis Dipakai di Foto Sheet &amp; Video)</h2>
+      <div class="grid-3">
+        <div>
+          <label for="char1Gender">Jenis Kelamin Karakter Utama</label>
+          <select id="char1Gender">
+            <option value="wanita">Wanita (Perempuan)</option>
+            <option value="pria">Pria (Laki-laki)</option>
+            <option value="sesuai">Sesuai Foto Referensi</option>
+          </select>
+        </div>
         <div>
           <label for="charName">Nama &amp; Ciri Karakter Utama</label>
-          <input id="charName" type="text" placeholder="Contoh: Jihoon, pria muda tampan berwajah lembut" />
+          <input id="charName" type="text" placeholder="Contoh: Mei Lin, wajah tegas dan anggun" />
         </div>
         <div>
           <label for="charOutfit">Pakaian / Kostum Tetap</label>
-          <input id="charOutfit" type="text" placeholder="Contoh: mantel panjang cokelat muda dan syal rajut" />
+          <input id="charOutfit" type="text" placeholder="Contoh: hanfu putih-merah bersulam emas" />
         </div>
       </div>
-      <div style="margin-top:12px;">
-        <label for="char2">Karakter Pendamping / Lawan (Opsional)</label>
-        <input id="char2" type="text" placeholder="Contoh: wanita muda memegang payung bening" />
+
+      <hr class="divider" />
+
+      <div class="grid-3">
+        <div>
+          <label for="char2Gender">Jenis Kelamin Karakter 2</label>
+          <select id="char2Gender">
+            <option value="pria">Pria (Laki-laki)</option>
+            <option value="wanita">Wanita (Perempuan)</option>
+            <option value="sesuai">Sesuai Foto Referensi</option>
+          </select>
+        </div>
+        <div style="grid-column: span 2;">
+          <label for="char2">Karakter Pendamping / Lawan (Opsional)</label>
+          <input id="char2" type="text" placeholder="Contoh: pendekar pria berjubah hitam membawa pedang" />
+        </div>
       </div>
     </div>
 
-    <!-- 2B. Pembuat Prompt Foto Sheet Referensi -->
+    <!-- 2B. Pembuat Prompt Foto Sheet Referensi (Tanpa Dialog) -->
     <div class="card card-sheet">
-      <h2>📸 2B. Pembuat Prompt Foto Sheet Referensi (Karakter &amp; Lokasi)</h2>
+      <h2>📸 2B. Pembuat Prompt Foto Sheet Referensi (Khusus Foto — Tanpa Dialog)</h2>
       <p class="hint" style="margin-top:0; margin-bottom:10px;">
-        Buat foto referensi dulu di <strong>Flow AI / Nano Banana / Gemini Image</strong> menggunakan prompt di bawah ini sebelum membuat video, agar wajah, bentuk tubuh, kostum, dan lokasi tetap konsisten di semua adegan.
+        Foto sheet tidak memakai dialog—khusus mengunci <strong>wajah asli, bentuk tubuh, gender, kostum, dan lokasi</strong>. Buat di <strong>Flow AI / Nano Banana / Gemini Image</strong> terlebih dahulu sebelum membuat video.
       </p>
       <div class="grid">
         <div>
@@ -394,19 +420,19 @@
       <div id="sheetResultList" style="margin-top:14px;"></div>
     </div>
 
-    <!-- 3. Mode Manual Adegan -->
+    <!-- 3. Mode Manual Adegan & Dialog Video -->
     <div class="card">
-      <h2>3. Adegan &amp; Dialog Manual (1 baris = 1 adegan)</h2>
+      <h2>3. Adegan &amp; Dialog Video Manual (1 baris = 1 adegan)</h2>
       <div style="margin-bottom:10px;">
         <label for="scenes">Aksi / Kejadian per Adegan (Bahasa Indonesia)</label>
         <textarea id="scenes" rows="5" placeholder="Tulis 1 adegan per baris, atau gunakan tombol AI di atas agar otomatis terisi."></textarea>
       </div>
       <div>
-        <label for="dialogues">Dialog per Adegan (Opsional — sesuaikan urutan baris)</label>
+        <label for="dialogues">Dialog Video per Adegan (Khusus Video — sesuaikan urutan baris)</label>
         <textarea id="dialogues" rows="3" placeholder="Tulis dialog singkat per baris (sekitar 12–18 kata agar pas 8 detik)."></textarea>
       </div>
       <div class="btn-row">
-        <button class="btn-primary" onclick="generatePrompts()">⚡ Buat Prompt Manual</button>
+        <button class="btn-primary" onclick="generatePrompts()">⚡ Buat Prompt Video Manual</button>
         <button class="btn-outline" onclick="loadExample()">✨ Isi Contoh Sesuai Genre</button>
         <button class="btn-outline" onclick="clearAll()">🗑️ Kosongkan</button>
       </div>
@@ -422,21 +448,29 @@
     </div>
 
     <footer>
-      Alur terbaik: Buat dulu foto <strong>Reference Sheet</strong> (bagian 2B) → unggah foto sheet tersebut ke <strong>Google Flow AI</strong> → tempel <strong>Prompt Video (EN)</strong> per adegan.
+      Alur terbaik: Pilih <strong>Pria/Wanita</strong> di bagian 2 → buat foto <strong>Reference Sheet</strong> (bagian 2B, tanpa dialog) → unggah foto sheet tersebut ke <strong>Google Flow AI</strong> → tempel <strong>Prompt Video (EN)</strong> yang sudah ada dialognya.
     </footer>
   </div>
 
   <div class="toast" id="toast">Berhasil disalin!</div>
 
   <script>
+    const GENDER_MAP = {
+      wanita: { en: "woman / female", id: "wanita" },
+      pria: { en: "man / male", id: "pria" },
+      sesuai: { en: "person matching the uploaded reference photo", id: "sesuai foto referensi" }
+    };
+
     const GENRE_STYLES = {
       wuxia: {
         label: "Drama Cina / Wuxia & Xianxia",
         en: "cinematic Chinese historical wuxia drama style, authentic hanfu textures, flowing fabric, epic film look, ultra detailed 4k, smooth natural motion",
         id: "gaya drama kolosal Cina/wuxia sinematik, detail hanfu autentik, kain berkibar halus, kualitas film 4K, gerakan alami",
         exLoc: "halaman istana kuno di atas awan berkabut",
-        exChar: "pendekar wanita muda berwajah tegas dan anggun",
+        exGender1: "wanita",
+        exChar: "pendekar muda berwajah tegas dan anggun",
         exOutfit: "hanfu putih-merah bersulam emas dengan jepit rambut giok",
+        exGender2: "pria",
         exChar2: "pendekar lawan berjubah hitam di kejauhan",
         exScenes: [
           "Berdiri tenang di gerbang istana kuno sambil memegang pedang, angin mengibarkan jubahnya.",
@@ -454,8 +488,10 @@
         en: "cinematic Korean drama (K-drama) aesthetic, soft dreamy bokeh, Seoul street or cozy cafe ambiance, gentle romantic lighting, natural emotional acting, shallow depth of field, 4k, smooth camera movement",
         id: "gaya drama Korea (K-Drama) sinematik, bokeh lembut, suasana jalanan Seoul atau kafe hangat, pencahayaan romantis natural, akting emosional alami, 4K",
         exLoc: "trotoar jalanan kota Seoul di musim gugur dengan lampu kafe hangat dan daun berguguran",
+        exGender1: "pria",
         exChar: "pria muda berwajah lembut dan penuh perhatian",
         exOutfit: "mantel panjang warna krem, sweater rajut hitam, dan syal tipis",
+        exGender2: "wanita",
         exChar2: "wanita muda berwajah sendu mengenakan jaket pastel sambil memegang payung bening",
         exScenes: [
           "Berdiri di bawah lampu jalan saat gerimis turun, menatap seseorang yang datang dari kejauhan.",
@@ -473,8 +509,10 @@
         en: "vibrant cinematic Indian Bollywood drama style, rich colorful fabrics, ornate traditional jewelry and architecture, dramatic expressive emotions, golden warm lighting, slight slow-motion glamour, 4k",
         id: "gaya drama India (Bollywood) yang megah dan penuh warna, kain tradisional kaya detail, arsitektur klasik mewah, ekspresi dramatis emosional, cahaya keemasan 4K",
         exLoc: "halaman istana klasik India yang megah dengan pilar berukir dan kelopak bunga berjatuhan",
+        exGender1: "wanita",
         exChar: "wanita muda anggun dengan tatapan mata ekspresif dan berwibawa",
         exOutfit: "sari sutra merah marun bersulam emas dengan perhiasan tradisional India",
+        exGender2: "pria",
         exChar2: "pria gagah mengenakan sherwani krem-emas yang berdiri menatap dari balkon",
         exScenes: [
           "Menoleh perlahan ke arah kamera dengan kain sari berkibar halus ditiup angin senja.",
@@ -492,8 +530,10 @@
         en: "realistic modern Indonesian TV drama (FTV / sinetron) cinema style, authentic everyday Indonesian neighborhood and home setting, natural emotional facial expressions, warm daylight, smooth steady camera movement, 4k",
         id: "gaya drama Indonesia (FTV / sinetron) realistis, latar rumah dan lingkungan khas Indonesia yang autentik, ekspresi wajah emosional alami, pencahayaan hangat 4K",
         exLoc: "teras rumah keluarga Indonesia yang asri saat sore hari dengan tanaman hijau",
+        exGender1: "wanita",
         exChar: "wanita muda Indonesia berwajah tulus dan penuh emosi",
         exOutfit: "blus kasual warna biru lembut yang rapi dan natural",
+        exGender2: "pria",
         exChar2: "pria muda Indonesia mengenakan kemeja lengan panjang digulung",
         exScenes: [
           "Duduk di kursi teras sambil menatap jalanan dengan ekspresi gelisah menunggu seseorang.",
@@ -511,8 +551,10 @@
         en: "classic Indonesian martial arts silat cinema style, traditional Nusantara warrior aesthetic, lush tropical forest environment, cinematic 4k, smooth fluid movement",
         id: "gaya film silat Nusantara klasik, estetika pendekar tradisional, latar hutan tropis rindang, sinematik 4K, gerakan luwes dan halus",
         exLoc: "pelataran padepokan di tengah hutan bambu berkabut",
-        exChar: "pendekar pria gagah berwajah kharismatik",
+        exGender1: "pria",
+        exChar: "pendekar gagah berwajah kharismatik",
         exOutfit: "baju pangsi hitam dengan ikat kepala batik dan sabuk kain merah",
+        exGender2: "pria",
         exChar2: "musuh berpakaian gelap bersenjata golok",
         exScenes: [
           "Mengambil kuda-kuda silat dengan tenang di bawah pepohonan bambu yang bergoyang.",
@@ -530,8 +572,10 @@
         en: "high-end 3D donghua animation style, smooth non-stiff 3D character rendering, Unreal Engine 5 look, vivid lighting, cinematic depth of field, 4k",
         id: "gaya animasi 3D donghua berkualitas tinggi, render karakter 3D halus dan tidak kaku, pencahayaan tajam, sinematik 4K",
         exLoc: "tebing pegunungan magis dengan air terjun bercahaya",
+        exGender1: "pria",
         exChar: "kesatria muda dengan mata bercahaya penuh tekad",
         exOutfit: "jubah fantasi biru-perak dengan pelindung bahu berukir",
+        exGender2: "sesuai",
         exChar2: "naga energi berwarna emas yang melayang di langit",
         exScenes: [
           "Menatap cakrawala dari puncak tebing dengan rambut tertiup angin kencang.",
@@ -549,8 +593,10 @@
         en: "expressive 3D Pixar-style animated comedy, exaggerated funny facial expressions, playful slapstick timing, smooth non-stiff 3D rendering, bright vivid colors, 4k",
         id: "gaya komedi animasi 3D ala Pixar, ekspresi wajah lucu dan ekspresif, gerakan slapstick lincah dan tidak kaku, warna cerah 4K",
         exLoc: "halaman rumah kampung yang ramai dengan warung kopi kecil",
+        exGender1: "pria",
         exChar: "pria kocak dengan ekspresi panik dan mata melotot lucu",
         exOutfit: "kaos santai warna cerah, sarung dililit tinggi, dan sandal jepit",
+        exGender2: "pria",
         exChar2: "teman jahil yang tertawa terbahak-bahak di belakang",
         exScenes: [
           "Berjalan percaya diri sambil membawa nampan penuh gelas teh, lalu terpeleset kulit pisang.",
@@ -568,8 +614,10 @@
         en: "colorful charming 3D kids cartoon animation style, cute friendly character proportions, clean smooth motion, cheerful atmosphere, soft global illumination, 4k",
         id: "gaya kartun animasi anak 3D penuh warna, karakter lucu dan ramah, gerakan halus, suasana ceria 4K",
         exLoc: "taman bermain hijau cerah dengan pepohonan dan pelangi",
+        exGender1: "sesuai",
         exChar: "anak kecil ceria dengan senyum lebar dan mata berbinar",
         exOutfit: "kaos kuning cerah, celana pendek biru, dan ransel kecil",
+        exGender2: "sesuai",
         exChar2: "kucing oranye lucu yang melompat di sampingnya",
         exScenes: [
           "Berlari riang di taman sambil melambaikan tangan ke arah kamera.",
@@ -587,8 +635,10 @@
         en: "high-energy pro wrestling arena broadcast style, dramatic spotlights, roaring crowd, sparks and confetti, smooth dynamic action, cinematic 4k",
         id: "gaya siaran gulat profesional di ring, lampu sorot dramatis, penonton bersorak, percikan kembang api dan konfeti, sinematik 4K",
         exLoc: "ring gulat megah dengan lampu sorot stadion dan penonton penuh",
+        exGender1: "pria",
         exChar: "pegulat gagah berotot dengan ekspresi penuh kemenangan",
         exOutfit: "celana gulat hitam-emas dan sabuk juara di bahu",
+        exGender2: "pria",
         exChar2: "lawan terjatuh di kanvas dan wasit menghitung",
         exScenes: [
           "Melompat dari tali ring dengan gerakan dramatis dan lampu sorot mengikuti.",
@@ -606,8 +656,10 @@
         en: "realistic heartwarming Indonesian pesantren documentary drama style, natural warm atmosphere, respectful dignified tone, cinematic 4k, smooth natural motion",
         id: "gaya drama dokumenter pesantren Indonesia yang hangat dan realistis, suasana penuh hormat, sinematik 4K, gerakan alami",
         exLoc: "halaman depan masjid pesantren yang sejuk di pagi hari",
-        exChar: "dua santri muda ramah berwajah berseri",
+        exGender1: "pria",
+        exChar: "santri muda ramah berwajah berseri",
         exOutfit: "baju koko putih bersih, sarung rapi, dan peci hitam",
+        exGender2: "pria",
         exChar2: "ustaz pembimbing tersenyum bijak di latar belakang",
         exScenes: [
           "Berjalan bersama sambil membawa mushaf Al-Qur'an menuju serambi masjid.",
@@ -625,8 +677,10 @@
         en: "modern realistic cinema drama style, natural facial expressions, shallow depth of field, authentic everyday lighting, 4k, smooth camera movement",
         id: "gaya drama film modern realistis, ekspresi wajah alami, latar agak blur (depth of field), pencahayaan natural, 4K",
         exLoc: "ruang tamu rumah modern yang hangat saat sore hari",
+        exGender1: "wanita",
         exChar: "wanita muda berwajah lembut penuh emosi",
         exOutfit: "kemeja pastel rapi dengan riasan wajah natural",
+        exGender2: "pria",
         exChar2: "pria dewasa duduk di seberang meja",
         exScenes: [
           "Duduk terdiam di dekat jendela sambil memegang cangkir teh dengan tatapan sendu.",
@@ -644,8 +698,10 @@
         en: "professional Indonesian television studio broadcast style, sleek modern stage lighting, sharp broadcast camera quality, energetic atmosphere, 4k",
         id: "gaya siaran studio TV profesional Indonesia, tata lampu panggung megah, kualitas kamera jernih, suasana meriah 4K",
         exLoc: "studio TV besar dengan layar LED menyala dan tata lampu panggung",
+        exGender1: "pria",
         exChar: "presenter profesional berwajah ceria dan percaya diri",
         exOutfit: "jas modern rapi berwarna biru tua dengan mikrofon klip",
+        exGender2: "sesuai",
         exChar2: "penonton studio bersorak di latar belakang yang agak buram",
         exScenes: [
           "Berdiri tegak menghadap kamera dengan senyum lebar dan gestur tangan terbuka.",
@@ -714,8 +770,10 @@
     function loadExample() {
       const g = GENRE_STYLES[document.getElementById("genre").value];
       document.getElementById("location").value = g.exLoc;
+      document.getElementById("char1Gender").value = g.exGender1 || "wanita";
       document.getElementById("charName").value = g.exChar;
       document.getElementById("charOutfit").value = g.exOutfit;
+      document.getElementById("char2Gender").value = g.exGender2 || "pria";
       document.getElementById("char2").value = g.exChar2;
       document.getElementById("scenes").value = g.exScenes.join("\n");
       document.getElementById("dialogues").value = g.exDialog.join("\n");
@@ -746,44 +804,49 @@
       const sheetExpr = document.getElementById("sheetExpressions").value;
       const lockFace = document.getElementById("lockFace").checked;
 
+      const g1Key = document.getElementById("char1Gender").value;
+      const g2Key = document.getElementById("char2Gender").value;
+      const g1 = GENDER_MAP[g1Key];
+      const g2 = GENDER_MAP[g2Key];
+
       const loc = document.getElementById("location").value.trim() || style.exLoc;
       const charName = document.getElementById("charName").value.trim() || style.exChar;
       const charOutfit = document.getElementById("charOutfit").value.trim() || style.exOutfit;
       const char2 = document.getElementById("char2").value.trim() || style.exChar2;
 
       const faceConsistencyEn = lockFace
-        ? "Maintain 100% consistent facial identity, bone structure, eye shape, and natural skin texture from the uploaded reference photo with zero distortion or AI alteration."
+        ? "Maintain exact consistent facial identity, bone structure, eye shape, and natural skin texture from the uploaded reference photo with no distortion or artificial alteration."
         : "Maintain consistent facial identity and natural skin texture across all views.";
       const faceConsistencyId = lockFace
-        ? "Jaga wajah, struktur tulang, bentuk mata, dan tekstur kulit alami 100% konsisten dengan foto referensi tanpa distorsi."
+        ? "Jaga keaslian wajah, struktur tulang, bentuk mata, dan tekstur kulit alami sesuai foto referensi tanpa distorsi."
         : "Jaga konsistensi wajah dan tekstur kulit alami di semua sudut pandang.";
 
       const sheets = [];
 
       if (mode === "char1" || mode === "all") {
         sheets.push({
-          title: "Character Reference Sheet — Karakter Utama",
-          badge: "Karakter 1",
-          en: `Master character reference sheet for ${style.label}, landscape 16:9 layout. Character: ${charName}, wearing ${charOutfit}. Arranged cleanly in one frame: full-body front view, full-body side profile view, full-body back view, head-and-shoulders close-up portrait, and ${sheetExpr}. ${sheetBg}. ${faceConsistencyEn} Keep exact body proportions, height, and outfit details identical across every angle. Ultra-realistic cinematic photography style, sharp focus, 8k.`,
-          id: `Foto sheet referensi karakter utama (${style.label}), tata letak landscape 16:9.\nKarakter: ${charName}, mengenakan ${charOutfit}.\nIsi dalam 1 gambar: tampak depan full body, tampak samping full body, tampak belakang full body, close-up wajah, serta ekspresi wajah sesuai pilihan.\nLatar studio bersih dan pencahayaan lembut. ${faceConsistencyId} Proporsi tubuh dan detail kostum dijaga tetap sama di semua sudut.`
+          title: `Character Reference Sheet — Karakter Utama (${g1.id})`,
+          badge: "Karakter 1 • Foto",
+          en: `Master character reference sheet for ${style.label}, landscape 16:9 layout, no text or dialogue. Subject (${g1.en}): ${charName}, wearing ${charOutfit}. Arranged cleanly in one frame: full-body front view, full-body side profile view, full-body back view, head-and-shoulders close-up portrait, and ${sheetExpr}. ${sheetBg}. ${faceConsistencyEn} Keep exact body proportions, height, and outfit details identical across every angle. Ultra-realistic cinematic photography style, sharp focus, 8k.`,
+          id: `Foto sheet referensi karakter utama (${g1.id} — ${style.label}), tata letak landscape 16:9, tanpa dialog.\nKarakter: ${charName}, mengenakan ${charOutfit}.\nIsi dalam 1 gambar: tampak depan full body, tampak samping full body, tampak belakang full body, close-up wajah, serta ekspresi wajah sesuai pilihan.\nLatar studio bersih dan pencahayaan lembut. ${faceConsistencyId} Proporsi tubuh dan detail kostum dijaga tetap sama di semua sudut.`
         });
       }
 
       if (mode === "char2" || mode === "all") {
         sheets.push({
-          title: "Character Reference Sheet — Karakter 2 / Pendamping",
-          badge: "Karakter 2",
-          en: `Master character reference sheet for ${style.label}, landscape 16:9 layout. Secondary character: ${char2}. Arranged cleanly in one frame: full-body front view, full-body side profile view, full-body back view, head-and-shoulders close-up portrait, and ${sheetExpr}. ${sheetBg}. ${faceConsistencyEn} Keep exact body proportions, height, and outfit details identical across every angle. Ultra-realistic cinematic photography style, sharp focus, 8k.`,
-          id: `Foto sheet referensi karakter kedua/pendamping (${style.label}), tata letak landscape 16:9.\nKarakter 2: ${char2}.\nIsi dalam 1 gambar: tampak depan full body, tampak samping, tampak belakang, close-up wajah, serta ekspresi wajah sesuai pilihan.\nGunakan sheet terpisah dari Karakter 1 agar wajah dan kostum tidak tertukar.`
+          title: `Character Reference Sheet — Karakter 2 (${g2.id})`,
+          badge: "Karakter 2 • Foto",
+          en: `Master character reference sheet for ${style.label}, landscape 16:9 layout, no text or dialogue. Secondary subject (${g2.en}): ${char2}. Arranged cleanly in one frame: full-body front view, full-body side profile view, full-body back view, head-and-shoulders close-up portrait, and ${sheetExpr}. ${sheetBg}. ${faceConsistencyEn} Keep exact body proportions, height, and outfit details identical across every angle. Ultra-realistic cinematic photography style, sharp focus, 8k.`,
+          id: `Foto sheet referensi karakter kedua/pendamping (${g2.id} — ${style.label}), tata letak landscape 16:9, tanpa dialog.\nKarakter 2: ${char2}.\nIsi dalam 1 gambar: tampak depan full body, tampak samping, tampak belakang, close-up wajah, serta ekspresi wajah sesuai pilihan.\nGunakan sheet terpisah dari Karakter 1 agar wajah dan kostum tidak tertukar.`
         });
       }
 
       if (mode === "location" || mode === "all") {
         sheets.push({
           title: "Location / Environment Reference Sheet — Latar Tempat",
-          badge: "Lokasi",
-          en: `Master environment and location reference sheet for ${style.label}, landscape 16:9 layout, no people or characters present. Setting: ${loc}. Arranged cleanly in a 2x2 grid showing four consistent camera angles of the exact same place: wide establishing shot, medium eye-level angle, alternate side perspective, and detailed architectural/environmental close-up. ${style.en}, ${moodEn}. Consistent lighting, textures, props, and colors across all panels, 8k.`,
-          id: `Foto sheet referensi lokasi/latar kosong tanpa karakter (${style.label}), tata letak 16:9 (grid 2x2).\nLokasi: ${loc}.\nMenampilkan 4 sudut kamera konsisten dari tempat yang sama: wide shot (keseluruhan), sudut sejajar mata, sudut samping alternatif, dan detail properti/arsitektur.\nPencahayaan: ${moodId}.`
+          badge: "Lokasi • Foto",
+          en: `Master environment and location reference sheet for ${style.label}, landscape 16:9 layout, no people, no characters, no dialogue. Setting: ${loc}. Arranged cleanly in a 2x2 grid showing four consistent camera angles of the exact same place: wide establishing shot, medium eye-level angle, alternate side perspective, and detailed architectural/environmental close-up. ${style.en}, ${moodEn}. Consistent lighting, textures, props, and colors across all panels, 8k.`,
+          id: `Foto sheet referensi lokasi/latar kosong tanpa karakter dan tanpa dialog (${style.label}), tata letak 16:9 (grid 2x2).\nLokasi: ${loc}.\nMenampilkan 4 sudut kamera konsisten dari tempat yang sama: wide shot (keseluruhan), sudut sejajar mata, sudut samping alternatif, dan detail properti/arsitektur.\nPencahayaan: ${moodId}.`
         });
       }
 
@@ -855,6 +918,9 @@
       const moodId = MOOD_ID[moodEn] || moodEn;
       const lockFace = document.getElementById("lockFace").checked;
 
+      const g1 = GENDER_MAP[document.getElementById("char1Gender").value];
+      const g2 = GENDER_MAP[document.getElementById("char2Gender").value];
+
       const loc = document.getElementById("location").value.trim() || style.exLoc;
       const charName = document.getElementById("charName").value.trim() || "karakter utama";
       const charOutfit = document.getElementById("charOutfit").value.trim();
@@ -871,10 +937,10 @@
       }
 
       const faceLockEn = lockFace
-        ? "Keep face and body proportions 100% identical to the reference sheet/photo, smooth natural facial expression, non-stiff motion."
+        ? "Keep face and body proportions consistent and identical to the reference sheet/photo, smooth natural facial expression, non-stiff motion."
         : "";
       const faceLockId = lockFace
-        ? "Jaga wajah dan bentuk tubuh 100% identik dengan foto/sheet referensi, ekspresi wajah alami, gerakan halus dan tidak kaku."
+        ? "Jaga wajah dan bentuk tubuh tetap konsisten sesuai foto/sheet referensi, ekspresi wajah alami, gerakan halus dan tidak kaku."
         : "";
 
       const items = sceneLines.map((scene, i) => {
@@ -882,8 +948,8 @@
         return {
           en: [
             `[${style.label} | Aspect Ratio: ${ratio} | Duration: ${duration}]`,
-            `Main character: ${charName}${charOutfit ? `, wearing ${charOutfit}` : ""}.`,
-            char2 ? `Other character: ${char2}.` : "",
+            `Main character (${g1.en}): ${charName}${charOutfit ? `, wearing ${charOutfit}` : ""}.`,
+            char2 ? `Other character (${g2.en}): ${char2}.` : "",
             `Setting: ${loc}.`,
             `Action: ${scene}`,
             dialog ? `Spoken dialogue (Indonesian): "${dialog}"` : "",
@@ -892,8 +958,8 @@
           ].filter(Boolean).join(" "),
           id: [
             `[${style.label} | Rasio: ${ratio} | Durasi: ${duration}]`,
-            `Karakter utama: ${charName}${charOutfit ? `, mengenakan ${charOutfit}` : ""}.`,
-            char2 ? `Karakter pendamping/lawan: ${char2}.` : "",
+            `Karakter utama (${g1.id}): ${charName}${charOutfit ? `, mengenakan ${charOutfit}` : ""}.`,
+            char2 ? `Karakter pendamping/lawan (${g2.id}): ${char2}.` : "",
             `Lokasi: ${loc}.`,
             `Aksi: ${scene}`,
             dialog ? `Dialog: "${dialog}"` : "",
@@ -929,6 +995,8 @@
       const duration = document.getElementById("duration").value;
       const moodEn = document.getElementById("mood").value;
       const lockFace = document.getElementById("lockFace").checked;
+      const g1 = GENDER_MAP[document.getElementById("char1Gender").value];
+      const g2 = GENDER_MAP[document.getElementById("char2Gender").value];
       const loc = document.getElementById("location").value.trim();
       const charName = document.getElementById("charName").value.trim();
       const charOutfit = document.getElementById("charOutfit").value.trim();
@@ -944,9 +1012,9 @@ Aturan penting:
 - Rasio: ${ratio}. Durasi per adegan: ${duration}.
 - Suasana/pencahayaan: ${moodEn}.
 - Lokasi: ${loc || "tentukan sendiri agar sesuai ide cerita dan konsisten di semua adegan"}.
-- Karakter utama: ${charName || "tentukan sendiri dan jaga konsisten di semua adegan"}. Kostum tetap: ${charOutfit || "tentukan sendiri dan jaga konsisten"}.
-- Karakter lain: ${char2 || "jika relevan dengan cerita, jaga konsisten"}.
-- ${lockFace ? "Wajib tambahkan instruksi konsistensi wajah dan tubuh: 'Keep face and body proportions 100% identical to the reference sheet/photo, smooth natural facial expression, non-stiff motion.'" : ""}
+- Karakter utama (${g1.en}): ${charName || "tentukan sendiri dan jaga konsisten di semua adegan"}. Kostum tetap: ${charOutfit || "tentukan sendiri dan jaga konsisten"}.
+- Karakter lain (${g2.en}): ${char2 || "jika relevan dengan cerita, jaga konsisten"}.
+- ${lockFace ? "Wajib tambahkan instruksi konsistensi wajah dan tubuh: 'Keep face and body proportions consistent and identical to the reference sheet/photo, smooth natural facial expression, non-stiff motion.'" : ""}
 - Dialog berbahasa Indonesia singkat (sekitar 12–18 kata agar pas ${duration}).
 - Balas HANYA JSON valid tanpa teks tambahan atau markdown backticks, dengan format persis:
 {
@@ -957,7 +1025,7 @@ Aturan penting:
     {
       "action_id": "deskripsi aksi adegan bahasa Indonesia",
       "dialogue_id": "dialog singkat bahasa Indonesia (kosongkan jika tanpa dialog)",
-      "prompt_en": "complete detailed English video generation prompt ready for Google Flow AI, including character, outfit, setting, action, camera movement, lighting, style, and Indonesian spoken dialogue in quotes if any",
+      "prompt_en": "complete detailed English video generation prompt ready for Google Flow AI, including character gender, appearance, outfit, setting, action, camera movement, lighting, style, and Indonesian spoken dialogue in quotes if any",
       "translation_id": "terjemahan lengkap dan rapi bahasa Indonesia dari prompt_en"
     }
   ]
