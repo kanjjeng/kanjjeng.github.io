@@ -708,7 +708,7 @@
       }
     }
 
-    // === FITUR IMPOR EXCEL & WORD (MANDIRI, TIDAK TERHUBUNG DATA SD) ===
+    // === FITUR IMPOR EXCEL & WORD (PINTAR, MANDIRI, TIDAK TERHUBUNG DATA SD) ===
     function unduhTemplateExcel() {
       const ws = XLSX.utils.json_to_sheet([
         {
@@ -737,7 +737,7 @@
       const keys = Object.keys(row);
       for (const kw of keywords) {
         const found = keys.find(k => k.toLowerCase().includes(kw));
-        if (found && row[found] !== undefined && row[found] !== null) {
+        if (found && row[found] !== undefined && row[found] !== null && String(row[found]).trim() !== '') {
           return String(row[found]).trim();
         }
       }
@@ -750,7 +750,7 @@
       const status = document.getElementById('import-status');
       if (dataSantri.length === 0) {
         wrap.style.display = 'none';
-        status.textContent = 'Tidak ada data santri yang terbaca. Pastikan format kolom sesuai template.';
+        status.textContent = 'Tidak ada data santri yang terbaca. Pastikan file berisi kolom Nama.';
         return;
       }
       sel.innerHTML = '';
@@ -800,15 +800,26 @@
           try {
             const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
             const sheet = wb.Sheets[wb.SheetNames[0]];
-            const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
-            dataSantri = rows.map(r => ({
-              no: cariNilai(r, ['nomor', 'no ijazah', 'no.']),
-              nama: cariNilai(r, ['nama lengkap', 'nama santri', 'nama siswa', 'nama']),
-              ttl: cariNilai(r, ['tempat', 'ttl', 'lahir']),
-              ortu: cariNilai(r, ['orang tua', 'ortu', 'wali', 'ayah']),
-              nis: cariNilai(r, ['induk', 'nis', 'nisn']),
-              status: cariNilai(r, ['status', 'ket', 'lulus']) || 'LULUS'
-            })).filter(s => s.nama);
+            // Baca semua baris sebagai array dulu untuk otomatis mencari baris header asli
+            const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            let headerIdx = rawRows.findIndex(r =>
+              r.some(cell => String(cell).toLowerCase().includes('nama'))
+            );
+            if (headerIdx === -1) headerIdx = 0;
+
+            const headers = rawRows[headerIdx].map(h => String(h).trim().toLowerCase());
+            dataSantri = rawRows.slice(headerIdx + 1).map(cells => {
+              const obj = {};
+              headers.forEach((h, i) => { if (h) obj[h] = cells[i] ?? ''; });
+              return {
+                no: cariNilai(obj, ['nomor ijazah', 'no ijazah', 'nomor']),
+                nama: cariNilai(obj, ['nama lengkap', 'nama santri', 'nama siswa', 'nama']),
+                ttl: cariNilai(obj, ['tempat', 'ttl', 'tgl lahir', 'tanggal lahir', 'lahir']),
+                ortu: cariNilai(obj, ['orang tua', 'ortu', 'wali', 'ayah', 'bapak']),
+                nis: cariNilai(obj, ['no induk', 'induk', 'nisn', 'nis']),
+                status: cariNilai(obj, ['status', 'ket', 'lulus']) || 'LULUS'
+              };
+            }).filter(s => s.nama && s.nama.length > 1);
             tampilkanDaftarSantri();
           } catch (err) {
             status.textContent = 'Gagal membaca Excel: ' + err.message;
@@ -830,14 +841,14 @@
                   const obj = {};
                   headers.forEach((h, i) => obj[h] = cells[i] || '');
                   return {
-                    no: cariNilai(obj, ['nomor', 'no ijazah', 'no.']),
+                    no: cariNilai(obj, ['nomor ijazah', 'no ijazah', 'nomor']),
                     nama: cariNilai(obj, ['nama lengkap', 'nama santri', 'nama siswa', 'nama']),
-                    ttl: cariNilai(obj, ['tempat', 'ttl', 'lahir']),
-                    ortu: cariNilai(obj, ['orang tua', 'ortu', 'wali', 'ayah']),
-                    nis: cariNilai(obj, ['induk', 'nis', 'nisn']),
+                    ttl: cariNilai(obj, ['tempat', 'ttl', 'tgl lahir', 'tanggal lahir', 'lahir']),
+                    ortu: cariNilai(obj, ['orang tua', 'ortu', 'wali', 'ayah', 'bapak']),
+                    nis: cariNilai(obj, ['no induk', 'induk', 'nisn', 'nis']),
                     status: cariNilai(obj, ['status', 'ket', 'lulus']) || 'LULUS'
                   };
-                }).filter(s => s.nama);
+                }).filter(s => s.nama && s.nama.length > 1);
                 tampilkanDaftarSantri();
               } else {
                 status.textContent = 'Di file Word tidak ditemukan tabel data santri. Gunakan tabel atau file Excel.';
