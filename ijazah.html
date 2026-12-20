@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pembuat Ijazah &amp; Daftar Nilai - Darussalam Batu Kessel</title>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <!-- Library ringan untuk baca Excel (.xlsx/.xls/.csv) & Word (.docx) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
   <style>
@@ -420,7 +419,7 @@
     .photo-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .sig-name { font-weight: 700; text-decoration: underline; margin-top: 50px; color: #0f172a; }
 
-    /* TABEL DAFTAR NILAI HALAMAN 2 (IDENTITAS RATA TEPI KIRI SEJAJAR TABEL) */
+    /* IDENTITAS HALAMAN 2 (RATA TEPI KIRI SEJAJAR TABEL) */
     .identitas-nilai {
       width: 100%;
       margin: 10px 0 10px;
@@ -438,15 +437,19 @@
     .identitas-nilai td.lbl-kanan { width: 13%; white-space: nowrap; }
     .identitas-nilai td.val-kanan { width: 31%; font-weight: 700; white-space: nowrap; }
 
+    /* TABEL DAFTAR NILAI HALAMAN 2 (RAPI & SEJAJAR 100% KIRI-KANAN) */
     .nilai-table {
       width: 100%;
       border-collapse: collapse;
+      table-layout: fixed;
       font-size: 12px;
       margin-top: 4px;
     }
     .nilai-table th, .nilai-table td {
       border: 1px solid #166534;
       padding: 6px 8px;
+      vertical-align: middle;
+      word-wrap: break-word;
     }
     .nilai-table th {
       background: #14532d;
@@ -454,14 +457,14 @@
       text-align: center;
       font-size: 11.5px;
     }
-    .nilai-table td.num { text-align: center; width: 38px; }
-    .nilai-table td.angka { text-align: center; width: 64px; font-weight: 700; }
-    .nilai-table td.huruf {
+    .nilai-table th.col-no, .nilai-table td.num { width: 7%; text-align: center; }
+    .nilai-table th.col-mapel { width: 45%; text-align: center; }
+    .nilai-table th.col-angka, .nilai-table td.angka { width: 11%; text-align: center; font-weight: 700; }
+    .nilai-table th.col-huruf, .nilai-table td.huruf {
+      width: 37%;
       text-align: center;
-      width: 225px;
       font-style: italic;
       font-size: 11.5px;
-      white-space: nowrap;
     }
     .nilai-table tr.total-row td {
       background: #dcfce7;
@@ -757,10 +760,10 @@
             <table class="nilai-table">
               <thead>
                 <tr>
-                  <th style="width:38px;">No</th>
-                  <th>Mata Pelajaran</th>
-                  <th style="width:64px;">Angka</th>
-                  <th style="width:225px;">Huruf / Terbilang</th>
+                  <th class="col-no">No</th>
+                  <th class="col-mapel">Mata Pelajaran</th>
+                  <th class="col-angka">Angka</th>
+                  <th class="col-huruf">Huruf / Terbilang</th>
                 </tr>
               </thead>
               <tbody id="tbody-nilai"></tbody>
@@ -937,7 +940,6 @@
       document.getElementById('photo-placeholder').style.display = 'block';
     }
 
-    // === EDITOR MAPEL & NILAI MANUAL ===
     function getActiveMapelList() {
       const jenis = lembagaAktif();
       const sel = document.getElementById('sel-siswa');
@@ -1012,7 +1014,6 @@
       document.getElementById('n-rata-huruf').textContent = count > 0 ? terbilang(Math.round(rata)) : '-';
     }
 
-    // === IMPOR EXCEL NILAI ===
     function unduhTemplateNilai() {
       const jenis = lembagaAktif();
       const mapelNames = state[jenis].mapel.map(m => m.nama);
@@ -1086,7 +1087,6 @@
       reader.readAsArrayBuffer(file);
     }
 
-    // === IMPOR DATA SANTRI (TERPISAH PER LEMBAGA) ===
     function unduhTemplateExcel() {
       const jenis = lembagaAktif();
       const kode = jenis === 'md' ? 'MD-DBK' : 'TPA-DBK';
