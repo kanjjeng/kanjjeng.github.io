@@ -325,7 +325,7 @@
 
   <div class="header-card">
     <h1>📝 Generator Soal Otomatis Kurikulum Merdeka</h1>
-    <p>Mendukung 2 Semester (Ganjil & Genap), Bab & Sub-Materi RPP (CP/TP), 3 Romawi (PG, Isian, Uraian), Gambar SVG Inline, Kisi-Kisi & Kunci Jawaban.</p>
+    <p>Mendukung 2 Semester (Ganjil & Genap), Bahasa Madura (Otomatis AI), Bab & Sub-Materi RPP (CP/TP), 3 Romawi (PG, Isian, Uraian), Gambar SVG Inline, Kisi-Kisi & Kunci Jawaban.</p>
   </div>
 
   <div class="grid-layout">
@@ -384,6 +384,7 @@
             <option value="Bahasa Indonesia">Bahasa Indonesia</option>
             <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
             <option value="Bahasa Inggris">Bahasa Inggris</option>
+            <option value="Bahasa Madura">Bahasa Madura (Muatan Lokal)</option>
             <option value="PAI & Budi Pekerti">PAI & Budi Pekerti</option>
             <option value="PJOK">PJOK</option>
             <option value="Seni Budaya">Seni Budaya</option>
@@ -487,6 +488,12 @@
     "Bahasa Inggris": [
       { id: "ING-1", sem: "1", nama: "Unit 1: Places at School & Days", sub: ["School vocabulary (library, canteen)", "Days of the week", "Rooms in a house"], cp: "Students can identify and use English vocabulary related to school, days, and rooms in a house." },
       { id: "ING-2", sem: "2", nama: "Unit 2: Parts of Body & Daily Needs", sub: ["Parts of the body", "Food, drink & prices", "Simple expressions (thirsty, hungry)"], cp: "Students can describe parts of the body, food/drink preferences, and simple daily expressions." }
+    ],
+    "Bahasa Madura": [
+      { id: "MAD-1", sem: "1", nama: "Bab 1: Ondhâgghâ Bhâsa (Tingkatan Bahasa)", sub: ["Enjâ'-Iyâ", "Engghi-Enten", "Engghi-Bhunten", "Tata krama berbicara kepada orang tua & guru"], cp: "Peserta didik mampu membedakan dan menggunakan ondhâgghâ bhâsa Madura (enjâ'-iyâ, engghi-enten, engghi-bhunten) secara santun." },
+      { id: "MAD-2", sem: "1", nama: "Bab 2: Carèta Rakyat & Teks Deskripsi", sub: ["Carèta rakyat Madura", "Okara (kalimat) sederhana", "Ide pokok teks bâca'an"], cp: "Peserta didik memahami isi teks carèta rakyat serta mampu menyusun okara sederhana dalam Bahasa Madura." },
+      { id: "MAD-3", sem: "2", nama: "Bab 3: Pantun & Lalongèt Madura", sub: ["Pantun Madura", "Bâbâsân & Parèbhâsân", "Pesan moral dalam sastra Madura"], cp: "Peserta didik mengenal ciri-ciri pantun, bâbâsân, dan parèbhâsân Madura beserta maknanya." },
+      { id: "MAD-4", sem: "2", nama: "Bab 4: Budaya & Kesenian Madura", sub: ["Permainan tradisional", "Kesenian & kuliner khas Madura", "Menjaga sopan santun & budaya lokal"], cp: "Peserta didik mengenal dan melestarikan keragaman budaya serta kesenian khas daerah Madura." }
     ],
     "PAI & Budi Pekerti": [
       { id: "PAI-1", sem: "1", nama: "Bab 1–2: Surah Pendek & Asmaul Husna", sub: ["Q.S. Al-Ma'un (menyayangi anak yatim)", "Asmaul Husna Al-Qawiyyu & Al-Qayyum"], cp: "Peserta didik memahami pesan pokok surah pendek dan makna Asmaul Husna." },
@@ -857,6 +864,43 @@
         level: "C2 (Memahami)"
       }
     ],
+    "Bahasa Madura": [
+      {
+        bab: "MAD-1", sem: "1",
+        q: "Bhâsa engghi-bhuntenna oca' 'ngakan' iyâ arèya ....",
+        a: "adhâ'âr",
+        opts: ["adhâ'âr", "tèdhung", "nyabis", "mèyos"],
+        level: "C1 (Mengingat)"
+      },
+      {
+        bab: "MAD-1", sem: "1",
+        q: "Mon acaca ka orèng seppo otabâ ka ghuru, kodhu ngangghuy bhâsa ....",
+        a: "engghi-bhunten",
+        opts: ["engghi-bhunten", "enjâ'-iyâ", "engghi-enten", "bhâsa pasar"],
+        level: "C2 (Memahami)"
+      },
+      {
+        bab: "MAD-2", sem: "1",
+        q: "Oca' 'mèyos' artèna padâ bi' oca' ....",
+        a: "mangkat",
+        opts: ["mangkat", "dhâteng", "lèbur", "alako"],
+        level: "C1 (Mengingat)"
+      },
+      {
+        bab: "MAD-3", sem: "2",
+        q: "Sabâit pantun Madhurâ bâdâ .... bhâris.",
+        a: "empa'",
+        opts: ["empa'", "duwâ'", "tello'", "ennem"],
+        level: "C1 (Mengingat)"
+      },
+      {
+        bab: "MAD-4", sem: "2",
+        q: "Kesenian otabâ lomba khas Madhurâ sè ngangghuy sapè iyâ arèya ....",
+        a: "kerrabhân sapè",
+        opts: ["kerrabhân sapè", "reog ponorogo", "wayang kulit", "tari kecak"],
+        level: "C1 (Mengingat)"
+      }
+    ],
     "PAI & Budi Pekerti": [
       {
         bab: "PAI-1", sem: "1",
@@ -940,6 +984,10 @@
     "Bahasa Inggris": [
       { sem: "1", q: "Mention the days of the week in English in the correct order!", a: "Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.", level: "C1 (Mengingat)" },
       { sem: "2", q: "Mention 5 parts of the body in English and their meanings!", a: "Eyes (mata), ears (telinga), nose (hidung), mouth (mulut), hand (tangan).", level: "C1 (Mengingat)" }
+    ],
+    "Bahasa Madura": [
+      { sem: "1", q: "Sebutaghi 3 macem ondhâgghâ bhâsa Madhurâ!", a: "1. Enjâ'-Iyâ, 2. Engghi-Enten, 3. Engghi-Bhunten.", level: "C1 (Mengingat)" },
+      { sem: "2", q: "Sebutaghi 3 contoh kesenian otabâ permainan tradisional khas Madhurâ!", a: "Kerrabhân sapè, sapè sono', dhâkon / engklek.", level: "C2 (Memahami)" }
     ]
   };
 
@@ -1350,6 +1398,10 @@
     const subMateri = document.getElementById("sub-materi-info").innerText;
     const materiTambahan = document.getElementById("materi-input").value.trim();
 
+    const instruksiKhusus = mapel === "Bahasa Madura"
+      ? "ATURAN KHUSUS BAHASA MADURA: Tulis seluruh pertanyaan, pilihan jawaban A-D, isian, dan uraian dalam BAHASA MADURA yang benar dan sesuai tingkat SD di Madura/Jawa Timur (gunakan ejaan Madura baku seperti â, è, ḍ, ṭ dengan tepat, serta perhatikan perbedaan ondhâgghâ bhâsa enjâ'-iyâ, engghi-enten, dan engghi-bhunten)."
+      : "";
+
     const btn = btnEl;
     const teksAsli = btn.innerHTML;
     btn.innerHTML = "⏳ AI sedang merakit soal (+ gambar SVG)... mohon tunggu...";
@@ -1364,6 +1416,7 @@ Buatkan naskah soal ujian yang 100% unik (tidak ada soal yang sama/ganda antara 
 - CP/TP: ${cp}
 - Lingkup Bab & Sub-Materi: ${subMateri}
 ${materiTambahan ? `- Materi Tambahan: ${materiTambahan}` : ""}
+${instruksiKhusus ? `\n${instruksiKhusus}\n` : ""}
 
 Jumlah soal yang WAJIB dibuat:
 - Pilihan Ganda (pg): ${jmlPG} soal (4 opsi jawaban A-D, salah satu harus sama persis dengan field "a")
