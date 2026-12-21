@@ -308,6 +308,7 @@
         <div class="field">
           <label>Semester</label>
           <select id="sel-smt">
+            <option value="Semester 1 & 2 (1 Tahun Penuh)">Semester 1 &amp; 2 (1 Tahun Penuh)</option>
             <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
             <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
           </select>
@@ -457,7 +458,7 @@
       btn.textContent = '⏳ Mengambil daftar bab dari AI...';
       status.textContent = `⏳ Mencari bab/materi ${mapel} ${kelas} ${smt}...`;
 
-      const prompt = `Berikan daftar 6 sampai 8 Bab atau Topik materi esensial Kurikulum Merdeka untuk:
+      const prompt = `Berikan daftar 6 sampai 10 Bab atau Topik materi esensial Kurikulum Merdeka untuk:
 - Mata Pelajaran: ${mapel}
 - Kelas / Fase: ${kelas}
 - Semester: ${smt}
@@ -545,7 +546,7 @@ Buatkan dokumen **${jenis}** yang SANGAT LENGKAP, sistematis, dan siap cetak unt
 - Tahun Ajaran: ${ta}
 - Alokasi Waktu: ${jp}
 - Model Pembelajaran: ${modelBelajar}
-- Topik / Bab Spesifik: ${materi || 'Sesuaikan materi esensial Kurikulum Merdeka pada semester ini'}
+- Topik / Bab Spesifik: ${materi || 'Sesuaikan semua materi esensial Kurikulum Merdeka pada cakupan semester ini (1 buku utuh jika Semester 1 & 2)'}
 - Catatan Tambahan: ${catatan || 'Lengkapi dengan tabel yang rapi, pertanyaan pemantik, kegiatan berdiferensiasi, asesmen, dan refleksi.'}
 
 Aturan format output:
