@@ -297,6 +297,7 @@
         <div class="field">
           <label>Kelas / Fase</label>
           <select id="sel-kelas">
+            <option value="Semua Kelas (Umum Sekolah)">Semua Kelas (Umum)</option>
             <option value="Kelas 1 (Fase A)">Kelas 1 (Fase A)</option>
             <option value="Kelas 2 (Fase A)">Kelas 2 (Fase A)</option>
             <option value="Kelas 3 (Fase B)">Kelas 3 (Fase B)</option>
@@ -318,6 +319,7 @@
       <div class="field">
         <label>Mata Pelajaran</label>
         <select id="sel-mapel">
+          <option value="Semua Mata Pelajaran (Umum Sekolah)">Semua Mata Pelajaran (Umum Sekolah)</option>
           <option value="Bahasa Indonesia">Bahasa Indonesia</option>
           <option value="Matematika">Matematika</option>
           <option value="IPAS (Ilmu Pengetahuan Alam dan Sosial)">IPAS</option>
@@ -536,11 +538,13 @@ Bab 2: Harmoni dalam Ekosistem`;
       status.textContent = '⏳ AI sedang menyusun perangkat pembelajaran lengkap...';
       docContent.innerHTML = `<div class="placeholder-msg">⏳ Sedang menyusun <strong>${jenis}</strong> untuk <strong>${mapel} ${kelas} (${smt})</strong>...<br>Mohon tunggu sekitar 10–25 detik.</div>`;
 
+      const isUmum = jenis.includes('Kalender Pendidikan') || mapel.includes('Umum Sekolah');
+
       const prompt = `Anda adalah pakar kurikulum pendidikan dasar Indonesia yang menguasai Kurikulum Merdeka dan pendekatan Pembelajaran Mendalam (Deep Learning) terbaru tahun 2026/2027.
 
 Buatkan dokumen **${jenis}** yang SANGAT LENGKAP, sistematis, dan siap cetak untuk:
 - Satuan Pendidikan: ${sekolah}
-- Mata Pelajaran: ${mapel}
+- Mata Pelajaran: ${isUmum ? 'Berlaku Umum untuk Seluruh Mata Pelajaran / 1 Sekolah (jangan dikaitkan pada 1 mapel tertentu)' : mapel}
 - Kelas / Fase: ${kelas}
 - Semester: ${smt}
 - Tahun Ajaran: ${ta}
