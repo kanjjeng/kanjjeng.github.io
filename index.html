@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portal Game Edukasi - kanjjeng.github.io</title>
+  <title>Portal Administrasi Sekolah - kanjjeng.github.io</title>
   <style>
     * {
       box-sizing: border-box;
@@ -171,125 +171,47 @@
 <body>
 
   <div class="header">
-    <h1>🎮 Portal Game Edukasi Interaktif</h1>
-    <p>Pilih permainan belajar di bawah ini dan klik tombol MAINkan</p>
+    <h1>🏫 Portal Administrasi Sekolah &amp; Edukasi</h1>
+    <p>Pilih aplikasi administrasi guru, madrasah, atau game edukasi di bawah ini</p>
   </div>
 
   <div class="filter-bar">
-    <button class="filter-btn active" onclick="filterGames('SEMUA', this)">Semua Game</button>
-    <button class="filter-btn" onclick="filterGames('EDUKASI', this)">Edukasi</button>
-    <button class="filter-btn" onclick="filterGames('UMUM', this)">Umum</button>
+    <button class="filter-btn active" id="btn-default" onclick="filterGames('ADMINISTRASI', this)">Administrasi Sekolah</button>
+    <button class="filter-btn" onclick="filterGames('EDUKASI', this)">Game Edukasi</button>
     <button class="filter-btn" onclick="filterGames('ISLAMI', this)">Islami</button>
+    <button class="filter-btn" onclick="filterGames('UMUM', this)">Umum</button>
+    <button class="filter-btn" onclick="filterGames('SEMUA', this)">Semua</button>
   </div>
 
   <div class="grid" id="game-grid">
 
-    <!-- KARTU 1 -->
-    <div class="card" data-category="EDUKASI">
+    <!-- ================= ADMINISTRASI SEKOLAH & MADRASAH ================= -->
+
+    <div class="card" data-category="ADMINISTRASI">
       <div class="card-top">
-        <span class="badge">EDUKASI</span>
-        <div class="icon-box">🎯</div>
+        <span class="badge">KURMER AI</span>
+        <div class="icon-box">📚</div>
       </div>
       <div class="card-body">
-        <div class="card-title">Tebak Kata Pintar</div>
-        <div class="card-desc">Tebak istilah pelajaran berdasarkan petunjuk soal interaktif.</div>
-        <a href="tebak_kata.html" class="btn-play">▶ MAINkan</a>
+        <div class="card-title">Perangkat Pembelajaran AI</div>
+        <div class="card-desc">Buat Modul Ajar, CP/TP/ATP, PROTA, PROMES, Kaldik, RPE, KKTP, LKPD, dan Asesmen semua kelas SD otomatis dengan AI (Cetak PDF &amp; Word).</div>
+        <a href="perangkat_ajar.html" class="btn-play">▶ BUKA APLIKASI</a>
       </div>
     </div>
 
-    <!-- KARTU 2 -->
-    <div class="card" data-category="EDUKASI">
+    <div class="card" data-category="ADMINISTRASI">
       <div class="card-top">
-        <span class="badge">EDUKASI</span>
-        <div class="icon-box">🎡</div>
+        <span class="badge">ADMINISTRASI</span>
+        <div class="icon-box">📅</div>
       </div>
       <div class="card-body">
-        <div class="card-title">Roda Acak Ajaib</div>
-        <div class="card-desc">Acak nama siswa dan soal secara otomatis untuk kuis interaktif di kelas.</div>
-        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+        <div class="card-title">Kalender Pendidikan</div>
+        <div class="card-desc">Kaldik interaktif model grid tanggal 1–31 (mode 5 &amp; 6 hari belajar), pindah tahun ajaran, edit manual per tanggal, cetak A4 Landscape.</div>
+        <a href="kaldik.html" class="btn-play">▶ BUKA KALDIK</a>
       </div>
     </div>
 
-    <!-- KARTU 3 -->
-    <div class="card" data-category="UMUM">
-      <div class="card-top">
-        <span class="badge">UMUM</span>
-        <div class="icon-box">🦁</div>
-      </div>
-      <div class="card-body">
-        <div class="card-title">Menangkap Hewan</div>
-        <div class="card-desc">Latih ketangkasanmu dan kenali berbagai jenis hewan dalam permainan seru ini.</div>
-        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
-      </div>
-    </div>
-
-    <!-- KARTU 4 -->
-    <div class="card" data-category="ISLAMI">
-      <div class="card-top">
-        <span class="badge">ISLAMI</span>
-        <div class="icon-box">🕌</div>
-      </div>
-      <div class="card-body">
-        <div class="card-title">Kuis Islami</div>
-        <div class="card-desc">Uji pengetahuan dasar tentang Islam dan sejarah para Nabi.</div>
-        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
-      </div>
-    </div>
-
-    <!-- KARTU 5 -->
-    <div class="card" data-category="EDUKASI">
-      <div class="card-top">
-        <span class="badge">EDUKASI</span>
-        <div class="icon-box">🧮</div>
-      </div>
-      <div class="card-body">
-        <div class="card-title">Hitung Cepat</div>
-        <div class="card-desc">Latihan matematika penjumlahan dan perkalian dengan permainan cepat.</div>
-        <a href="hitung_cepat.html" class="btn-play">▶ MAINkan</a>
-      </div>
-    </div>
-
-    <!-- KARTU 6 -->
-    <div class="card" data-category="EDUKASI">
-      <div class="card-top">
-        <span class="badge">EDUKASI</span>
-        <div class="icon-box">🔢</div>
-      </div>
-      <div class="card-body">
-        <div class="card-title">Kenal Angka</div>
-        <div class="card-desc">Permainan mengenal angka dan berhitung dasar untuk anak.</div>
-        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
-      </div>
-    </div>
-
-    <!-- KARTU 7 -->
-    <div class="card" data-category="EDUKASI">
-      <div class="card-top">
-        <span class="badge">EDUKASI</span>
-        <div class="icon-box">🔤</div>
-      </div>
-      <div class="card-body">
-        <div class="card-title">Kenal Huruf</div>
-        <div class="card-desc">Belajar mengenal huruf abjad dan membaca permulaan dengan permainan.</div>
-        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
-      </div>
-    </div>
-
-    <!-- KARTU 8 -->
-    <div class="card" data-category="ISLAMI">
-      <div class="card-top">
-        <span class="badge">ISLAMI</span>
-        <div class="icon-box">☪️</div>
-      </div>
-      <div class="card-body">
-        <div class="card-title">Tebak Nama Nabi</div>
-        <div class="card-desc">Mengenal nama-nama Nabi dan Rasul beserta mukjizatnya.</div>
-        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
-      </div>
-    </div>
-
-    <!-- KARTU 9: Generator Soal Kurmer -->
-    <div class="card" data-category="EDUKASI">
+    <div class="card" data-category="ADMINISTRASI">
       <div class="card-top">
         <span class="badge">GURU &amp; SISWA</span>
         <div class="icon-box">📝</div>
@@ -301,8 +223,7 @@
       </div>
     </div>
 
-    <!-- KARTU 10: e-Rapor Kurikulum Merdeka -->
-    <div class="card" data-category="EDUKASI">
+    <div class="card" data-category="ADMINISTRASI">
       <div class="card-top">
         <span class="badge">ADMINISTRASI</span>
         <div class="icon-box">📊</div>
@@ -314,8 +235,7 @@
       </div>
     </div>
 
-    <!-- KARTU 11: Data Induk Siswa -->
-    <div class="card" data-category="EDUKASI">
+    <div class="card" data-category="ADMINISTRASI">
       <div class="card-top">
         <span class="badge">ADMINISTRASI</span>
         <div class="icon-box">👨‍🎓</div>
@@ -327,11 +247,10 @@
       </div>
     </div>
 
-    <!-- KARTU 12: Buku Nilai Kurikulum Merdeka -->
-    <div class="card" data-category="EDUKASI">
+    <div class="card" data-category="ADMINISTRASI">
       <div class="card-top">
         <span class="badge">ADMINISTRASI</span>
-        <div class="icon-box">📊</div>
+        <div class="icon-box">📋</div>
       </div>
       <div class="card-body">
         <div class="card-title">Buku Nilai Kurmer</div>
@@ -340,7 +259,6 @@
       </div>
     </div>
 
-    <!-- KARTU 13: Pembuat Sertifikat -->
     <div class="card" data-category="ADMINISTRASI">
       <div class="card-top">
         <span class="badge">ADMINISTRASI</span>
@@ -353,8 +271,7 @@
       </div>
     </div>
 
-    <!-- KARTU 14: Soal Arab Madrasah -->
-    <div class="card" data-category="GURU">
+    <div class="card" data-category="ADMINISTRASI">
       <div class="card-top">
         <span class="badge">MADRASAH</span>
         <div class="icon-box">🕌</div>
@@ -366,7 +283,108 @@
       </div>
     </div>
 
-    <!-- KARTU 15: Studio Prompt Video AI -->
+    <div class="card" data-category="ADMINISTRASI">
+      <div class="card-top">
+        <span class="badge">MADRASAH</span>
+        <div class="icon-box">📜</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Pembuat Ijazah</div>
+        <div class="card-desc">Cetak ijazah Madrasah Darussalam &amp; TPA Raudlatul Atfal Batu Kessel dengan bingkai otomatis, kop Arab/Latin, dan pas foto 3×4.</div>
+        <a href="ijazah.html" class="btn-play">▶ BUKA APLIKASI</a>
+      </div>
+    </div>
+
+    <!-- ================= GAME EDUKASI (TETAP TERSIMPAN) ================= -->
+
+    <div class="card" data-category="EDUKASI">
+      <div class="card-top">
+        <span class="badge">EDUKASI</span>
+        <div class="icon-box">🎯</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Tebak Kata Pintar</div>
+        <div class="card-desc">Tebak istilah pelajaran berdasarkan petunjuk soal interaktif.</div>
+        <a href="tebak_kata.html" class="btn-play">▶ MAINkan</a>
+      </div>
+    </div>
+
+    <div class="card" data-category="EDUKASI">
+      <div class="card-top">
+        <span class="badge">EDUKASI</span>
+        <div class="icon-box">🎡</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Roda Acak Ajaib</div>
+        <div class="card-desc">Acak nama siswa dan soal secara otomatis untuk kuis interaktif di kelas.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <div class="card" data-category="EDUKASI">
+      <div class="card-top">
+        <span class="badge">EDUKASI</span>
+        <div class="icon-box">🧮</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Hitung Cepat</div>
+        <div class="card-desc">Latihan matematika penjumlahan dan perkalian dengan permainan cepat.</div>
+        <a href="hitung_cepat.html" class="btn-play">▶ MAINkan</a>
+      </div>
+    </div>
+
+    <div class="card" data-category="EDUKASI">
+      <div class="card-top">
+        <span class="badge">EDUKASI</span>
+        <div class="icon-box">🔢</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Kenal Angka</div>
+        <div class="card-desc">Permainan mengenal angka dan berhitung dasar untuk anak.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <div class="card" data-category="EDUKASI">
+      <div class="card-top">
+        <span class="badge">EDUKASI</span>
+        <div class="icon-box">🔤</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Kenal Huruf</div>
+        <div class="card-desc">Belajar mengenal huruf abjad dan membaca permulaan dengan permainan.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <!-- ================= ISLAMI ================= -->
+
+    <div class="card" data-category="ISLAMI">
+      <div class="card-top">
+        <span class="badge">ISLAMI</span>
+        <div class="icon-box">🕌</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Kuis Islami</div>
+        <div class="card-desc">Uji pengetahuan dasar tentang Islam dan sejarah para Nabi.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <div class="card" data-category="ISLAMI">
+      <div class="card-top">
+        <span class="badge">ISLAMI</span>
+        <div class="icon-box">☪️</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Tebak Nama Nabi</div>
+        <div class="card-desc">Mengenal nama-nama Nabi dan Rasul beserta mukjizatnya.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
+      </div>
+    </div>
+
+    <!-- ================= UMUM ================= -->
+
     <div class="card" data-category="UMUM">
       <div class="card-top">
         <span class="badge">AI VIDEO</span>
@@ -379,43 +397,18 @@
       </div>
     </div>
 
-    <!-- KARTU 16: Pembuat Ijazah -->
-    <div class="card" data-category="GURU">
+    <div class="card" data-category="UMUM">
       <div class="card-top">
-        <span class="badge">MADRASAH</span>
-        <div class="icon-box">📜</div>
+        <span class="badge">UMUM</span>
+        <div class="icon-box">🦁</div>
       </div>
       <div class="card-body">
-        <div class="card-title">Pembuat Ijazah</div>
-        <div class="card-desc">Cetak ijazah Madrasah Darussalam &amp; TPA Raudlatul Atfal Batu Kessel dengan bingkai otomatis, kop Arab/Latin, dan pas foto 3×4.</div>
-        <a href="ijazah.html" class="btn-play">▶ BUKA APLIKASI</a>
+        <div class="card-title">Menangkap Hewan</div>
+        <div class="card-desc">Latih ketangkasanmu dan kenali berbagai jenis hewan dalam permainan seru ini.</div>
+        <a href="#" onclick="alert('Game ini belum dibuat. Segera hadir!')" class="btn-play soon">▶ Segera Hadir</a>
       </div>
     </div>
 
-    <!-- KARTU 17: Perangkat Pembelajaran AI -->
-    <div class="card" data-category="GURU">
-      <div class="card-top">
-        <span class="badge">KURMER AI</span>
-        <div class="icon-box">📚</div>
-      </div>
-      <div class="card-body">
-        <div class="card-title">Perangkat Pembelajaran AI</div>
-        <div class="card-desc">Buat Modul Ajar, CP/TP/ATP, PROTA, PROMES, Kaldik, RPE, KKTP, LKPD, dan Asesmen semua kelas SD otomatis dengan AI (Cetak PDF &amp; Word).</div>
-        <a href="perangkat_ajar.html" class="btn-play">▶ BUKA APLIKASI</a>
-      </div>
-    </div>
-<!-- KARTU 18: Kalender Pendidikan Interaktif -->
-    <div class="card" data-category="GURU">
-      <div class="card-top">
-        <span class="badge">ADMINISTRASI</span>
-        <div class="icon-box">📅</div>
-      </div>
-      <div class="card-body">
-        <div class="card-title">Kalender Pendidikan 2026/2027</div>
-        <div class="card-desc">Kaldik interaktif model grid tanggal 1–31 (mode 5 &amp; 6 hari belajar), edit manual per tanggal, hitung hari efektif otomatis, cetak A4 Landscape.</div>
-        <a href="kaldik.html" class="btn-play">▶ BUKA KALDIK</a>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -431,6 +424,11 @@
         }
       });
     }
+
+    // Saat halaman dibuka, otomatis tampilkan tab Administrasi Sekolah saja
+    window.addEventListener('DOMContentLoaded', () => {
+      filterGames('ADMINISTRASI', document.getElementById('btn-default'));
+    });
   </script>
 
 </body>
