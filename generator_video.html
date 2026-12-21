@@ -70,6 +70,10 @@
       border-color: #6366f188;
       background: linear-gradient(180deg, #1e2240 0%, var(--card) 100%);
     }
+    .card-ref {
+      border-color: #f59e0b66;
+      background: linear-gradient(180deg, #272115 0%, var(--card) 100%);
+    }
     .card h2 {
       margin: 0 0 12px;
       font-size: 1.05rem;
@@ -108,10 +112,51 @@
       font-size: 0.92rem;
       outline: none;
     }
+    input[type="file"] {
+      padding: 7px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
     input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
     }
     textarea { resize: vertical; min-height: 70px; }
+    .ref-box {
+      background: var(--card-2);
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ref-preview-wrap {
+      display: none;
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #020617;
+    }
+    .ref-preview-wrap img {
+      width: 100%;
+      max-height: 140px;
+      object-fit: cover;
+      display: block;
+    }
+    .ref-remove {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(220, 38, 38, 0.9);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .check-row {
       display: flex;
       align-items: center;
@@ -307,6 +352,40 @@
       <div id="aiStatus" class="status-box"></div>
     </div>
 
+    <!-- 0B. Upload Foto Hasil Sheet Referensi (Opsional) -->
+    <div class="card card-ref">
+      <h2>🖼️ Upload Foto Hasil Sheet Referensi (Opsional — Pemeran &amp; Lokasi)</h2>
+      <p class="hint" style="margin-top:0; margin-bottom:10px;">
+        Boleh dikosongkan. Jika Anda mengunggah foto hasil sheet di sini, <strong>Gemini AI otomatis membaca foto tersebut</strong> agar ciri pemeran, kostum, dan lokasi di setiap adegan sama persis dengan gambar referensi Anda.
+      </p>
+      <div class="grid-3">
+        <div class="ref-box">
+          <label for="refChar1">Sheet Pemeran Utama</label>
+          <input id="refChar1" type="file" accept="image/*" onchange="handleRefUpload('char1', this)" />
+          <div class="ref-preview-wrap" id="prev-wrap-char1">
+            <img id="prev-img-char1" alt="Preview Pemeran Utama" />
+            <button type="button" class="ref-remove" onclick="removeRef('char1')">Hapus</button>
+          </div>
+        </div>
+        <div class="ref-box">
+          <label for="refChar2">Sheet Pemeran 2 (Opsional)</label>
+          <input id="refChar2" type="file" accept="image/*" onchange="handleRefUpload('char2', this)" />
+          <div class="ref-preview-wrap" id="prev-wrap-char2">
+            <img id="prev-img-char2" alt="Preview Pemeran 2" />
+            <button type="button" class="ref-remove" onclick="removeRef('char2')">Hapus</button>
+          </div>
+        </div>
+        <div class="ref-box">
+          <label for="refLoc">Sheet Lokasi / Latar (Opsional)</label>
+          <input id="refLoc" type="file" accept="image/*" onchange="handleRefUpload('loc', this)" />
+          <div class="ref-preview-wrap" id="prev-wrap-loc">
+            <img id="prev-img-loc" alt="Preview Lokasi" />
+            <button type="button" class="ref-remove" onclick="removeRef('loc')">Hapus</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 1. Pengaturan Genre & Gaya -->
     <div class="card">
       <h2>1. Pilih Genre &amp; Gaya Visual</h2>
@@ -451,6 +530,52 @@
   <div class="toast" id="toast">Berhasil disalin!</div>
 
   <script>
+    // Penyimpanan opsional foto sheet referensi (dalam bentuk base64)
+    const refImages = {
+      char1: null, // { mimeType, base64 }
+      char2: null,
+      loc: null
+    };
+
+    function handleRefUpload(slot, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const base64 = dataUrl.split(",")[1];
+        refImages[slot] = { mimeType: file.type || "image/jpeg", base64 };
+        document.getElementById(`prev-img-${slot}`).src = dataUrl;
+        document.getElementById(`prev-wrap-${slot}`).style.display = "block";
+        showToast("Foto referensi dimuat!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeRef(slot) {
+      refImages[slot] = null;
+      const fileInputId = slot === "char1" ? "refChar1" : slot === "char2" ? "refChar2" : "refLoc";
+      document.getElementById(fileInputId).value = "";
+      document.getElementById(`prev-img-${slot}`).src = "";
+      document.getElementById(`prev-wrap-${slot}`).style.display = "none";
+    }
+
+    function buildRefNoteEn() {
+      const notes = [];
+      if (refImages.char1) notes.push("main character strictly matches uploaded character 1 reference sheet");
+      if (refImages.char2) notes.push("secondary character strictly matches uploaded character 2 reference sheet");
+      if (refImages.loc) notes.push("setting strictly matches uploaded location reference sheet");
+      return notes.length > 0 ? `Reference sheets: ${notes.join("; ")}.` : "";
+    }
+
+    function buildRefNoteId() {
+      const notes = [];
+      if (refImages.char1) notes.push("pemeran utama sesuai foto sheet karakter 1");
+      if (refImages.char2) notes.push("pemeran 2 sesuai foto sheet karakter 2");
+      if (refImages.loc) notes.push("latar sesuai foto sheet lokasi");
+      return notes.length > 0 ? `Referensi foto: ${notes.join(", ")}.` : "";
+    }
+
     const GENDER_MAP = {
       wanita: { en: "woman / female", id: "wanita" },
       pria: { en: "man / male", id: "pria" },
@@ -832,6 +957,9 @@
       document.getElementById("resultCard").style.display = "none";
       document.getElementById("resultList").innerHTML = "";
       document.getElementById("aiStatus").style.display = "none";
+      removeRef("char1");
+      removeRef("char2");
+      removeRef("loc");
       lastAllEn = "";
     }
 
@@ -901,6 +1029,9 @@
         ? "Jaga wajah dan bentuk tubuh tetap konsisten sesuai foto/sheet referensi, ekspresi wajah alami, gerakan halus dan tidak kaku."
         : "";
 
+      const refNoteEn = buildRefNoteEn();
+      const refNoteId = buildRefNoteId();
+
       const items = sceneLines.map((scene, i) => {
         const dialog = dialogLines[i] || "";
         return {
@@ -909,6 +1040,7 @@
             `Main character (${g1.en}): ${charName}${charOutfit ? `, wearing ${charOutfit}` : ""}.`,
             char2 ? `Other character (${g2.en}): ${char2}.` : "",
             `Setting: ${loc}.`,
+            refNoteEn,
             `Action: ${scene}`,
             dialog ? `Spoken dialogue (Indonesian): "${dialog}"` : "",
             `Style & camera: ${style.en}, ${moodEn}, steady cinematic camera movement.`,
@@ -919,6 +1051,7 @@
             `Karakter utama (${g1.id}): ${charName}${charOutfit ? `, mengenakan ${charOutfit}` : ""}.`,
             char2 ? `Karakter pendamping/lawan (${g2.id}): ${char2}.` : "",
             `Lokasi: ${loc}.`,
+            refNoteId,
             `Aksi: ${scene}`,
             dialog ? `Dialog: "${dialog}"` : "",
             `Gaya visual: ${style.id}, ${moodId}, gerakan kamera sinematik stabil.`,
@@ -960,16 +1093,31 @@
       const charOutfit = document.getElementById("charOutfit").value.trim();
       const char2 = document.getElementById("char2").value.trim();
 
+      const hasRef = Boolean(refImages.char1 || refImages.char2 || refImages.loc);
       const btn = document.getElementById("btnAiGenerate");
       btn.disabled = true;
-      setAiStatus("Sedang meminta Gemini AI memecah cerita menjadi " + sceneCount + " adegan berseri...", "loading");
+      setAiStatus(
+        hasRef
+          ? `Sedang membaca foto sheet referensi & memecah cerita menjadi ${sceneCount} adegan berseri...`
+          : `Sedang meminta Gemini AI memecah cerita menjadi ${sceneCount} adegan berseri...`,
+        "loading"
+      );
+
+      const refInstructions = hasRef
+        ? `- PENTING: Pengguna melampirkan foto referensi (${[
+            refImages.char1 ? "gambar 1: pemeran utama" : "",
+            refImages.char2 ? "pemeran 2" : "",
+            refImages.loc ? "lokasi/latar tempat" : ""
+          ].filter(Boolean).join(", ")}). Amati foto tersebut dengan teliti dan gunakan ciri wajah, kostum, warna, serta suasana lokasi dari foto itu secara konsisten di semua adegan.`
+        : "";
 
       const systemInstruction = `Kamu adalah sutradara video AI profesional. Tugasmu memecah 1 kalimat ide cerita menjadi tepat ${sceneCount} adegan berurutan yang konsisten untuk seri video AI (seperti Google Flow AI / Kling / Runway).
 Aturan penting:
 - Genre / gaya visual: ${style.label}.
-- Lokasi: ${loc || "tentukan 1 lokasi utama yang konsisten untuk semua adegan"}.
-- Karakter utama (${g1.en}): ${charName || "tentukan 1 karakter utama yang konsisten (bisa manusia atau hewan sesuai ide cerita)"}. Kostum tetap: ${charOutfit || "tentukan 1 kostum/ciri tetap yang sama di semua adegan"}.
+- Lokasi: ${loc || "tentukan 1 lokasi utama yang konsisten untuk semua adegan (sesuai foto lokasi jika dilampirkan)"}.
+- Karakter utama (${g1.en}): ${charName || "tentukan 1 karakter utama yang konsisten sesuai foto referensi jika dilampirkan"}. Kostum tetap: ${charOutfit || "tentukan 1 kostum/ciri tetap yang sama di semua adegan sesuai foto referensi jika dilampirkan"}.
 - Karakter 2 (${g2.en}): ${char2 || "kosongkan jika tidak ada"}.
+${refInstructions}
 - Dialog berbahasa Indonesia singkat (sekitar 12–18 kata agar pas ${duration}).
 - WAJIB gunakan JSON valid tanpa markdown backticks, tanpa tanda petik ganda mentah di dalam nilai string, dan tanpa koma berlebih (trailing comma).
 Format JSON wajib:
@@ -986,13 +1134,24 @@ Format JSON wajib:
   ]
 }`;
 
+      const parts = [{ text: `${systemInstruction}\n\nIde cerita: ${storyIdea}` }];
+      if (refImages.char1) {
+        parts.push({ inline_data: { mime_type: refImages.char1.mimeType, data: refImages.char1.base64 } });
+      }
+      if (refImages.char2) {
+        parts.push({ inline_data: { mime_type: refImages.char2.mimeType, data: refImages.char2.base64 } });
+      }
+      if (refImages.loc) {
+        parts.push({ inline_data: { mime_type: refImages.loc.mimeType, data: refImages.loc.base64 } });
+      }
+
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const resp = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `${systemInstruction}\n\nIde cerita: ${storyIdea}` }] }],
+            contents: [{ parts }],
             generationConfig: {
               temperature: 0.75,
               responseMimeType: "application/json"
@@ -1038,6 +1197,9 @@ Format JSON wajib:
           ? "Jaga wajah dan bentuk tubuh tetap konsisten sesuai foto/sheet referensi, ekspresi wajah alami, gerakan halus dan tidak kaku."
           : "";
 
+        const refNoteEn = buildRefNoteEn();
+        const refNoteId = buildRefNoteId();
+
         const items = parsed.scenes.map(s => {
           const dialog = (s.dialogue_id || "").trim();
           const actEn = (s.action_en || s.action_id || "").trim();
@@ -1048,6 +1210,7 @@ Format JSON wajib:
               `Main character (${g1.en}): ${lockedChar}, wearing ${lockedOutfit}.`,
               char2 ? `Other character (${g2.en}): ${char2}.` : "",
               `Setting: ${lockedLoc}.`,
+              refNoteEn,
               `Action & camera: ${actEn}`,
               dialog ? `Spoken dialogue (Indonesian): "${dialog}"` : "",
               `Style & lighting: ${style.en}, ${moodEn}.`,
@@ -1058,6 +1221,7 @@ Format JSON wajib:
               `Karakter utama (${g1.id}): ${lockedChar}, mengenakan ${lockedOutfit}.`,
               char2 ? `Karakter pendamping/lawan (${g2.id}): ${char2}.` : "",
               `Lokasi: ${lockedLoc}.`,
+              refNoteId,
               `Aksi: ${actId}`,
               dialog ? `Dialog: "${dialog}"` : "",
               `Gaya visual: ${style.id}, ${moodId}.`,
