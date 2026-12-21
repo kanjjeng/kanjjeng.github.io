@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Prompt Video AI — Multi Genre + Gemini AI + Reference Sheet</title>
+  <title>Studio Prompt Video AI — Multi Genre + Gemini AI</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -27,9 +27,33 @@
       line-height: 1.5;
     }
     .container { max-width: 960px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .nav-link {
+      color: var(--text);
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .nav-link.amber {
+      background: var(--amber);
+      color: #451a03;
+      border-color: var(--amber);
+    }
+    .nav-link:hover { opacity: 0.92; }
     header {
       text-align: center;
-      padding: 20px 12px 16px;
+      padding: 18px 12px 16px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 20px;
     }
@@ -45,10 +69,6 @@
     .card-ai {
       border-color: #6366f188;
       background: linear-gradient(180deg, #1e2240 0%, var(--card) 100%);
-    }
-    .card-sheet {
-      border-color: #f59e0b77;
-      background: linear-gradient(180deg, #272115 0%, var(--card) 100%);
     }
     .card h2 {
       margin: 0 0 12px;
@@ -120,7 +140,6 @@
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #082f49; }
     .btn-ai { background: var(--purple); color: #1e1b4b; }
-    .btn-amber { background: var(--amber); color: #451a03; }
     .btn-success { background: var(--accent-2); color: #052e16; }
     .btn-outline {
       background: transparent;
@@ -168,11 +187,6 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-    }
-    .badge-amber {
-      background: #f59e0b22;
-      color: #fcd34d;
-      border: 1px solid #f59e0b55;
     }
     .prompt-box {
       background: #020617;
@@ -231,9 +245,14 @@
 </head>
 <body>
   <div class="container">
+    <div class="topbar">
+      <a href="index.html" class="nav-link">← Kembali ke Portal</a>
+      <a href="reference_sheet.html" class="nav-link amber">📸 Buka Pembuat Foto Reference Sheet</a>
+    </div>
+
     <header>
       <h1>🎬 Studio Prompt Video AI</h1>
-      <p>Multi-Genre + Gemini AI Otomatis (Pengunci Konsistensi Seri) + Pembuat Foto Sheet Referensi untuk Google Flow AI</p>
+      <p>Multi-Genre + Gemini AI Otomatis (Pengunci Konsistensi Seri 1–12 Adegan) untuk Google Flow AI</p>
     </header>
 
     <!-- 0. Pengaturan Gemini API -->
@@ -353,7 +372,7 @@
 
     <!-- 2. Karakter + Pilihan Pria/Wanita -->
     <div class="card">
-      <h2>2. Data Karakter (Otomatis Dipakai di Foto Sheet &amp; Video)</h2>
+      <h2>2. Data Karakter (Otomatis Dikunci di Setiap Adegan)</h2>
       <div class="grid-3">
         <div>
           <label for="char1Gender">Jenis Kelamin Karakter Utama</label>
@@ -391,37 +410,6 @@
       </div>
     </div>
 
-    <!-- 2B. Pembuat Prompt Foto Sheet Referensi (Tanpa Dialog) -->
-    <div class="card card-sheet">
-      <h2>📸 2B. Pembuat Prompt Foto Sheet Referensi (Khusus Foto — Tanpa Dialog)</h2>
-      <p class="hint" style="margin-top:0; margin-bottom:10px;">
-        Foto sheet tidak memakai dialog—khusus mengunci <strong>wajah asli, bentuk tubuh, gender, kostum, dan lokasi</strong>. Buat di <strong>Flow AI / Nano Banana / Gemini Image</strong> terlebih dahulu sebelum membuat video.
-      </p>
-      <div class="grid">
-        <div>
-          <label for="sheetBg">Latar Belakang Character Sheet</label>
-          <select id="sheetBg">
-            <option value="pure white studio background, soft even studio lighting">Putih Studio Polos (Paling Aman)</option>
-            <option value="neutral light gray studio background, clean soft lighting">Abu-abu Netral Studio</option>
-          </select>
-        </div>
-        <div>
-          <label for="sheetExpressions">Ekspresi Wajah di Sheet</label>
-          <select id="sheetExpressions">
-            <option value="six facial expressions (neutral, happy, angry, sad, surprised, determined)">6 Ekspresi (Netral, Senang, Marah, Sedih, Kaget, Tegas)</option>
-            <option value="four facial expressions (neutral, smiling, serious, emotional)">4 Ekspresi (Netral, Senyum, Serius, Emosional)</option>
-          </select>
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn-amber" onclick="generateReferenceSheets('char1')">👤 Sheet Karakter Utama</button>
-        <button class="btn-outline" onclick="generateReferenceSheets('char2')">👥 Sheet Karakter 2</button>
-        <button class="btn-outline" onclick="generateReferenceSheets('location')">🏞️ Sheet Lokasi / Latar</button>
-        <button class="btn-success" onclick="generateReferenceSheets('all')">✨ Buat Semua Sheet Sekaligus</button>
-      </div>
-      <div id="sheetResultList" style="margin-top:14px;"></div>
-    </div>
-
     <!-- 3. Mode Manual Adegan & Dialog Video -->
     <div class="card">
       <h2>3. Adegan &amp; Dialog Video Manual (1 baris = 1 adegan)</h2>
@@ -450,7 +438,7 @@
     </div>
 
     <footer>
-      Alur terbaik: Pilih <strong>Pria/Wanita</strong> di bagian 2 → buat foto <strong>Reference Sheet</strong> (bagian 2B, tanpa dialog) → unggah foto sheet tersebut ke <strong>Google Flow AI</strong> → tempel <strong>Prompt Video (EN)</strong> yang sudah dikunci konsistensinya.
+      Butuh foto sheet karakter atau lokasi terlebih dahulu? Klik tombol <strong>📸 Buka Pembuat Foto Reference Sheet</strong> di bagian kanan atas.
     </footer>
   </div>
 
@@ -792,90 +780,8 @@
       document.getElementById("dialogues").value = "";
       document.getElementById("resultCard").style.display = "none";
       document.getElementById("resultList").innerHTML = "";
-      document.getElementById("sheetResultList").innerHTML = "";
       document.getElementById("aiStatus").style.display = "none";
       lastAllEn = "";
-    }
-
-    function generateReferenceSheets(mode) {
-      const genreKey = document.getElementById("genre").value;
-      const style = GENRE_STYLES[genreKey];
-      const moodEn = document.getElementById("mood").value;
-      const moodId = MOOD_ID[moodEn] || moodEn;
-      const sheetBg = document.getElementById("sheetBg").value;
-      const sheetExpr = document.getElementById("sheetExpressions").value;
-      const lockFace = document.getElementById("lockFace").checked;
-
-      const g1Key = document.getElementById("char1Gender").value;
-      const g2Key = document.getElementById("char2Gender").value;
-      const g1 = GENDER_MAP[g1Key];
-      const g2 = GENDER_MAP[g2Key];
-
-      const loc = document.getElementById("location").value.trim() || style.exLoc;
-      const charName = document.getElementById("charName").value.trim() || style.exChar;
-      const charOutfit = document.getElementById("charOutfit").value.trim() || style.exOutfit;
-      const char2 = document.getElementById("char2").value.trim() || style.exChar2;
-
-      const faceConsistencyEn = lockFace
-        ? "Maintain exact consistent facial identity, bone structure, eye shape, and natural skin texture from the uploaded reference photo with no distortion or artificial alteration."
-        : "Maintain consistent facial identity and natural skin texture across all views.";
-      const faceConsistencyId = lockFace
-        ? "Jaga keaslian wajah, struktur tulang, bentuk mata, dan tekstur kulit alami sesuai foto referensi tanpa distorsi."
-        : "Jaga konsistensi wajah dan tekstur kulit alami di semua sudut pandang.";
-
-      const sheets = [];
-
-      if (mode === "char1" || mode === "all") {
-        sheets.push({
-          title: `Character Reference Sheet — Karakter Utama (${g1.id})`,
-          badge: "Karakter 1 • Foto",
-          en: `Master character reference sheet for ${style.label}, landscape 16:9 layout, no text or dialogue. Subject (${g1.en}): ${charName}, wearing ${charOutfit}. Arranged cleanly in one frame: full-body front view, full-body side profile view, full-body back view, head-and-shoulders close-up portrait, and ${sheetExpr}. ${sheetBg}. ${faceConsistencyEn} Keep exact body proportions, height, and outfit details identical across every angle. Ultra-realistic cinematic photography style, sharp focus, 8k.`,
-          id: `Foto sheet referensi karakter utama (${g1.id} — ${style.label}), tata letak landscape 16:9, tanpa dialog.\nKarakter: ${charName}, mengenakan ${charOutfit}.\nIsi dalam 1 gambar: tampak depan full body, tampak samping full body, tampak belakang full body, close-up wajah, serta ekspresi wajah sesuai pilihan.\nLatar studio bersih dan pencahayaan lembut. ${faceConsistencyId} Proporsi tubuh dan detail kostum dijaga tetap sama di semua sudut.`
-        });
-      }
-
-      if (mode === "char2" || mode === "all") {
-        sheets.push({
-          title: `Character Reference Sheet — Karakter 2 (${g2.id})`,
-          badge: "Karakter 2 • Foto",
-          en: `Master character reference sheet for ${style.label}, landscape 16:9 layout, no text or dialogue. Secondary subject (${g2.en}): ${char2}. Arranged cleanly in one frame: full-body front view, full-body side profile view, full-body back view, head-and-shoulders close-up portrait, and ${sheetExpr}. ${sheetBg}. ${faceConsistencyEn} Keep exact body proportions, height, and outfit details identical across every angle. Ultra-realistic cinematic photography style, sharp focus, 8k.`,
-          id: `Foto sheet referensi karakter kedua/pendamping (${g2.id} — ${style.label}), tata letak landscape 16:9, tanpa dialog.\nKarakter 2: ${char2}.\nIsi dalam 1 gambar: tampak depan full body, tampak samping, tampak belakang, close-up wajah, serta ekspresi wajah sesuai pilihan.\nGunakan sheet terpisah dari Karakter 1 agar wajah dan kostum tidak tertukar.`
-        });
-      }
-
-      if (mode === "location" || mode === "all") {
-        sheets.push({
-          title: "Location / Environment Reference Sheet — Latar Tempat",
-          badge: "Lokasi • Foto",
-          en: `Master environment and location reference sheet for ${style.label}, landscape 16:9 layout, no people, no characters, no dialogue. Setting: ${loc}. Arranged cleanly in a 2x2 grid showing four consistent camera angles of the exact same place: wide establishing shot, medium eye-level angle, alternate side perspective, and detailed architectural/environmental close-up. ${style.en}, ${moodEn}. Consistent lighting, textures, props, and colors across all panels, 8k.`,
-          id: `Foto sheet referensi lokasi/latar kosong tanpa karakter dan tanpa dialog (${style.label}), tata letak 16:9 (grid 2x2).\nLokasi: ${loc}.\nMenampilkan 4 sudut kamera konsisten dari tempat yang sama: wide shot (keseluruhan), sudut sejajar mata, sudut samping alternatif, dan detail properti/arsitektur.\nPencahayaan: ${moodId}.`
-        });
-      }
-
-      const container = document.getElementById("sheetResultList");
-      container.innerHTML = "";
-
-      sheets.forEach((s, i) => {
-        const card = document.createElement("div");
-        card.className = "scene-card";
-        card.innerHTML = `
-          <div class="scene-head">
-            <div>
-              <span class="badge badge-amber">${escapeHtml(s.badge)}</span>
-              <strong style="margin-left:6px; font-size:0.9rem;">${escapeHtml(s.title)}</strong>
-            </div>
-            <button class="btn-amber btn-sm" data-sheet-copy="${i}">📋 Copy Prompt Sheet (EN)</button>
-          </div>
-          <div class="sub-label">Prompt Foto Sheet (Tempel ke Flow AI / Nano Banana / Gemini Image)</div>
-          <div class="prompt-box">${escapeHtml(s.en)}</div>
-          <div class="sub-label">Keterangan Bahasa Indonesia</div>
-          <div class="prompt-box id-box">${escapeHtml(s.id)}</div>
-        `;
-        card.querySelector(`[data-sheet-copy="${i}"]`).addEventListener("click", () => copyText(s.en));
-        container.appendChild(card);
-      });
-
-      container.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function renderResults(sceneItems, ratio, duration, styleLabel) {
@@ -1066,14 +972,13 @@ Format JSON wajib:
           throw new Error("Format respons AI tidak lengkap. Silakan coba klik lagi.");
         }
 
-        // MASTER CONSISTENCY BLOCK (dikunci sama persis untuk seluruh adegan 1 sampai N)
         const lockedLoc = loc || parsed.location || style.exLoc;
         const lockedChar = charName || parsed.main_character || style.exChar;
         const lockedOutfit = charOutfit || parsed.outfit || style.exOutfit;
 
         if (parsed.location && !loc) document.getElementById("location").value = parsed.location;
         if (parsed.main_character && !charName) document.getElementById("charName").value = parsed.main_character;
-        if (parsed.outfit && !charOutfit) document.getElementById("charOutfit").value = parsed.outfit;
+        if (parsed.outfit && !charOutfit) document.getElementById("outfit").value = parsed.outfit;
         document.getElementById("scenes").value = parsed.scenes.map(s => s.action_id || "").join("\n");
         document.getElementById("dialogues").value = parsed.scenes.map(s => s.dialogue_id || "").join("\n");
 
