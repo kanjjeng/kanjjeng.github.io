@@ -184,7 +184,7 @@
 
   <div class="grid" id="game-grid">
 
-    <!-- KARTU 1: Sudah terhubung ke tebak_kata.html -->
+    <!-- KARTU 1 -->
     <div class="card" data-category="EDUKASI">
       <div class="card-top">
         <span class="badge">EDUKASI</span>
@@ -378,29 +378,35 @@
         <a href="generator_video.html" class="btn-play">▶ BUKA APLIKASI</a>
       </div>
     </div>
-<div class="card" data-category="GURU">
-        <div class="card-header">
-          <span class="badge">MADRASAH</span>
-          <div class="icon">📜</div>
-        </div>
-        <div class="card-body">
-          <div class="card-title">Pembuat Ijazah</div>
-          <div class="card-desc">Cetak ijazah Madrasah Darussalam &amp; TPA Raudlatul Atfal Batu Kessel dengan bingkai otomatis, kop Arab/Latin, dan pas foto 3×4.</div>
-          <a href="ijazah.html" class="btn-play">▶ BUKA APLIKASI</a>
-        </div>
+
+    <!-- KARTU 16: Pembuat Ijazah -->
+    <div class="card" data-category="GURU">
+      <div class="card-top">
+        <span class="badge">MADRASAH</span>
+        <div class="icon-box">📜</div>
       </div>
+      <div class="card-body">
+        <div class="card-title">Pembuat Ijazah</div>
+        <div class="card-desc">Cetak ijazah Madrasah Darussalam &amp; TPA Raudlatul Atfal Batu Kessel dengan bingkai otomatis, kop Arab/Latin, dan pas foto 3×4.</div>
+        <a href="ijazah.html" class="btn-play">▶ BUKA APLIKASI</a>
+      </div>
+    </div>
+
+    <!-- KARTU 17: Perangkat Pembelajaran AI -->
+    <div class="card" data-category="GURU">
+      <div class="card-top">
+        <span class="badge">KURMER AI</span>
+        <div class="icon-box">📚</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">Perangkat Pembelajaran AI</div>
+        <div class="card-desc">Buat Modul Ajar, CP/TP/ATP, PROTA, PROMES, Kaldik, RPE, KKTP, LKPD, dan Asesmen semua kelas SD otomatis dengan AI (Cetak PDF &amp; Word).</div>
+        <a href="perangkat_ajar.html" class="btn-play">▶ BUKA APLIKASI</a>
+      </div>
+    </div>
+
   </div>
-<div class="card" data-category="GURU">
-        <div class="card-header">
-          <span class="badge">KURMER AI</span>
-          <div class="icon">📚</div>
-        </div>
-        <div class="card-body">
-          <div class="card-title">Perangkat Pembelajaran AI</div>
-          <div class="card-desc">Buat Modul Ajar, CP/TP/ATP, PROTA, PROMES, KKTP, LKPD, dan Asesmen semua kelas SD otomatis dengan AI (Cetak PDF &amp; Word).</div>
-          <a href="perangkat_ajar.html" class="btn-play">▶ BUKA APLIKASI</a>
-        </div>
-      </div>
+
   <script>
     function filterGames(category, btn) {
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
