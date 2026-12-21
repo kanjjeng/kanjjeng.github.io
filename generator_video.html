@@ -233,7 +233,7 @@
   <div class="container">
     <header>
       <h1>🎬 Studio Prompt Video AI</h1>
-      <p>Multi-Genre + Gemini AI Otomatis + Pembuat Foto Sheet Referensi (Karakter &amp; Lokasi) untuk Google Flow AI</p>
+      <p>Multi-Genre + Gemini AI Otomatis (Pengunci Konsistensi Seri) + Pembuat Foto Sheet Referensi untuk Google Flow AI</p>
     </header>
 
     <!-- 0. Pengaturan Gemini API -->
@@ -274,6 +274,8 @@
             <option value="5">5 Adegan (~40 detik)</option>
             <option value="6">6 Adegan (~48 detik)</option>
             <option value="8">8 Adegan (~64 detik)</option>
+            <option value="10">10 Adegan (~80 detik)</option>
+            <option value="12">12 Adegan (~96 detik)</option>
           </select>
         </div>
         <div style="display:flex; align-items:flex-end;">
@@ -448,7 +450,7 @@
     </div>
 
     <footer>
-      Alur terbaik: Pilih <strong>Pria/Wanita</strong> di bagian 2 → buat foto <strong>Reference Sheet</strong> (bagian 2B, tanpa dialog) → unggah foto sheet tersebut ke <strong>Google Flow AI</strong> → tempel <strong>Prompt Video (EN)</strong> yang sudah ada dialognya.
+      Alur terbaik: Pilih <strong>Pria/Wanita</strong> di bagian 2 → buat foto <strong>Reference Sheet</strong> (bagian 2B, tanpa dialog) → unggah foto sheet tersebut ke <strong>Google Flow AI</strong> → tempel <strong>Prompt Video (EN)</strong> yang sudah dikunci konsistensinya.
     </footer>
   </div>
 
@@ -994,6 +996,7 @@
       const ratio = document.getElementById("ratio").value;
       const duration = document.getElementById("duration").value;
       const moodEn = document.getElementById("mood").value;
+      const moodId = MOOD_ID[moodEn] || moodEn;
       const lockFace = document.getElementById("lockFace").checked;
       const g1 = GENDER_MAP[document.getElementById("char1Gender").value];
       const g2 = GENDER_MAP[document.getElementById("char2Gender").value];
@@ -1004,29 +1007,26 @@
 
       const btn = document.getElementById("btnAiGenerate");
       btn.disabled = true;
-      setAiStatus("Sedang meminta Gemini AI memecah cerita menjadi " + sceneCount + " adegan...", "loading");
+      setAiStatus("Sedang meminta Gemini AI memecah cerita menjadi " + sceneCount + " adegan berseri...", "loading");
 
-      const systemInstruction = `Kamu adalah sutradara video AI profesional. Tugasmu memecah 1 kalimat ide cerita menjadi tepat ${sceneCount} adegan berurutan yang konsisten untuk generator video AI (seperti Google Flow AI / Kling / Runway).
+      const systemInstruction = `Kamu adalah sutradara video AI profesional. Tugasmu memecah 1 kalimat ide cerita menjadi tepat ${sceneCount} adegan berurutan yang konsisten untuk seri video AI (seperti Google Flow AI / Kling / Runway).
 Aturan penting:
-- Genre: ${style.label} (${style.en}).
-- Rasio: ${ratio}. Durasi per adegan: ${duration}.
-- Suasana/pencahayaan: ${moodEn}.
-- Lokasi: ${loc || "tentukan sendiri agar sesuai ide cerita dan konsisten di semua adegan"}.
-- Karakter utama (${g1.en}): ${charName || "tentukan sendiri dan jaga konsisten di semua adegan"}. Kostum tetap: ${charOutfit || "tentukan sendiri dan jaga konsisten"}.
-- Karakter lain (${g2.en}): ${char2 || "jika relevan dengan cerita, jaga konsisten"}.
-- ${lockFace ? "Wajib tambahkan instruksi konsistensi wajah dan tubuh: 'Keep face and body proportions consistent and identical to the reference sheet/photo, smooth natural facial expression, non-stiff motion.'" : ""}
+- Genre: ${style.label}.
+- Lokasi: ${loc || "tentukan 1 lokasi utama yang konsisten untuk semua adegan"}.
+- Karakter utama (${g1.en}): ${charName || "tentukan 1 karakter utama yang konsisten"}. Kostum tetap: ${charOutfit || "tentukan 1 kostum tetap yang sama di semua adegan"}.
+- Karakter 2 (${g2.en}): ${char2 || "kosongkan jika tidak ada"}.
 - Dialog berbahasa Indonesia singkat (sekitar 12–18 kata agar pas ${duration}).
-- Balas HANYA JSON valid tanpa teks tambahan atau markdown backticks, dengan format persis:
+- WAJIB gunakan JSON valid tanpa markdown backticks, tanpa tanda petik ganda mentah di dalam nilai string, dan tanpa koma berlebih (trailing comma).
+Format JSON wajib:
 {
   "location": "lokasi singkat bahasa Indonesia",
-  "main_character": "deskripsi karakter utama bahasa Indonesia",
-  "outfit": "deskripsi kostum tetap bahasa Indonesia",
+  "main_character": "nama dan ciri karakter utama bahasa Indonesia",
+  "outfit": "kostum tetap bahasa Indonesia",
   "scenes": [
     {
-      "action_id": "deskripsi aksi adegan bahasa Indonesia",
-      "dialogue_id": "dialog singkat bahasa Indonesia (kosongkan jika tanpa dialog)",
-      "prompt_en": "complete detailed English video generation prompt ready for Google Flow AI, including character gender, appearance, outfit, setting, action, camera movement, lighting, style, and Indonesian spoken dialogue in quotes if any",
-      "translation_id": "terjemahan lengkap dan rapi bahasa Indonesia dari prompt_en"
+      "action_id": "deskripsi aksi dan ekspresi adegan bahasa Indonesia",
+      "action_en": "concise English description of the exact action, body pose, facial expression, and camera movement for this scene only",
+      "dialogue_id": "dialog singkat bahasa Indonesia (kosongkan jika tanpa dialog)"
     }
   ]
 }`;
@@ -1039,7 +1039,7 @@ Aturan penting:
           body: JSON.stringify({
             contents: [{ parts: [{ text: `${systemInstruction}\n\nIde cerita: ${storyIdea}` }] }],
             generationConfig: {
-              temperature: 0.8,
+              temperature: 0.75,
               responseMimeType: "application/json"
             }
           })
@@ -1055,12 +1055,21 @@ Aturan penting:
         }
 
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        const cleaned = rawText
+          .replace(/^```json\s*/i, "")
+          .replace(/```$/i, "")
+          .replace(/,\s*([}\]])/g, "$1")
+          .trim();
         const parsed = JSON.parse(cleaned);
 
         if (!parsed.scenes || !Array.isArray(parsed.scenes) || parsed.scenes.length === 0) {
           throw new Error("Format respons AI tidak lengkap. Silakan coba klik lagi.");
         }
+
+        // MASTER CONSISTENCY BLOCK (dikunci sama persis untuk seluruh adegan 1 sampai N)
+        const lockedLoc = loc || parsed.location || style.exLoc;
+        const lockedChar = charName || parsed.main_character || style.exChar;
+        const lockedOutfit = charOutfit || parsed.outfit || style.exOutfit;
 
         if (parsed.location && !loc) document.getElementById("location").value = parsed.location;
         if (parsed.main_character && !charName) document.getElementById("charName").value = parsed.main_character;
@@ -1068,13 +1077,43 @@ Aturan penting:
         document.getElementById("scenes").value = parsed.scenes.map(s => s.action_id || "").join("\n");
         document.getElementById("dialogues").value = parsed.scenes.map(s => s.dialogue_id || "").join("\n");
 
-        const items = parsed.scenes.map(s => ({
-          en: s.prompt_en || "",
-          id: s.translation_id || s.action_id || ""
-        }));
+        const faceLockEn = lockFace
+          ? "Keep face and body proportions consistent and identical to the reference sheet/photo, smooth natural facial expression, non-stiff motion."
+          : "";
+        const faceLockId = lockFace
+          ? "Jaga wajah dan bentuk tubuh tetap konsisten sesuai foto/sheet referensi, ekspresi wajah alami, gerakan halus dan tidak kaku."
+          : "";
+
+        const items = parsed.scenes.map(s => {
+          const dialog = (s.dialogue_id || "").trim();
+          const actEn = (s.action_en || s.action_id || "").trim();
+          const actId = (s.action_id || "").trim();
+          return {
+            en: [
+              `[${style.label} | Aspect Ratio: ${ratio} | Duration: ${duration}]`,
+              `Main character (${g1.en}): ${lockedChar}, wearing ${lockedOutfit}.`,
+              char2 ? `Other character (${g2.en}): ${char2}.` : "",
+              `Setting: ${lockedLoc}.`,
+              `Action & camera: ${actEn}`,
+              dialog ? `Spoken dialogue (Indonesian): "${dialog}"` : "",
+              `Style & lighting: ${style.en}, ${moodEn}.`,
+              faceLockEn
+            ].filter(Boolean).join(" "),
+            id: [
+              `[${style.label} | Rasio: ${ratio} | Durasi: ${duration}]`,
+              `Karakter utama (${g1.id}): ${lockedChar}, mengenakan ${lockedOutfit}.`,
+              char2 ? `Karakter pendamping/lawan (${g2.id}): ${char2}.` : "",
+              `Lokasi: ${lockedLoc}.`,
+              `Aksi: ${actId}`,
+              dialog ? `Dialog: "${dialog}"` : "",
+              `Gaya visual: ${style.id}, ${moodId}.`,
+              faceLockId
+            ].filter(Boolean).join("\n")
+          };
+        });
 
         renderResults(items, ratio, duration, style.label);
-        setAiStatus(`Berhasil membuat ${items.length} adegan menggunakan ${model}!`, "ok");
+        setAiStatus(`Berhasil membuat ${items.length} adegan berseri dengan pengunci konsistensi menggunakan ${model}!`, "ok");
       } catch (err) {
         setAiStatus("Gagal: " + err.message, "error");
       } finally {
