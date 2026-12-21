@@ -1426,6 +1426,8 @@ Jumlah soal yang WAJIB dibuat:
 ATURAN GAMBAR SVG:
 Untuk setiap soal yang membahas bangun datar/ruang (misalnya taman persegi, persegi panjang, kubus), pecahan, diagram batang, rantai makanan, bagian tubuh/mata, atau arah panah — baik di bagian PG, Isian, maupun Uraian — wajib sertakan kode SVG inline sederhana, bersih, berlabel jelas, dan berwarna cerah pada field "img" (misalnya lebar 220–300px, tinggi 80–120px, background #f8fafc, border #cbd5e1). Jika soal benar-benar murni teks tanpa unsur visual, isi "img": "".
 
+WAJIB gunakan JSON valid: jangan gunakan tanda petik ganda (") di dalam teks soal/jawaban (gunakan tanda petik tunggal ' atau hapus), dan jangan beri koma berlebih (trailing comma) sebelum } atau ].
+
 Keluarkan HANYA format JSON murni tanpa teks tambahan atau markdown, dengan struktur tepat seperti ini:
 {
   "pg": [
@@ -1460,7 +1462,15 @@ Keluarkan HANYA format JSON murni tanpa teks tambahan atau markdown, dengan stru
       }
 
       const data = await res.json();
-      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+
+      // Bersihkan blok markdown dan koma berlebih sebelum parse JSON
+      rawText = rawText
+        .replace(/^```json\s*/i, "")
+        .replace(/```$/i, "")
+        .replace(/,\s*([}\]])/g, "$1")
+        .trim();
+
       const hasil = JSON.parse(rawText);
 
       generatedPG = (hasil.pg || []).map(item => ({
