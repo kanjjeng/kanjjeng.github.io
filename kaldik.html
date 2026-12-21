@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalender Pendidikan Interaktif 2026/2027</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .topbar {
+      background: #7f1d1d; color: #fff; padding: 10px 18px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .topbar h1 { margin: 0; font-size: 16px; }
+    .topbar a {
+      color: #fff; text-decoration: none; background: rgba(255,255,255,0.18);
+      padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: bold;
+    }
+    .toolbar {
+      background: #fff; padding: 10px 18px; border-bottom: 1px solid #cbd5e1;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px;
+    }
+    .toolbar select, .toolbar input, .toolbar button {
+      padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 12px;
+    }
+    .btn { border: none; color: #fff; font-weight: bold; cursor: pointer; }
+    .btn-green { background: #15803d; }
+    .btn-blue { background: #1d4ed8; }
+    .btn-gray { background: #475569; }
+    .brush-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      background: #fff; padding: 8px 18px; border-bottom: 1px solid #e2e8f0; font-size: 11px;
+    }
+    .brush-btn {
+      border: 2px solid transparent; padding: 4px 8px; border-radius: 4px;
+      font-weight: bold; cursor: pointer; font-size: 11px;
+    }
+    .brush-btn.active { border-color: #0f172a; box-shadow: 0 0 0 2px #94a3b8; }
+
+    /* WARNA KODE KALDIK */
+    .c-EF  { background: #ffffff; color: #000; }
+    .c-LU  { background: #ef4444; color: #fff; }
+    .c-LHB { background: #dc2626; color: #fff; }
+    .c-LS1 { background: #e2e8f0; color: #000; }
+    .c-LS2 { background: #cbd5e1; color: #000; }
+    .c-CB  { background: #facc15; color: #000; }
+    .c-KPP { background: #fde047; color: #000; }
+    .c-LHR { background: #e5e7eb; color: #000; }
+    .c-KTS { background: #22c55e; color: #fff; }
+    .c-KE  { background: #93c5fd; color: #000; }
+    .c-NA  { background: #1e293b; color: #1e293b; cursor: not-allowed !important; }
+
+    .paper-wrap { padding: 14px; overflow-x: auto; display: flex; justify-content: center; }
+    .paper {
+      width: 297mm; min-height: 210mm; background: #fff; padding: 10mm 12mm;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .judul { text-align: center; margin-bottom: 10px; }
+    .judul h2, .judul h3, .judul p { margin: 2px 0; text-transform: uppercase; }
+    .judul h2 { font-size: 13.5px; }
+    .judul h3 { font-size: 12.5px; }
+    .judul p { font-size: 11.5px; font-weight: bold; }
+
+    table.kaldik {
+      width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9px;
+    }
+    table.kaldik th, table.kaldik td {
+      border: 1px solid #334155; text-align: center; height: 22px; padding: 0;
+    }
+    table.kaldik th { background: #7f1d1d; color: #fff; font-weight: bold; }
+    table.kaldik td.no { width: 22px; background: #7f1d1d; color: #fff; font-weight: bold; }
+    table.kaldik td.bln {
+      width: 98px; text-align: left; padding-left: 5px; font-weight: bold;
+      background: #7f1d1d; color: #fff; font-size: 9px;
+    }
+    table.kaldik td.bln.genap { background: #c2410c; }
+    table.kaldik td.bln.ekstra { background: #0f766e; }
+    table.kaldik td.day { cursor: pointer; font-weight: bold; font-size: 8.5px; user-select: none; }
+    table.kaldik td.day:hover { outline: 2px solid #0f172a; }
+
+    .bawah-grid {
+      display: grid; grid-template-columns: 1.2fr 1.2fr 1fr; gap: 12px;
+      margin-top: 10px; font-size: 10px;
+    }
+    .ket-table { border-collapse: collapse; width: 100%; font-size: 9.5px; }
+    .ket-table td { padding: 2px 4px; vertical-align: middle; }
+    .ket-box {
+      width: 34px; text-align: center; font-weight: bold; border: 1px solid #334155; font-size: 8.5px;
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 6mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff; }
+      .topbar, .toolbar, .brush-bar { display: none !important; }
+      .paper-wrap { padding: 0; }
+      .paper { box-shadow: none; width: 100%; padding: 2mm; min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>📅 Kalender Pendidikan (Kaldik) Interaktif 2026/2027</h1>
+    <a href="index.html">← Kembali ke Portal</a>
+  </div>
+
+  <div class="toolbar">
+    <label><strong>Sistem:</strong></label>
+    <select id="sel-mode" onchange="gantiMode()">
+      <option value="6">6 Hari Belajar (Senin–Sabtu)</option>
+      <option value="5">5 Hari Belajar (Senin–Jumat)</option>
+    </select>
+    <label><strong>Judul/Instansi:</strong></label>
+    <input id="in-instansi" type="text" value="PROVINSI JAWA TIMUR — UPTD SDN BANDANG LAOK 3" style="width:270px;" oninput="updateJudul()">
+    <button class="btn btn-gray" onclick="resetOtomatis()">🔄 Reset Otomatis</button>
+    <button class="btn btn-green" onclick="simpanData()">💾 Simpan</button>
+    <button class="btn btn-blue" onclick="window.print()">🖨️ Cetak / PDF Landscape</button>
+  </div>
+
+  <div class="brush-bar">
+    <strong>Pilih Kuas Edit Manual (lalu klik tanggal):</strong>
+    <button class="brush-btn c-EF active" data-code="EF" onclick="pilihKuas('EF', this)">Efektif (Angka)</button>
+    <button class="brush-btn c-LHB" data-code="LHB" onclick="pilihKuas('LHB', this)">LHB (Hari Besar)</button>
+    <button class="brush-btn c-LU" data-code="LU" onclick="pilihKuas('LU', this)">LU (Libur Umum)</button>
+    <button class="brush-btn c-LS1" data-code="LS1" onclick="pilihKuas('LS1', this)">LS1 (Libur Smt 1)</button>
+    <button class="brush-btn c-LS2" data-code="LS2" onclick="pilihKuas('LS2', this)">LS2 (Libur Smt 2)</button>
+    <button class="brush-btn c-CB" data-code="CB" onclick="pilihKuas('CB', this)">CB (Cuti Bersama)</button>
+    <button class="brush-btn c-KPP" data-code="KPP" onclick="pilihKuas('KPP', this)">KPP (Permulaan Puasa)</button>
+    <button class="brush-btn c-LHR" data-code="LHR" onclick="pilihKuas('LHR', this)">LHR (Libur Hari Raya)</button>
+    <button class="brush-btn c-KTS" data-code="KTS" onclick="pilihKuas('KTS', this)">KTS (Tengah Semester)</button>
+    <button class="brush-btn c-KE" data-code="KE" onclick="pilihKuas('KE', this)">KE (Ekstrakurikuler)</button>
+  </div>
+
+  <div class="paper-wrap">
+    <div class="paper">
+      <div class="judul">
+        <h2>HARI EFEKTIF SEKOLAH, HARI EFEKTIF FAKULTATIF DAN HARI LIBUR SEKOLAH</h2>
+        <h3 id="out-instansi">PROVINSI JAWA TIMUR — UPTD SDN BANDANG LAOK 3</h3>
+        <p id="out-sub">TAHUN AJARAN 2026/2027 (6 HARI BELAJAR)</p>
+      </div>
+
+      <table class="kaldik">
+        <thead>
+          <tr>
+            <th rowspan="2" style="width:22px;">No</th>
+            <th rowspan="2" style="width:98px;">BULAN</th>
+            <th colspan="31">TANGGAL</th>
+          </tr>
+          <tr id="row-tgl-head"></tr>
+        </thead>
+        <tbody id="tbody-kaldik"></tbody>
+      </table>
+
+      <div class="bawah-grid">
+        <div>
+          <strong>KETERANGAN:</strong>
+          <table class="ket-table">
+            <tr><td class="ket-box c-LHB">LHB</td><td>: Libur Hari Besar</td><td class="ket-box c-KPP">KPP</td><td>: Kegiatan Permulaan Puasa</td></tr>
+            <tr><td class="ket-box c-LU">LU</td><td>: Libur Umum (Minggu)</td><td class="ket-box c-LHR">LHR</td><td>: Libur Sekitar Hari Raya</td></tr>
+            <tr><td class="ket-box c-LS1">LS1</td><td>: Libur Semester 1</td><td class="ket-box c-KTS">KTS</td><td>: Kegiatan Tengah Semester</td></tr>
+            <tr><td class="ket-box c-LS2">LS2</td><td>: Libur Semester 2</td><td class="ket-box c-KE">KE</td><td>: Kegiatan Ekstrakurikuler</td></tr>
+            <tr><td class="ket-box c-CB">CB</td><td>: Cuti Bersama</td><td></td><td></td></tr>
+          </table>
+        </div>
+        <div>
+          <strong>REKAP HARI EFEKTIF (OTOMATIS):</strong>
+          <table class="ket-table" style="margin-top:4px;">
+            <tr><td>Hari Efektif Semester Ganjil</td><td>: <strong id="tot-ganjil">0</strong> hari</td></tr>
+            <tr><td>Hari Efektif Semester Genap</td><td>: <strong id="tot-genap">0</strong> hari</td></tr>
+            <tr><td>Kegiatan Tengah Semester (KTS)</td><td>: <strong id="tot-kts">0</strong> hari</td></tr>
+            <tr><td>Total Hari Efektif 1 Tahun</td><td>: <strong id="tot-tahun">0</strong> hari</td></tr>
+          </table>
+        </div>
+        <div>
+          <strong>LIBUR HARI BESAR 2026/2027:</strong>
+          <div style="font-size:8.8px; line-height:1.4; margin-top:3px;">
+            • 17 Ags 2026: HUT RI<br>
+            • 25 Ags 2026: Maulid Nabi Muhammad SAW<br>
+            • 24–25 Des 2026: Cuti Bersama &amp; Natal<br>
+            • 1 &amp; 5 Jan 2027: Tahun Baru &amp; Isra' Mi'raj<br>
+            • 6 Feb 2027: Tahun Baru Imlek<br>
+            • 9–11 Mar 2027: Nyepi &amp; Idul Fitri<br>
+            • 1, 6, 17, 20 Mei 2027: Buruh, Kenaikan, Idul Adha, Waisak
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BULAN = [
+      { no: 1, nama: 'JULI 2026', y: 2026, m: 6, smt: 1 },
+      { no: 2, nama: 'AGUSTUS 2026', y: 2026, m: 7, smt: 1 },
+      { no: 3, nama: 'SEPTEMBER 2026', y: 2026, m: 8, smt: 1 },
+      { no: 4, nama: 'OKTOBER 2026', y: 2026, m: 9, smt: 1 },
+      { no: 5, nama: 'NOVEMBER 2026', y: 2026, m: 10, smt: 1 },
+      { no: 6, nama: 'DESEMBER 2026', y: 2026, m: 11, smt: 1 },
+      { no: 7, nama: 'JANUARI 2027', y: 2027, m: 0, smt: 2 },
+      { no: 8, nama: 'FEBRUARI 2027', y: 2027, m: 1, smt: 2 },
+      { no: 9, nama: 'MARET 2027', y: 2027, m: 2, smt: 2 },
+      { no: 10, nama: 'APRIL 2027', y: 2027, m: 3, smt: 2 },
+      { no: 11, nama: 'MEI 2027', y: 2027, m: 4, smt: 2 },
+      { no: 12, nama: 'JUNI 2027', y: 2027, m: 5, smt: 2 },
+      { no: '', nama: 'JULI 2027', y: 2027, m: 6, smt: 0 }
+    ];
+
+    const LHB_MAP = {
+      '2026-7-17': 'LHB', '2026-7-25': 'LHB',
+      '2026-11-24': 'CB', '2026-11-25': 'LHB',
+      '2027-0-1': 'LHB', '2027-0-5': 'LHB',
+      '2027-1-6': 'LHB', '2027-2-9': 'LHB',
+      '2027-2-10': 'LHB', '2027-2-11': 'LHB',
+      '2027-2-26': 'LHB', '2027-2-28': 'LHB',
+      '2027-4-1': 'LHB', '2027-4-6': 'LHB',
+      '2027-4-17': 'LHB', '2027-4-20': 'LHB',
+      '2027-5-1': 'LHB', '2027-5-6': 'LHB'
+    };
+
+    let activeBrush = 'EF';
+    let kaldikData = {};
+
+    function storageKey() {
+      return 'kaldik_2026_2027_mode_' + document.getElementById('sel-mode').value;
+    }
+
+    function generateDefault(mode) {
+      const data = {};
+      BULAN.forEach(b => {
+        const days = new Date(b.y, b.m + 1, 0).getDate();
+        for (let d = 1; d <= 31; d++) {
+          const key = `${b.y}-${b.m}-${d}`;
+          if (d > days) { data[key] = 'NA'; continue; }
+          const dow = new Date(b.y, b.m, d).getDay();
+          let code = 'EF';
+          if (dow === 0) code = 'LU';
+          else if (mode === '5' && dow === 6) code = 'KE';
+          if (LHB_MAP[key]) code = LHB_MAP[key];
+          else if (b.y === 2026 && b.m === 11 && d >= 26 && dow !== 0) code = 'LS1';
+          else if (b.y === 2027 && b.m === 0 && d === 2) code = 'LS1';
+          else if (b.y === 2027 && b.m === 5 && d >= 22 && dow !== 0) code = 'LS2';
+          else if (b.y === 2027 && b.m === 6 && d <= 11 && dow !== 0) code = 'LS2';
+          data[key] = code;
+        }
+      });
+      return data;
+    }
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(storageKey());
+        kaldikData = saved ? JSON.parse(saved) : generateDefault(document.getElementById('sel-mode').value);
+      } catch (e) {
+        kaldikData = generateDefault(document.getElementById('sel-mode').value);
+      }
+      renderTable();
+    }
+
+    function simpanData() {
+      localStorage.setItem(storageKey(), JSON.stringify(kaldikData));
+      alert('✅ Perubahan Kalender Pendidikan berhasil disimpan di browser.');
+    }
+
+    function resetOtomatis() {
+      if (!confirm('Reset kalender ke pengaturan otomatis awal?')) return;
+      kaldikData = generateDefault(document.getElementById('sel-mode').value);
+      localStorage.removeItem(storageKey());
+      renderTable();
+    }
+
+    function gantiMode() {
+      const m = document.getElementById('sel-mode').value;
+      document.getElementById('out-sub').textContent = `TAHUN AJARAN 2026/2027 (${m} HARI BELAJAR)`;
+      loadData();
+    }
+
+    function updateJudul() {
+      document.getElementById('out-instansi').textContent = document.getElementById('in-instansi').value;
+    }
+
+    function pilihKuas(code, btn) {
+      activeBrush = code;
+      document.querySelectorAll('.brush-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function renderTable() {
+      const head = document.getElementById('row-tgl-head');
+      head.innerHTML = '';
+      for (let d = 1; d <= 31; d++) {
+        const th = document.createElement('th');
+        th.textContent = d;
+        head.appendChild(th);
+      }
+
+      const tbody = document.getElementById('tbody-kaldik');
+      tbody.innerHTML = '';
+      let countGanjil = 0, countGenap = 0, countKts = 0;
+
+      BULAN.forEach(b => {
+        const tr = document.createElement('tr');
+        const tdNo = document.createElement('td');
+        tdNo.className = 'no';
+        tdNo.textContent = b.no;
+        tr.appendChild(tdNo);
+
+        const tdBln = document.createElement('td');
+        tdBln.className = 'bln' + (b.smt === 2 ? ' genap' : b.smt === 0 ? ' ekstra' : '');
+        tdBln.textContent = b.nama;
+        tr.appendChild(tdBln);
+
+        for (let d = 1; d <= 31; d++) {
+          const key = `${b.y}-${b.m}-${d}`;
+          const code = kaldikData[key] || 'NA';
+          const td = document.createElement('td');
+          td.className = `day c-${code}`;
+
+          if (code === 'EF') {
+            if (b.smt === 1) { countGanjil++; td.textContent = countGanjil; }
+            else if (b.smt === 2) { countGenap++; td.textContent = countGenap; }
+            else td.textContent = '';
+          } else if (code === 'NA') {
+            td.textContent = '';
+          } else {
+            if (code === 'KTS') countKts++;
+            td.textContent = code;
+          }
+
+          if (code !== 'NA') {
+            td.onclick = () => {
+              kaldikData[key] = activeBrush;
+              renderTable();
+            };
+          }
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('tot-ganjil').textContent = countGanjil;
+      document.getElementById('tot-genap').textContent = countGenap;
+      document.getElementById('tot-kts').textContent = countKts;
+      document.getElementById('tot-tahun').textContent = countGanjil + countGenap;
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
