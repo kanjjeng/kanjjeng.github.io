@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembuat Prompt Foto Reference Sheet — Karakter &amp; Lokasi</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .back-btn {
+      color: var(--text);
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .back-btn:hover { border-color: var(--amber); }
+    header {
+      text-align: center;
+      padding: 18px 14px;
+      background: linear-gradient(180deg, #272115 0%, var(--card) 100%);
+      border: 1px solid #f59e0b66;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.5rem; color: #fcd34d; }
+    header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: #fde68a;
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 8px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 680px) { .grid, .grid-3 { grid-template-columns: 1fr; } }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--amber); }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+    .check-row input { width: auto; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-amber { background: var(--amber); color: #451a03; }
+    .btn-accent { background: var(--accent); color: #082f49; }
+    .btn-success { background: var(--accent-2); color: #052e16; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .result-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .badge {
+      background: #f59e0b22;
+      color: #fcd34d;
+      border: 1px solid #f59e0b55;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .sub-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .prompt-box {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.88rem;
+      white-space: pre-wrap;
+      margin: 5px 0 8px;
+      color: #e2e8f0;
+    }
+    .id-box {
+      background: #0f1f17;
+      border: 1px solid #1e3a2b;
+      color: #dcfce7;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent-2);
+      color: #052e16;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <a href="generator_video.html" class="back-btn">← Kembali ke Studio Video AI</a>
+      <a href="index.html" class="back-btn">🏠 Portal Utama</a>
+    </div>
+
+    <header>
+      <h1>📸 Pembuat Prompt Foto Reference Sheet</h1>
+      <p>Terpisah &amp; lebih mudah: pilih <strong>Jenis Kelamin</strong>, <strong>Aktivitas / Pose</strong>, <strong>Kostum</strong>, dan <strong>Lokasi</strong> sendiri (tanpa dialog).</p>
+    </header>
+
+    <!-- 1. Sheet Karakter -->
+    <div class="card">
+      <h2>👤 1. Character Reference Sheet (Foto Karakter)</h2>
+      <div class="grid-3">
+        <div>
+          <label for="c-gender">Jenis Kelamin</label>
+          <select id="c-gender">
+            <option value="wanita">Wanita (Perempuan)</option>
+            <option value="pria">Pria (Laki-laki)</option>
+            <option value="anak-pria">Anak Laki-laki</option>
+            <option value="anak-wanita">Anak Perempuan</option>
+            <option value="sesuai">Sesuai Foto Referensi</option>
+          </select>
+        </div>
+        <div>
+          <label for="c-genre">Gaya / Genre</label>
+          <select id="c-genre">
+            <option value="Wuxia / Xianxia Chinese historical drama">Drama Cina / Wuxia &amp; Xianxia</option>
+            <option value="Korean drama (K-Drama) cinematic">Drama Korea (K-Drama)</option>
+            <option value="Indian Bollywood drama">Drama India (Bollywood)</option>
+            <option value="Indonesian modern drama / FTV">Drama Indonesia / Modern</option>
+            <option value="Classic Nusantara Silat warrior">Silat Nusantara / Pendekar</option>
+            <option value="3D Donghua animation">Animasi 3D / Donghua</option>
+            <option value="3D Pixar-style comedy animation">Komedi 3D / Animasi Anak</option>
+            <option value="Indonesian pesantren documentary">Pesantren / Dakwah</option>
+          </select>
+        </div>
+        <div>
+          <label for="c-pose">Aktivitas / Pose di Sheet</label>
+          <select id="c-pose">
+            <option value="standing calmly in a neutral relaxed posture, hands at sides">Berdiri Netral / Santai (Paling Aman)</option>
+            <option value="standing proudly holding a traditional sword">Berdiri Memegang Pedang / Senjata</option>
+            <option value="martial arts ready stance, calm focused posture">Kuda-kuda Silat / Pose Siap Aksi</option>
+            <option value="walking casually with natural body posture">Berjalan Santai</option>
+            <option value="sitting gracefully in a relaxed pose">Duduk Tenang</option>
+            <option value="cheerful waving hand posture">Melambaikan Tangan Ceria</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <label for="c-name">Nama / Ciri Wajah Karakter</label>
+          <input id="c-name" type="text" placeholder="Contoh: Mei Lin, wajah tegas dan anggun" value="pendekar muda berwajah tegas dan anggun" />
+        </div>
+        <div>
+          <label for="c-outfit">Pakaian / Kostum Tetap</label>
+          <input id="c-outfit" type="text" placeholder="Contoh: hanfu putih-merah bersulam emas" value="hanfu putih-merah bersulam emas dengan jepit rambut giok" />
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:12px;">
+        <div>
+          <label for="c-bg">Latar Belakang Studio</label>
+          <select id="c-bg">
+            <option value="pure white studio background, soft even studio lighting">Putih Studio Polos (Paling Aman)</option>
+            <option value="neutral light gray studio background, clean soft lighting">Abu-abu Netral Studio</option>
+          </select>
+        </div>
+        <div>
+          <label for="c-expr">Jumlah Ekspresi Wajah</label>
+          <select id="c-expr">
+            <option value="six facial expressions (neutral, happy, angry, sad, surprised, determined)">6 Ekspresi (Netral, Senang, Marah, Sedih, Kaget, Tegas)</option>
+            <option value="four facial expressions (neutral, smiling, serious, emotional)">4 Ekspresi (Netral, Senyum, Serius, Emosional)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="c-lock" checked />
+        <label for="c-lock" style="margin:0; font-weight:500; cursor:pointer;">
+          Kunci keaslian wajah, struktur tulang, dan tekstur kulit alami sesuai foto referensi (tanpa distorsi)
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-amber" onclick="buatSheetKarakter()">✨ Buat Prompt Foto Karakter</button>
+        <button class="btn-outline" onclick="tukarContohKarakter()">🔄 Contoh Cepat Lain</button>
+      </div>
+      <div id="out-char"></div>
+    </div>
+
+    <!-- 2. Sheet Lokasi -->
+    <div class="card">
+      <h2>🏞️ 2. Location / Environment Reference Sheet (Foto Lokasi)</h2>
+      <div class="grid">
+        <div>
+          <label for="l-lokasi">Deskripsi Lokasi / Tempat</label>
+          <input id="l-lokasi" type="text" placeholder="Contoh: halaman istana kuno di atas awan berkabut" value="halaman istana kuno di atas awan berkabut" />
+        </div>
+        <div>
+          <label for="l-suasana">Suasana &amp; Pencahayaan</label>
+          <select id="l-suasana">
+            <option value="dramatic cinematic lighting, misty atmosphere">Dramatis &amp; Berkabut</option>
+            <option value="warm golden morning sunlight, peaceful mood">Pagi Hangat &amp; Damai</option>
+            <option value="dark moody night lighting, glowing moonlight">Malam &amp; Cahaya Bulan</option>
+            <option value="bright vibrant daylight, clear sky">Siang Terang &amp; Cerah</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-accent" onclick="buatSheetLokasi()">🏞️ Buat Prompt Foto Lokasi (Grid 2×2)</button>
+      </div>
+      <div id="out-loc"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Berhasil disalin!</div>
+
+  <script>
+    const GENDER_LABEL = {
+      "wanita": { en: "woman / female", id: "Wanita" },
+      "pria": { en: "man / male", id: "Pria" },
+      "anak-pria": { en: "young boy / male child", id: "Anak Laki-laki" },
+      "anak-wanita": { en: "young girl / female child", id: "Anak Perempuan" },
+      "sesuai": { en: "person matching the uploaded reference photo", id: "Sesuai Foto Referensi" }
+    };
+
+    const POSE_ID = {
+      "standing calmly in a neutral relaxed posture, hands at sides": "berdiri netral / santai",
+      "standing proudly holding a traditional sword": "berdiri memegang pedang / senjata",
+      "martial arts ready stance, calm focused posture": "kuda-kuda silat / siap aksi",
+      "walking casually with natural body posture": "berjalan santai",
+      "sitting gracefully in a relaxed pose": "duduk tenang",
+      "cheerful waving hand posture": "melambaikan tangan ceria"
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => showToast("Berhasil disalin!"));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderBox(targetId, badge, title, enText, idText) {
+      const wrap = document.getElementById(targetId);
+      wrap.innerHTML = `
+        <div class="result-card">
+          <div class="result-head">
+            <div><span class="badge">${escapeHtml(badge)}</span> <strong style="margin-left:6px; font-size:0.9rem;">${escapeHtml(title)}</strong></div>
+            <button class="btn-success btn-sm" id="copy-${targetId}">📋 Copy Prompt (EN)</button>
+          </div>
+          <div class="sub-label">Prompt Foto (Tempel ke Flow AI / Nano Banana / Gemini Image)</div>
+          <div class="prompt-box">${escapeHtml(enText)}</div>
+          <div class="sub-label">Keterangan Bahasa Indonesia</div>
+          <div class="prompt-box id-box">${escapeHtml(idText)}</div>
+        </div>
+      `;
+      document.getElementById(`copy-${targetId}`).onclick = () => copyText(enText);
+    }
+
+    function buatSheetKarakter() {
+      const g = GENDER_LABEL[document.getElementById("c-gender").value];
+      const genre = document.getElementById("c-genre").value;
+      const poseEn = document.getElementById("c-pose").value;
+      const poseId = POSE_ID[poseEn] || poseEn;
+      const name = document.getElementById("c-name").value.trim() || "karakter utama";
+      const outfit = document.getElementById("c-outfit").value.trim() || "pakaian sesuai genre";
+      const bg = document.getElementById("c-bg").value;
+      const expr = document.getElementById("c-expr").value;
+      const lock = document.getElementById("c-lock").checked;
+
+      const lockEn = lock
+        ? "Maintain exact consistent facial identity, bone structure, eye shape, and natural skin texture from the uploaded reference photo with no distortion or artificial alteration."
+        : "Maintain consistent facial identity and natural skin texture across all views.";
+      const lockId = lock
+        ? "Wajah, struktur tulang, bentuk mata, dan tekstur kulit alami dikunci sesuai foto referensi tanpa distorsi."
+        : "Wajah dan tekstur kulit konsisten di semua sudut pandang.";
+
+      const en = `Master character reference sheet for ${genre}, landscape 16:9 layout, no text or dialogue. Subject (${g.en}): ${name}, wearing ${outfit}. Pose / activity: ${poseEn}. Arranged cleanly in one frame: full-body front view, full-body side profile view, full-body back view, head-and-shoulders close-up portrait, and ${expr}. ${bg}. ${lockEn} Keep exact body proportions, height, and outfit details identical across every angle. Ultra-realistic cinematic photography style, sharp focus, 8k.`;
+      const id = `Character Reference Sheet (${g.id} — ${genre}), ukuran 16:9, tanpa dialog.\nKarakter: ${name}, mengenakan ${outfit}.\nPose / aktivitas: ${poseId}.\nIsi gambar: tampak depan, samping, belakang (full body), close-up wajah, serta ekspresi wajah sesuai pilihan.\n${lockId}`;
+
+      renderBox("out-char", "Karakter • 16:9", `Sheet Karakter (${g.id})`, en, id);
+    }
+
+    function buatSheetLokasi() {
+      const lokasi = document.getElementById("l-lokasi").value.trim() || "halaman istana kuno berkabut";
+      const suasana = document.getElementById("l-suasana").value;
+      const genre = document.getElementById("c-genre").value;
+
+      const en = `Master environment and location reference sheet for ${genre}, landscape 16:9 layout, no people, no characters, no text, no dialogue. Setting: ${lokasi}. Arranged cleanly in a 2x2 grid showing four consistent camera angles of the exact same place: wide establishing shot, medium eye-level angle, alternate side perspective, and detailed architectural/environmental close-up. ${suasana}. Consistent lighting, textures, props, and colors across all panels, ultra-realistic 8k.`;
+      const id = `Location Reference Sheet kosong tanpa karakter & tanpa dialog (grid 2x2, ukuran 16:9).\nLokasi: ${lokasi}.\nMenampilkan 4 sudut kamera konsisten dari tempat yang sama: wide shot, sudut sejajar mata, sudut samping, dan detail properti/arsitektur.`;
+
+      renderBox("out-loc", "Lokasi • 16:9", "Sheet Lokasi / Latar Tempat", en, id);
+    }
+
+    let idxContoh = 0;
+    const contohList = [
+      { gender: "pria", name: "pendekar pria berwajah tegas dan berwibawa", outfit: "jubah hitam bersulam perak", pose: "standing proudly holding a traditional sword" },
+      { gender: "wanita", name: "wanita muda anggun berwajah lembut", outfit: "hanfu putih-merah bersulam emas dengan jepit rambut giok", pose: "standing calmly in a neutral relaxed posture, hands at sides" },
+      { gender: "pria", name: "santri muda ramah berwajah berseri", outfit: "baju koko putih bersih, sarung rapi, dan peci hitam", pose: "walking casually with natural body posture" }
+    ];
+    function tukarContohKarakter() {
+      idxContoh = (idxContoh + 1) % contohList.length;
+      const c = contohList[idxContoh];
+      document.getElementById("c-gender").value = c.gender;
+      document.getElementById("c-name").value = c.name;
+      document.getElementById("c-outfit").value = c.outfit;
+      document.getElementById("c-pose").value = c.pose;
+      buatSheetKarakter();
+    }
+  </script>
+</body>
+</html>
