@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kalender Pendidikan Interaktif 2026/2027</title>
+  <title>Kalender Pendidikan Interaktif</title>
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f1f5f9; color: #0f172a; }
@@ -22,6 +22,18 @@
     }
     .toolbar select, .toolbar input, .toolbar button {
       padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 12px;
+    }
+    .ta-nav {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 3px;
+    }
+    .ta-nav button {
+      background: #7f1d1d; color: #fff; border: none; border-radius: 6px;
+      padding: 4px 9px; font-weight: bold; cursor: pointer; font-size: 12px;
+    }
+    .ta-nav button:hover { background: #991b1b; }
+    .ta-nav span {
+      min-width: 82px; text-align: center; font-weight: bold; font-size: 12.5px; color: #0f172a;
     }
     .btn { border: none; color: #fff; font-weight: bold; cursor: pointer; }
     .btn-green { background: #15803d; }
@@ -70,7 +82,7 @@
     table.kaldik th { background: #7f1d1d; color: #fff; font-weight: bold; }
     table.kaldik td.no { width: 22px; background: #7f1d1d; color: #fff; font-weight: bold; }
     table.kaldik td.bln {
-      width: 98px; text-align: left; padding-left: 5px; font-weight: bold;
+      width: 104px; text-align: left; padding-left: 5px; font-weight: bold;
       background: #7f1d1d; color: #fff; font-size: 9px;
     }
     table.kaldik td.bln.genap { background: #c2410c; }
@@ -101,18 +113,23 @@
 <body>
 
   <div class="topbar">
-    <h1>📅 Kalender Pendidikan (Kaldik) Interaktif 2026/2027</h1>
+    <h1 id="topbar-title">📅 Kalender Pendidikan (Kaldik) Interaktif 2026/2027</h1>
     <a href="index.html">← Kembali ke Portal</a>
   </div>
 
   <div class="toolbar">
+    <div class="ta-nav" title="Ganti Tahun Ajaran">
+      <button type="button" onclick="ubahTahun(-1)">◀</button>
+      <span id="lbl-ta">2026/2027</span>
+      <button type="button" onclick="ubahTahun(1)">▶</button>
+    </div>
     <label><strong>Sistem:</strong></label>
     <select id="sel-mode" onchange="gantiMode()">
       <option value="6">6 Hari Belajar (Senin–Sabtu)</option>
       <option value="5">5 Hari Belajar (Senin–Jumat)</option>
     </select>
     <label><strong>Judul/Instansi:</strong></label>
-    <input id="in-instansi" type="text" value="PROVINSI JAWA TIMUR — UPTD SDN BANDANG LAOK 3" style="width:270px;" oninput="updateJudul()">
+    <input id="in-instansi" type="text" value="PROVINSI JAWA TIMUR — UPTD SDN BANDANG LAOK 3" style="width:260px;" oninput="updateJudul()">
     <button class="btn btn-gray" onclick="resetOtomatis()">🔄 Reset Otomatis</button>
     <button class="btn btn-green" onclick="simpanData()">💾 Simpan</button>
     <button class="btn btn-blue" onclick="window.print()">🖨️ Cetak / PDF Landscape</button>
@@ -144,7 +161,7 @@
         <thead>
           <tr>
             <th rowspan="2" style="width:22px;">No</th>
-            <th rowspan="2" style="width:98px;">BULAN</th>
+            <th rowspan="2" style="width:104px;">BULAN</th>
             <th colspan="31">TANGGAL</th>
           </tr>
           <tr id="row-tgl-head"></tr>
@@ -173,60 +190,95 @@
           </table>
         </div>
         <div>
-          <strong>LIBUR HARI BESAR 2026/2027:</strong>
-          <div style="font-size:8.8px; line-height:1.4; margin-top:3px;">
-            • 17 Ags 2026: HUT RI<br>
-            • 25 Ags 2026: Maulid Nabi Muhammad SAW<br>
-            • 24–25 Des 2026: Cuti Bersama &amp; Natal<br>
-            • 1 &amp; 5 Jan 2027: Tahun Baru &amp; Isra' Mi'raj<br>
-            • 6 Feb 2027: Tahun Baru Imlek<br>
-            • 9–11 Mar 2027: Nyepi &amp; Idul Fitri<br>
-            • 1, 6, 17, 20 Mei 2027: Buruh, Kenaikan, Idul Adha, Waisak
-          </div>
+          <strong id="judul-lhb">LIBUR HARI BESAR 2026/2027:</strong>
+          <div id="info-lhb" style="font-size:8.8px; line-height:1.4; margin-top:3px;"></div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const BULAN = [
-      { no: 1, nama: 'JULI 2026', y: 2026, m: 6, smt: 1 },
-      { no: 2, nama: 'AGUSTUS 2026', y: 2026, m: 7, smt: 1 },
-      { no: 3, nama: 'SEPTEMBER 2026', y: 2026, m: 8, smt: 1 },
-      { no: 4, nama: 'OKTOBER 2026', y: 2026, m: 9, smt: 1 },
-      { no: 5, nama: 'NOVEMBER 2026', y: 2026, m: 10, smt: 1 },
-      { no: 6, nama: 'DESEMBER 2026', y: 2026, m: 11, smt: 1 },
-      { no: 7, nama: 'JANUARI 2027', y: 2027, m: 0, smt: 2 },
-      { no: 8, nama: 'FEBRUARI 2027', y: 2027, m: 1, smt: 2 },
-      { no: 9, nama: 'MARET 2027', y: 2027, m: 2, smt: 2 },
-      { no: 10, nama: 'APRIL 2027', y: 2027, m: 3, smt: 2 },
-      { no: 11, nama: 'MEI 2027', y: 2027, m: 4, smt: 2 },
-      { no: 12, nama: 'JUNI 2027', y: 2027, m: 5, smt: 2 },
-      { no: '', nama: 'JULI 2027', y: 2027, m: 6, smt: 0 }
-    ];
-
-    const LHB_MAP = {
-      '2026-7-17': 'LHB', '2026-7-25': 'LHB',
-      '2026-11-24': 'CB', '2026-11-25': 'LHB',
-      '2027-0-1': 'LHB', '2027-0-5': 'LHB',
-      '2027-1-6': 'LHB', '2027-2-9': 'LHB',
-      '2027-2-10': 'LHB', '2027-2-11': 'LHB',
-      '2027-2-26': 'LHB', '2027-2-28': 'LHB',
-      '2027-4-1': 'LHB', '2027-4-6': 'LHB',
-      '2027-4-17': 'LHB', '2027-4-20': 'LHB',
-      '2027-5-1': 'LHB', '2027-5-6': 'LHB'
-    };
-
+    let startYear = 2026; // Default 2026/2027
     let activeBrush = 'EF';
     let kaldikData = {};
 
+    function getBulanList(y1) {
+      const y2 = y1 + 1;
+      return [
+        { no: 1, nama: `JULI ${y1}`, y: y1, m: 6, smt: 1 },
+        { no: 2, nama: `AGUSTUS ${y1}`, y: y1, m: 7, smt: 1 },
+        { no: 3, nama: `SEPTEMBER ${y1}`, y: y1, m: 8, smt: 1 },
+        { no: 4, nama: `OKTOBER ${y1}`, y: y1, m: 9, smt: 1 },
+        { no: 5, nama: `NOVEMBER ${y1}`, y: y1, m: 10, smt: 1 },
+        { no: 6, nama: `DESEMBER ${y1}`, y: y1, m: 11, smt: 1 },
+        { no: 7, nama: `JANUARI ${y2}`, y: y2, m: 0, smt: 2 },
+        { no: 8, nama: `FEBRUARI ${y2}`, y: y2, m: 1, smt: 2 },
+        { no: 9, nama: `MARET ${y2}`, y: y2, m: 2, smt: 2 },
+        { no: 10, nama: `APRIL ${y2}`, y: y2, m: 3, smt: 2 },
+        { no: 11, nama: `MEI ${y2}`, y: y2, m: 4, smt: 2 },
+        { no: 12, nama: `JUNI ${y2}`, y: y2, m: 5, smt: 2 },
+        { no: '', nama: `JULI ${y2}`, y: y2, m: 6, smt: 0 }
+      ];
+    }
+
+    // Libur tetap nasional + daftar khusus 2026/2027
+    function getLhbMap(y1) {
+      const y2 = y1 + 1;
+      const map = {
+        [`${y1}-7-17`]: 'LHB', // HUT RI
+        [`${y1}-11-24`]: 'CB', // Cuti Bersama Natal
+        [`${y1}-11-25`]: 'LHB', // Natal
+        [`${y2}-0-1`]: 'LHB', // Tahun Baru
+        [`${y2}-4-1`]: 'LHB', // Hari Buruh
+        [`${y2}-5-1`]: 'LHB'  // Hari Lahir Pancasila
+      };
+      if (y1 === 2026) {
+        Object.assign(map, {
+          '2026-7-25': 'LHB', '2027-0-5': 'LHB', '2027-1-6': 'LHB',
+          '2027-2-9': 'LHB', '2027-2-10': 'LHB', '2027-2-11': 'LHB',
+          '2027-2-26': 'LHB', '2027-2-28': 'LHB', '2027-4-6': 'LHB',
+          '2027-4-17': 'LHB', '2027-4-20': 'LHB', '2027-5-6': 'LHB'
+        });
+      }
+      return map;
+    }
+
+    function updateInfoLhb() {
+      const y1 = startYear;
+      const y2 = y1 + 1;
+      document.getElementById('judul-lhb').textContent = `LIBUR HARI BESAR ${y1}/${y2}:`;
+      const el = document.getElementById('info-lhb');
+      if (y1 === 2026) {
+        el.innerHTML = `
+          • 17 Ags 2026: HUT RI<br>
+          • 25 Ags 2026: Maulid Nabi Muhammad SAW<br>
+          • 24–25 Des 2026: Cuti Bersama &amp; Natal<br>
+          • 1 &amp; 5 Jan 2027: Tahun Baru &amp; Isra' Mi'raj<br>
+          • 6 Feb 2027: Tahun Baru Imlek<br>
+          • 9–11 Mar 2027: Nyepi &amp; Idul Fitri<br>
+          • 1, 6, 17, 20 Mei 2027: Buruh, Kenaikan, Idul Adha, Waisak`;
+      } else {
+        el.innerHTML = `
+          • 17 Ags ${y1}: HUT RI<br>
+          • 24–25 Des ${y1}: Cuti Bersama &amp; Natal<br>
+          • 1 Jan ${y2}: Tahun Baru Masehi<br>
+          • 1 Mei ${y2}: Hari Buruh Internasional<br>
+          • 1 Jun ${y2}: Hari Lahir Pancasila<br>
+          <em>*Hari besar keagamaan lainnya dapat diklik manual pakai kuas <strong>LHB</strong>.</em>`;
+      }
+    }
+
     function storageKey() {
-      return 'kaldik_2026_2027_mode_' + document.getElementById('sel-mode').value;
+      return `kaldik_${startYear}_${startYear + 1}_mode_${document.getElementById('sel-mode').value}`;
     }
 
     function generateDefault(mode) {
       const data = {};
-      BULAN.forEach(b => {
+      const bulanList = getBulanList(startYear);
+      const lhbMap = getLhbMap(startYear);
+      const y2 = startYear + 1;
+
+      bulanList.forEach(b => {
         const days = new Date(b.y, b.m + 1, 0).getDate();
         for (let d = 1; d <= 31; d++) {
           const key = `${b.y}-${b.m}-${d}`;
@@ -235,15 +287,30 @@
           let code = 'EF';
           if (dow === 0) code = 'LU';
           else if (mode === '5' && dow === 6) code = 'KE';
-          if (LHB_MAP[key]) code = LHB_MAP[key];
-          else if (b.y === 2026 && b.m === 11 && d >= 26 && dow !== 0) code = 'LS1';
-          else if (b.y === 2027 && b.m === 0 && d === 2) code = 'LS1';
-          else if (b.y === 2027 && b.m === 5 && d >= 22 && dow !== 0) code = 'LS2';
-          else if (b.y === 2027 && b.m === 6 && d <= 11 && dow !== 0) code = 'LS2';
+          if (lhbMap[key]) code = lhbMap[key];
+          else if (b.y === startYear && b.m === 11 && d >= 26 && dow !== 0) code = 'LS1';
+          else if (b.y === y2 && b.m === 0 && d === 2 && dow !== 0) code = 'LS1';
+          else if (b.y === y2 && b.m === 5 && d >= 22 && dow !== 0) code = 'LS2';
+          else if (b.y === y2 && b.m === 6 && d <= 11 && dow !== 0) code = 'LS2';
           data[key] = code;
         }
       });
       return data;
+    }
+
+    function updateHeaderLabels() {
+      const ta = `${startYear}/${startYear + 1}`;
+      const m = document.getElementById('sel-mode').value;
+      document.getElementById('lbl-ta').textContent = ta;
+      document.getElementById('topbar-title').textContent = `📅 Kalender Pendidikan (Kaldik) Interaktif ${ta}`;
+      document.getElementById('out-sub').textContent = `TAHUN AJARAN ${ta} (${m} HARI BELAJAR)`;
+      updateInfoLhb();
+    }
+
+    function ubahTahun(delta) {
+      startYear += delta;
+      updateHeaderLabels();
+      loadData();
     }
 
     function loadData() {
@@ -258,19 +325,18 @@
 
     function simpanData() {
       localStorage.setItem(storageKey(), JSON.stringify(kaldikData));
-      alert('✅ Perubahan Kalender Pendidikan berhasil disimpan di browser.');
+      alert(`✅ Perubahan Kalender Pendidikan ${startYear}/${startYear + 1} berhasil disimpan.`);
     }
 
     function resetOtomatis() {
-      if (!confirm('Reset kalender ke pengaturan otomatis awal?')) return;
+      if (!confirm(`Reset kalender ${startYear}/${startYear + 1} ke pengaturan otomatis awal?`)) return;
       kaldikData = generateDefault(document.getElementById('sel-mode').value);
       localStorage.removeItem(storageKey());
       renderTable();
     }
 
     function gantiMode() {
-      const m = document.getElementById('sel-mode').value;
-      document.getElementById('out-sub').textContent = `TAHUN AJARAN 2026/2027 (${m} HARI BELAJAR)`;
+      updateHeaderLabels();
       loadData();
     }
 
@@ -297,7 +363,7 @@
       tbody.innerHTML = '';
       let countGanjil = 0, countGenap = 0, countKts = 0;
 
-      BULAN.forEach(b => {
+      getBulanList(startYear).forEach(b => {
         const tr = document.createElement('tr');
         const tdNo = document.createElement('td');
         tdNo.className = 'no';
@@ -343,6 +409,7 @@
       document.getElementById('tot-tahun').textContent = countGanjil + countGenap;
     }
 
+    updateHeaderLabels();
     loadData();
   </script>
 </body>
