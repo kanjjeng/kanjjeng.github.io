@@ -76,6 +76,24 @@
     }
     .field textarea { resize: vertical; min-height: 58px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .input-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .input-group input { flex: 1; }
+    .btn-eye {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f4c5c;
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .btn-eye:hover { background: #e2e8f0; }
     .btn {
       border: none;
       border-radius: 8px;
@@ -87,6 +105,19 @@
       width: 100%;
       margin-top: 6px;
     }
+    .btn-small {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 4px;
+    }
+    .btn-small:hover { background: #0369a1; }
     .btn-gen { background: #0f766e; }
     .btn-gen:hover { background: #115e59; }
     .btn-print { background: #1d4ed8; }
@@ -187,7 +218,10 @@
       <h2>🔑 1. API Key Gemini (Tersimpan di Browser)</h2>
       <div class="field">
         <label>Tempel Gemini API Key (Google AI Studio)</label>
-        <input id="in-apikey" type="password" placeholder="AIzaSy..." onchange="localStorage.setItem('gemini_api_key_perangkat', this.value.trim())">
+        <div class="input-group">
+          <input id="in-apikey" type="password" placeholder="AIzaSy..." onchange="localStorage.setItem('gemini_api_key_perangkat', this.value.trim())">
+          <button type="button" class="btn-eye" id="btn-toggle-key" onclick="toggleApiKey()">👁️ Lihat</button>
+        </div>
       </div>
       <div class="field">
         <label>Pilih Model AI</label>
@@ -320,9 +354,14 @@
       </div>
 
       <div class="field">
-        <label>Bab / Materi / Topik Spesifik (Opsional)</label>
-        <input id="in-materi" type="text" placeholder="Contoh: Bab 3 Ekosistem / Pecahan / Teks Eksplanasi">
+        <label>Bab / Materi / Topik (Pilih dari AI atau Ketik Manual)</label>
+        <select id="sel-materi" onchange="pilihMateriDropdown()">
+          <option value="">-- Otomatis / Klik tombol di bawah untuk daftar Bab AI --</option>
+        </select>
+        <button type="button" class="btn-small" id="btn-muat-bab" onclick="muatDaftarBabAI()">🔄 Muat Daftar Bab / Topik (AI)</button>
+        <input id="in-materi" type="text" style="margin-top:6px;" placeholder="Atau ketik manual: Bab 3 Ekosistem / Pecahan / Teks Eksplanasi">
       </div>
+
       <div class="field">
         <label>Catatan Tambahan untuk AI (Opsional)</label>
         <textarea id="in-catatan" placeholder="Contoh: Sertakan ice breaking, pertanyaan pemantik, dan 5 soal evaluasi HOTS."></textarea>
@@ -380,6 +419,81 @@
       if (savedKey) document.getElementById('in-apikey').value = savedKey;
       updateKop();
     });
+
+    function toggleApiKey() {
+      const inp = document.getElementById('in-apikey');
+      const btn = document.getElementById('btn-toggle-key');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = '🙈 Sembunyi';
+      } else {
+        inp.type = 'password';
+        btn.textContent = '👁️ Lihat';
+      }
+    }
+
+    function pilihMateriDropdown() {
+      const val = document.getElementById('sel-materi').value;
+      if (val) document.getElementById('in-materi').value = val;
+    }
+
+    async function muatDaftarBabAI() {
+      const apiKey = document.getElementById('in-apikey').value.trim();
+      if (!apiKey) {
+        alert('Tempel Gemini API Key terlebih dahulu di bagian atas.');
+        document.getElementById('in-apikey').focus();
+        return;
+      }
+
+      const model = document.getElementById('sel-model').value;
+      const kelas = document.getElementById('sel-kelas').value;
+      const smt = document.getElementById('sel-smt').value;
+      const mapel = document.getElementById('sel-mapel').value;
+      const btn = document.getElementById('btn-muat-bab');
+      const sel = document.getElementById('sel-materi');
+      const status = document.getElementById('status-box');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Mengambil daftar bab dari AI...';
+      status.textContent = `⏳ Mencari bab/materi ${mapel} ${kelas} ${smt}...`;
+
+      const prompt = `Berikan daftar 6 sampai 8 Bab atau Topik materi esensial Kurikulum Merdeka untuk:
+- Mata Pelajaran: ${mapel}
+- Kelas / Fase: ${kelas}
+- Semester: ${smt}
+
+Format output WAJIB hanya satu baris per topik tanpa nomor tambahan, tanpa penjelasan pembuka/penutup, tanpa tanda bintang/markdown. Contoh:
+Bab 1: Ekosistem dan Rantai Makanan
+Bab 2: Harmoni dalam Ekosistem`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message || 'Gagal memuat daftar bab');
+
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const lines = text.split('\n').map(l => l.replace(/^[-*•\d.)\s]+/, '').trim()).filter(l => l.length > 2);
+
+        sel.innerHTML = '<option value="">-- Pilih Bab / Topik (Opsional) --</option>';
+        lines.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item;
+          opt.textContent = item;
+          sel.appendChild(opt);
+        });
+
+        status.textContent = `✅ Berhasil memuat ${lines.length} pilihan bab/topik.`;
+      } catch (err) {
+        status.textContent = '❌ Gagal memuat bab: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 Muat Daftar Bab / Topik (AI)';
+      }
+    }
 
     function updateKop() {
       document.getElementById('kop-sekolah').textContent = document.getElementById('in-sekolah').value;
