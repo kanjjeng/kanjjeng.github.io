@@ -157,6 +157,21 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .mode-info {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #052e16;
+      border: 1px solid #22c55e66;
+      color: #bbf7d0;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .dimmed {
+      opacity: 0.45;
+      pointer-events: none;
+    }
     .check-row {
       display: flex;
       align-items: center;
@@ -233,6 +248,11 @@
       font-size: 0.78rem;
       font-weight: 700;
     }
+    .badge-green {
+      background: #22c55e22;
+      color: #86efac;
+      border: 1px solid #22c55e55;
+    }
     .prompt-box {
       background: #020617;
       border: 1px solid #1e293b;
@@ -297,7 +317,7 @@
 
     <header>
       <h1>🎬 Studio Prompt Video AI</h1>
-      <p>Multi-Genre + Genre Bebas + Gemini AI Otomatis (Pengunci Konsistensi Seri 1–12 Adegan) untuk Google Flow AI</p>
+      <p><strong>Mode Cerdas:</strong> Jika Anda <strong>mengunggah foto referensi</strong>, prompt murni mengikuti foto asli (mengabaikan genre). Jika tanpa foto, baru pakai pilihan genre.</p>
     </header>
 
     <!-- 0. Pengaturan Gemini API -->
@@ -356,7 +376,7 @@
     <div class="card card-ref">
       <h2>🖼️ Upload Foto Hasil Sheet Referensi (Opsional — Pemeran &amp; Lokasi)</h2>
       <p class="hint" style="margin-top:0; margin-bottom:10px;">
-        Boleh dikosongkan. Jika Anda mengunggah foto hasil sheet di sini, <strong>Gemini AI otomatis membaca foto tersebut</strong> agar ciri pemeran, kostum, dan lokasi di setiap adegan sama persis dengan gambar referensi Anda.
+        Boleh dikosongkan. Jika foto diunggah di sini, aplikasi otomatis masuk ke <strong>Mode Foto Asli</strong> sehingga pilihan Genre / Kostum / Lokasi bawaan <strong>diabaikan</strong> agar tidak mengubah isi foto Anda.
       </p>
       <div class="grid-3">
         <div class="ref-box">
@@ -384,13 +404,14 @@
           </div>
         </div>
       </div>
+      <div class="mode-info" id="ref-mode-banner"></div>
     </div>
 
     <!-- 1. Pengaturan Genre & Gaya -->
     <div class="card">
       <h2>1. Pilih Genre &amp; Gaya Visual</h2>
       <div class="grid-3">
-        <div>
+        <div id="genre-field-wrap">
           <label for="genre">Genre / Jenis Video</label>
           <select id="genre" onchange="toggleCustomGenre()">
             <option value="wuxia">Drama Cina / Wuxia &amp; Xianxia</option>
@@ -432,11 +453,11 @@
       </div>
 
       <div class="grid" style="margin-top:12px;">
-        <div>
+        <div id="loc-field-wrap">
           <label for="location">Lokasi / Latar Tempat</label>
           <input id="location" type="text" placeholder="Contoh: jalanan desa yang ramai, halaman istana, teras rumah..." />
         </div>
-        <div>
+        <div id="mood-field-wrap">
           <label for="mood">Suasana &amp; Pencahayaan</label>
           <select id="mood">
             <option value="dramatic cinematic lighting, misty atmosphere">Dramatis &amp; Sinematik</option>
@@ -458,7 +479,7 @@
     <!-- 2. Karakter + Pilihan Pria/Wanita -->
     <div class="card">
       <h2>2. Data Karakter (Otomatis Dikunci di Setiap Adegan)</h2>
-      <div class="grid-3">
+      <div class="grid-3" id="char1-fields-wrap">
         <div>
           <label for="char1Gender">Jenis Kelamin Karakter Utama</label>
           <select id="char1Gender">
@@ -479,7 +500,7 @@
 
       <hr class="divider" />
 
-      <div class="grid-3">
+      <div class="grid-3" id="char2-fields-wrap">
         <div>
           <label for="char2Gender">Jenis Kelamin Karakter 2</label>
           <select id="char2Gender">
@@ -530,12 +551,35 @@
   <div class="toast" id="toast">Berhasil disalin!</div>
 
   <script>
-    // Penyimpanan opsional foto sheet referensi (dalam bentuk base64)
     const refImages = {
-      char1: null, // { mimeType, base64 }
+      char1: null,
       char2: null,
       loc: null
     };
+
+    function updateRefUiState() {
+      const hasAny = Boolean(refImages.char1 || refImages.char2 || refImages.loc);
+      const banner = document.getElementById("ref-mode-banner");
+
+      document.getElementById("genre-field-wrap").classList.toggle("dimmed", hasAny);
+      document.getElementById("customGenreWrap").classList.toggle("dimmed", hasAny);
+      document.getElementById("mood-field-wrap").classList.toggle("dimmed", hasAny);
+      document.getElementById("char1-fields-wrap").classList.toggle("dimmed", Boolean(refImages.char1));
+      document.getElementById("char2-fields-wrap").classList.toggle("dimmed", Boolean(refImages.char2));
+      document.getElementById("loc-field-wrap").classList.toggle("dimmed", Boolean(refImages.loc));
+
+      if (hasAny) {
+        const aktif = [
+          refImages.char1 ? "Pemeran Utama" : "",
+          refImages.char2 ? "Pemeran 2" : "",
+          refImages.loc ? "Lokasi" : ""
+        ].filter(Boolean).join(", ");
+        banner.textContent = `✅ Mode Foto Asli Aktif (${aktif}): prompt akan dibuat murni mengikuti foto referensi yang diunggah dan mengabaikan gaya/genre bawaan.`;
+        banner.style.display = "block";
+      } else {
+        banner.style.display = "none";
+      }
+    }
 
     function handleRefUpload(slot, input) {
       const file = input.files && input.files[0];
@@ -547,7 +591,8 @@
         refImages[slot] = { mimeType: file.type || "image/jpeg", base64 };
         document.getElementById(`prev-img-${slot}`).src = dataUrl;
         document.getElementById(`prev-wrap-${slot}`).style.display = "block";
-        showToast("Foto referensi dimuat!");
+        updateRefUiState();
+        showToast("Mode Foto Asli aktif!");
       };
       reader.readAsDataURL(file);
     }
@@ -558,28 +603,29 @@
       document.getElementById(fileInputId).value = "";
       document.getElementById(`prev-img-${slot}`).src = "";
       document.getElementById(`prev-wrap-${slot}`).style.display = "none";
+      updateRefUiState();
     }
 
     function buildRefNoteEn() {
       const notes = [];
-      if (refImages.char1) notes.push("main character strictly matches uploaded character 1 reference sheet");
-      if (refImages.char2) notes.push("secondary character strictly matches uploaded character 2 reference sheet");
-      if (refImages.loc) notes.push("setting strictly matches uploaded location reference sheet");
-      return notes.length > 0 ? `Reference sheets: ${notes.join("; ")}.` : "";
+      if (refImages.char1) notes.push("main character strictly matches the uploaded character 1 reference photo (preserve exact original face/species, body, and original clothes/no clothes, do NOT add new costumes or genre styling)");
+      if (refImages.char2) notes.push("secondary character strictly matches the uploaded character 2 reference photo (preserve exact original appearance without adding genre styling)");
+      if (refImages.loc) notes.push("setting strictly matches the uploaded location reference photo (preserve exact original building, layout, colors, and surroundings)");
+      return notes.length > 0 ? `Strict photo reference: ${notes.join("; ")}.` : "";
     }
 
     function buildRefNoteId() {
       const notes = [];
-      if (refImages.char1) notes.push("pemeran utama sesuai foto sheet karakter 1");
-      if (refImages.char2) notes.push("pemeran 2 sesuai foto sheet karakter 2");
-      if (refImages.loc) notes.push("latar sesuai foto sheet lokasi");
-      return notes.length > 0 ? `Referensi foto: ${notes.join(", ")}.` : "";
+      if (refImages.char1) notes.push("pemeran utama murni mengikuti foto referensi karakter 1");
+      if (refImages.char2) notes.push("pemeran 2 murni mengikuti foto referensi karakter 2");
+      if (refImages.loc) notes.push("latar murni mengikuti foto referensi lokasi");
+      return notes.length > 0 ? `Mode Foto Asli: ${notes.join(", ")} (mengabaikan genre bawaan).` : "";
     }
 
     const GENDER_MAP = {
       wanita: { en: "woman / female", id: "wanita" },
       pria: { en: "man / male", id: "pria" },
-      sesuai: { en: "character matching the uploaded reference photo", id: "sesuai foto referensi" }
+      sesuai: { en: "subject matching the uploaded reference photo", id: "sesuai foto referensi" }
     };
 
     const GENRE_STYLES = {
@@ -963,7 +1009,7 @@
       lastAllEn = "";
     }
 
-    function renderResults(sceneItems, ratio, duration, styleLabel) {
+    function renderResults(sceneItems, ratio, duration, styleLabel, isRefMode) {
       const listEl = document.getElementById("resultList");
       listEl.innerHTML = "";
       const allEnArr = [];
@@ -978,6 +1024,7 @@
           <div class="scene-head">
             <div>
               <span class="badge">Adegan ${num}</span>
+              ${isRefMode ? `<span class="badge badge-green" style="margin-left:4px;">Mode Foto Asli</span>` : ""}
               <span style="color:var(--muted); font-size:0.82rem; margin-left:6px;">${duration} • ${ratio} • ${escapeHtml(styleLabel)}</span>
             </div>
             <button class="btn-primary btn-sm" data-copy-idx="${i}">📋 Copy Prompt (EN)</button>
@@ -997,20 +1044,13 @@
     }
 
     function generatePrompts() {
+      const hasAnyRef = Boolean(refImages.char1 || refImages.char2 || refImages.loc);
       const style = getActiveStyle();
       const ratio = document.getElementById("ratio").value;
       const duration = document.getElementById("duration").value;
       const moodEn = document.getElementById("mood").value;
       const moodId = MOOD_ID[moodEn] || moodEn;
       const lockFace = document.getElementById("lockFace").checked;
-
-      const g1 = GENDER_MAP[document.getElementById("char1Gender").value];
-      const g2 = GENDER_MAP[document.getElementById("char2Gender").value];
-
-      const loc = document.getElementById("location").value.trim() || style.exLoc;
-      const charName = document.getElementById("charName").value.trim() || "karakter utama";
-      const charOutfit = document.getElementById("charOutfit").value.trim();
-      const char2 = document.getElementById("char2").value.trim();
 
       const sceneLines = document.getElementById("scenes").value
         .split("\n").map(s => s.trim()).filter(Boolean);
@@ -1023,24 +1063,58 @@
       }
 
       const faceLockEn = lockFace
-        ? "Keep face and body proportions consistent and identical to the reference sheet/photo, smooth natural facial expression, non-stiff motion."
+        ? "Keep face and body proportions consistent and identical to the reference photo, smooth natural facial expression, non-stiff motion."
         : "";
       const faceLockId = lockFace
-        ? "Jaga wajah dan bentuk tubuh tetap konsisten sesuai foto/sheet referensi, ekspresi wajah alami, gerakan halus dan tidak kaku."
+        ? "Jaga wajah dan bentuk tubuh tetap konsisten sesuai foto referensi, ekspresi wajah alami, gerakan halus dan tidak kaku."
         : "";
 
       const refNoteEn = buildRefNoteEn();
       const refNoteId = buildRefNoteId();
 
+      const g1 = GENDER_MAP[document.getElementById("char1Gender").value];
+      const g2 = GENDER_MAP[document.getElementById("char2Gender").value];
+      const loc = document.getElementById("location").value.trim() || style.exLoc;
+      const charName = document.getElementById("charName").value.trim() || "karakter utama";
+      const charOutfit = document.getElementById("charOutfit").value.trim();
+      const char2 = document.getElementById("char2").value.trim();
+
       const items = sceneLines.map((scene, i) => {
         const dialog = dialogLines[i] || "";
+
+        if (hasAnyRef) {
+          return {
+            en: [
+              `[Mode Foto Asli | Aspect Ratio: ${ratio} | Duration: ${duration}]`,
+              refNoteEn,
+              !refImages.char1 ? `Main character (${g1.en}): ${charName}${charOutfit ? `, wearing ${charOutfit}` : ""}.` : "",
+              !refImages.char2 && char2 ? `Other character (${g2.en}): ${char2}.` : "",
+              !refImages.loc ? `Setting: ${loc}.` : "",
+              `Action: ${scene}`,
+              dialog ? `Spoken dialogue (Indonesian): "${dialog}"` : "",
+              "Realistic natural video matching the exact style, colors, and lighting of the uploaded reference photo(s), steady cinematic camera movement.",
+              faceLockEn
+            ].filter(Boolean).join(" "),
+            id: [
+              `[Mode Foto Asli | Rasio: ${ratio} | Durasi: ${duration}]`,
+              refNoteId,
+              !refImages.char1 ? `Karakter utama (${g1.id}): ${charName}${charOutfit ? `, mengenakan ${charOutfit}` : ""}.` : "",
+              !refImages.char2 && char2 ? `Karakter pendamping/lawan (${g2.id}): ${char2}.` : "",
+              !refImages.loc ? `Lokasi: ${loc}.` : "",
+              `Aksi: ${scene}`,
+              dialog ? `Dialog: "${dialog}"` : "",
+              "Gaya visual: murni mengikuti warna, suasana, dan wujud asli dari foto referensi yang diunggah.",
+              faceLockId
+            ].filter(Boolean).join("\n")
+          };
+        }
+
         return {
           en: [
             `[${style.label} | Aspect Ratio: ${ratio} | Duration: ${duration}]`,
             `Main character (${g1.en}): ${charName}${charOutfit ? `, wearing ${charOutfit}` : ""}.`,
             char2 ? `Other character (${g2.en}): ${char2}.` : "",
             `Setting: ${loc}.`,
-            refNoteEn,
             `Action: ${scene}`,
             dialog ? `Spoken dialogue (Indonesian): "${dialog}"` : "",
             `Style & camera: ${style.en}, ${moodEn}, steady cinematic camera movement.`,
@@ -1051,7 +1125,6 @@
             `Karakter utama (${g1.id}): ${charName}${charOutfit ? `, mengenakan ${charOutfit}` : ""}.`,
             char2 ? `Karakter pendamping/lawan (${g2.id}): ${char2}.` : "",
             `Lokasi: ${loc}.`,
-            refNoteId,
             `Aksi: ${scene}`,
             dialog ? `Dialog: "${dialog}"` : "",
             `Gaya visual: ${style.id}, ${moodId}, gerakan kamera sinematik stabil.`,
@@ -1060,7 +1133,7 @@
         };
       });
 
-      renderResults(items, ratio, duration, style.label);
+      renderResults(items, ratio, duration, hasAnyRef ? "Murni dari Foto Referensi" : style.label, hasAnyRef);
     }
 
     async function generateWithGemini() {
@@ -1080,6 +1153,7 @@
         return;
       }
 
+      const hasRef = Boolean(refImages.char1 || refImages.char2 || refImages.loc);
       const style = getActiveStyle();
       const ratio = document.getElementById("ratio").value;
       const duration = document.getElementById("duration").value;
@@ -1093,31 +1167,42 @@
       const charOutfit = document.getElementById("charOutfit").value.trim();
       const char2 = document.getElementById("char2").value.trim();
 
-      const hasRef = Boolean(refImages.char1 || refImages.char2 || refImages.loc);
       const btn = document.getElementById("btnAiGenerate");
       btn.disabled = true;
       setAiStatus(
         hasRef
-          ? `Sedang membaca foto sheet referensi & memecah cerita menjadi ${sceneCount} adegan berseri...`
+          ? `Mode Foto Asli aktif: sedang membaca foto & memecah cerita menjadi ${sceneCount} adegan...`
           : `Sedang meminta Gemini AI memecah cerita menjadi ${sceneCount} adegan berseri...`,
         "loading"
       );
 
-      const refInstructions = hasRef
-        ? `- PENTING: Pengguna melampirkan foto referensi (${[
-            refImages.char1 ? "gambar 1: pemeran utama" : "",
-            refImages.char2 ? "pemeran 2" : "",
-            refImages.loc ? "lokasi/latar tempat" : ""
-          ].filter(Boolean).join(", ")}). Amati foto tersebut dengan teliti dan gunakan ciri wajah, kostum, warna, serta suasana lokasi dari foto itu secara konsisten di semua adegan.`
-        : "";
-
-      const systemInstruction = `Kamu adalah sutradara video AI profesional. Tugasmu memecah 1 kalimat ide cerita menjadi tepat ${sceneCount} adegan berurutan yang konsisten untuk seri video AI (seperti Google Flow AI / Kling / Runway).
+      const systemInstruction = hasRef
+        ? `Kamu adalah sutradara video AI profesional. Pengguna MELAMPIRKAN FOTO REFERENSI.
+Aturan WAJIB (Mode Foto Asli):
+- Pecah 1 kalimat ide cerita menjadi tepat ${sceneCount} adegan berurutan yang konsisten.
+- JANGAN menggunakan genre Wuxia/fantasi/kartun atau menambahkan kostum/senjata/aksesoris baru yang tidak ada di foto referensi.
+- Ikuti 100% wujud asli pemeran (manusia/hewan), pakaian asli (atau tanpa pakaian), dan bangunan/lokasi asli yang tampak di foto referensi.
+- Dialog berbahasa Indonesia singkat (sekitar 12–18 kata agar pas ${duration}).
+- WAJIB gunakan JSON valid tanpa markdown backticks, tanpa tanda petik ganda mentah di dalam nilai string, dan tanpa koma berlebih (trailing comma).
+Format JSON wajib:
+{
+  "location": "deskripsi singkat lokasi asli dari foto bahasa Indonesia",
+  "main_character": "deskripsi singkat pemeran utama asli dari foto bahasa Indonesia",
+  "outfit": "pakaian asli dari foto (atau 'tanpa pakaian / asli' jika hewan)",
+  "scenes": [
+    {
+      "action_id": "deskripsi aksi dan ekspresi adegan bahasa Indonesia",
+      "action_en": "concise English description of the exact action, body pose, facial expression, and camera movement for this scene only",
+      "dialogue_id": "dialog singkat bahasa Indonesia (kosongkan jika tanpa dialog)"
+    }
+  ]
+}`
+        : `Kamu adalah sutradara video AI profesional. Tugasmu memecah 1 kalimat ide cerita menjadi tepat ${sceneCount} adegan berurutan yang konsisten untuk seri video AI (seperti Google Flow AI / Kling / Runway).
 Aturan penting:
 - Genre / gaya visual: ${style.label}.
-- Lokasi: ${loc || "tentukan 1 lokasi utama yang konsisten untuk semua adegan (sesuai foto lokasi jika dilampirkan)"}.
-- Karakter utama (${g1.en}): ${charName || "tentukan 1 karakter utama yang konsisten sesuai foto referensi jika dilampirkan"}. Kostum tetap: ${charOutfit || "tentukan 1 kostum/ciri tetap yang sama di semua adegan sesuai foto referensi jika dilampirkan"}.
+- Lokasi: ${loc || "tentukan 1 lokasi utama yang konsisten untuk semua adegan"}.
+- Karakter utama (${g1.en}): ${charName || "tentukan 1 karakter utama yang konsisten"}. Kostum tetap: ${charOutfit || "tentukan 1 kostum/ciri tetap yang sama di semua adegan"}.
 - Karakter 2 (${g2.en}): ${char2 || "kosongkan jika tidak ada"}.
-${refInstructions}
 - Dialog berbahasa Indonesia singkat (sekitar 12–18 kata agar pas ${duration}).
 - WAJIB gunakan JSON valid tanpa markdown backticks, tanpa tanda petik ganda mentah di dalam nilai string, dan tanpa koma berlebih (trailing comma).
 Format JSON wajib:
@@ -1180,21 +1265,14 @@ Format JSON wajib:
           throw new Error("Format respons AI tidak lengkap. Silakan coba klik lagi.");
         }
 
-        const lockedLoc = loc || parsed.location || style.exLoc;
-        const lockedChar = charName || parsed.main_character || style.exChar;
-        const lockedOutfit = charOutfit || parsed.outfit || style.exOutfit;
-
-        if (parsed.location && !loc) document.getElementById("location").value = parsed.location;
-        if (parsed.main_character && !charName) document.getElementById("charName").value = parsed.main_character;
-        if (parsed.outfit && !charOutfit) document.getElementById("charOutfit").value = parsed.outfit;
         document.getElementById("scenes").value = parsed.scenes.map(s => s.action_id || "").join("\n");
         document.getElementById("dialogues").value = parsed.scenes.map(s => s.dialogue_id || "").join("\n");
 
         const faceLockEn = lockFace
-          ? "Keep face and body proportions consistent and identical to the reference sheet/photo, smooth natural facial expression, non-stiff motion."
+          ? "Keep face and body proportions consistent and identical to the reference photo, smooth natural facial expression, non-stiff motion."
           : "";
         const faceLockId = lockFace
-          ? "Jaga wajah dan bentuk tubuh tetap konsisten sesuai foto/sheet referensi, ekspresi wajah alami, gerakan halus dan tidak kaku."
+          ? "Jaga wajah dan bentuk tubuh tetap konsisten sesuai foto referensi, ekspresi wajah alami, gerakan halus dan tidak kaku."
           : "";
 
         const refNoteEn = buildRefNoteEn();
@@ -1204,13 +1282,38 @@ Format JSON wajib:
           const dialog = (s.dialogue_id || "").trim();
           const actEn = (s.action_en || s.action_id || "").trim();
           const actId = (s.action_id || "").trim();
+
+          if (hasRef) {
+            return {
+              en: [
+                `[Mode Foto Asli | Aspect Ratio: ${ratio} | Duration: ${duration}]`,
+                refNoteEn,
+                `Action & camera: ${actEn}`,
+                dialog ? `Spoken dialogue (Indonesian): "${dialog}"` : "",
+                "Realistic natural video preserving the exact appearance, colors, and lighting of the uploaded reference photo(s), smooth steady camera movement.",
+                faceLockEn
+              ].filter(Boolean).join(" "),
+              id: [
+                `[Mode Foto Asli | Rasio: ${ratio} | Durasi: ${duration}]`,
+                refNoteId,
+                `Aksi: ${actId}`,
+                dialog ? `Dialog: "${dialog}"` : "",
+                "Gaya visual: murni mengikuti warna, suasana, dan wujud asli dari foto referensi yang diunggah.",
+                faceLockId
+              ].filter(Boolean).join("\n")
+            };
+          }
+
+          const lockedLoc = loc || parsed.location || style.exLoc;
+          const lockedChar = charName || parsed.main_character || style.exChar;
+          const lockedOutfit = charOutfit || parsed.outfit || style.exOutfit;
+
           return {
             en: [
               `[${style.label} | Aspect Ratio: ${ratio} | Duration: ${duration}]`,
               `Main character (${g1.en}): ${lockedChar}, wearing ${lockedOutfit}.`,
               char2 ? `Other character (${g2.en}): ${char2}.` : "",
               `Setting: ${lockedLoc}.`,
-              refNoteEn,
               `Action & camera: ${actEn}`,
               dialog ? `Spoken dialogue (Indonesian): "${dialog}"` : "",
               `Style & lighting: ${style.en}, ${moodEn}.`,
@@ -1221,7 +1324,6 @@ Format JSON wajib:
               `Karakter utama (${g1.id}): ${lockedChar}, mengenakan ${lockedOutfit}.`,
               char2 ? `Karakter pendamping/lawan (${g2.id}): ${char2}.` : "",
               `Lokasi: ${lockedLoc}.`,
-              refNoteId,
               `Aksi: ${actId}`,
               dialog ? `Dialog: "${dialog}"` : "",
               `Gaya visual: ${style.id}, ${moodId}.`,
@@ -1230,8 +1332,13 @@ Format JSON wajib:
           };
         });
 
-        renderResults(items, ratio, duration, style.label);
-        setAiStatus(`Berhasil membuat ${items.length} adegan berseri dengan pengunci konsistensi menggunakan ${model}!`, "ok");
+        renderResults(items, ratio, duration, hasRef ? "Murni dari Foto Referensi" : style.label, hasRef);
+        setAiStatus(
+          hasRef
+            ? `Berhasil membuat ${items.length} adegan murni dari foto referensi menggunakan ${model}!`
+            : `Berhasil membuat ${items.length} adegan berseri dengan pengunci konsistensi menggunakan ${model}!`,
+          "ok"
+        );
       } catch (err) {
         setAiStatus("Gagal: " + err.message, "error");
       } finally {
