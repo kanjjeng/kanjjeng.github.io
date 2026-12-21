@@ -88,7 +88,53 @@
       font-size: 0.92rem;
       outline: none;
     }
+    input[type="file"] {
+      padding: 7px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
     input:focus, select:focus, textarea:focus { border-color: var(--amber); }
+    .ref-box {
+      background: var(--card-2);
+      border: 1px dashed #475569;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .ref-preview-wrap {
+      display: none;
+      position: relative;
+      margin-top: 8px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #020617;
+      max-width: 260px;
+    }
+    .ref-preview-wrap img {
+      width: 100%;
+      max-height: 170px;
+      object-fit: cover;
+      display: block;
+    }
+    .ref-remove {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(220, 38, 38, 0.92);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
     .check-row {
       display: flex;
       align-items: center;
@@ -184,12 +230,23 @@
 
     <header>
       <h1>📸 Pembuat Prompt Foto Reference Sheet</h1>
-      <p>Terpisah &amp; lebih mudah: pilih <strong>Jenis Kelamin</strong>, <strong>Aktivitas / Pose</strong>, <strong>Kostum</strong>, dan <strong>Lokasi</strong> sendiri (tanpa dialog).</p>
+      <p>Terpisah &amp; lebih mudah: pilih <strong>Jenis Kelamin</strong>, <strong>Aktivitas / Pose</strong>, <strong>Kostum</strong>, <strong>Lokasi</strong>, dan <strong>Upload Foto Referensi</strong> (tanpa dialog).</p>
     </header>
 
     <!-- 1. Sheet Karakter -->
     <div class="card">
       <h2>👤 1. Character Reference Sheet (Foto Karakter)</h2>
+
+      <div class="ref-box">
+        <label for="c-ref-file">🖼️ Upload Foto Referensi Wajah / Karakter (Opsional)</label>
+        <input id="c-ref-file" type="file" accept="image/*" onchange="handleUpload('char', this)" />
+        <div class="hint">Pratinjau foto akan tampil di bawah sebagai acuan. Tetap unggah foto yang sama saat menempel prompt ke Flow AI / Nano Banana / Gemini Image.</div>
+        <div class="ref-preview-wrap" id="prev-wrap-char">
+          <img id="prev-img-char" alt="Preview Foto Referensi Karakter" />
+          <button type="button" class="ref-remove" onclick="removeUpload('char')">Hapus</button>
+        </div>
+      </div>
+
       <div class="grid-3">
         <div>
           <label for="c-gender">Jenis Kelamin</label>
@@ -272,6 +329,17 @@
     <!-- 2. Sheet Lokasi -->
     <div class="card">
       <h2>🏞️ 2. Location / Environment Reference Sheet (Foto Lokasi)</h2>
+
+      <div class="ref-box">
+        <label for="l-ref-file">🖼️ Upload Foto Referensi Lokasi (Opsional)</label>
+        <input id="l-ref-file" type="file" accept="image/*" onchange="handleUpload('loc', this)" />
+        <div class="hint">Opsional. Unggah contoh foto lokasi agar tampilan grid 2×2 tetap konsisten dengan tempat yang Anda inginkan.</div>
+        <div class="ref-preview-wrap" id="prev-wrap-loc">
+          <img id="prev-img-loc" alt="Preview Foto Referensi Lokasi" />
+          <button type="button" class="ref-remove" onclick="removeUpload('loc')">Hapus</button>
+        </div>
+      </div>
+
       <div class="grid">
         <div>
           <label for="l-lokasi">Deskripsi Lokasi / Tempat</label>
@@ -297,6 +365,29 @@
   <div class="toast" id="toast">Berhasil disalin!</div>
 
   <script>
+    const uploadedRefs = { char: false, loc: false };
+
+    function handleUpload(slot, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedRefs[slot] = true;
+        document.getElementById(`prev-img-${slot}`).src = reader.result;
+        document.getElementById(`prev-wrap-${slot}`).style.display = "block";
+        showToast("Foto referensi berhasil dimuat!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeUpload(slot) {
+      uploadedRefs[slot] = false;
+      const fileId = slot === "char" ? "c-ref-file" : "l-ref-file";
+      document.getElementById(fileId).value = "";
+      document.getElementById(`prev-img-${slot}`).src = "";
+      document.getElementById(`prev-wrap-${slot}`).style.display = "none";
+    }
+
     const GENDER_LABEL = {
       "wanita": { en: "woman / female", id: "Wanita" },
       "pria": { en: "man / male", id: "Pria" },
@@ -359,6 +450,13 @@
       const expr = document.getElementById("c-expr").value;
       const lock = document.getElementById("c-lock").checked;
 
+      const refEn = uploadedRefs.char
+        ? "Using the uploaded reference photo as the primary identity source, keep the exact face, age, hair, and likeness."
+        : "";
+      const refId = uploadedRefs.char
+        ? "Referensi foto: aktif (gunakan foto yang diunggah sebagai acuan utama wajah & karakter)."
+        : "";
+
       const lockEn = lock
         ? "Maintain exact consistent facial identity, bone structure, eye shape, and natural skin texture from the uploaded reference photo with no distortion or artificial alteration."
         : "Maintain consistent facial identity and natural skin texture across all views.";
@@ -366,8 +464,8 @@
         ? "Wajah, struktur tulang, bentuk mata, dan tekstur kulit alami dikunci sesuai foto referensi tanpa distorsi."
         : "Wajah dan tekstur kulit konsisten di semua sudut pandang.";
 
-      const en = `Master character reference sheet for ${genre}, landscape 16:9 layout, no text or dialogue. Subject (${g.en}): ${name}, wearing ${outfit}. Pose / activity: ${poseEn}. Arranged cleanly in one frame: full-body front view, full-body side profile view, full-body back view, head-and-shoulders close-up portrait, and ${expr}. ${bg}. ${lockEn} Keep exact body proportions, height, and outfit details identical across every angle. Ultra-realistic cinematic photography style, sharp focus, 8k.`;
-      const id = `Character Reference Sheet (${g.id} — ${genre}), ukuran 16:9, tanpa dialog.\nKarakter: ${name}, mengenakan ${outfit}.\nPose / aktivitas: ${poseId}.\nIsi gambar: tampak depan, samping, belakang (full body), close-up wajah, serta ekspresi wajah sesuai pilihan.\n${lockId}`;
+      const en = `Master character reference sheet for ${genre}, landscape 16:9 layout, no text or dialogue. ${refEn ? refEn + " " : ""}Subject (${g.en}): ${name}, wearing ${outfit}. Pose / activity: ${poseEn}. Arranged cleanly in one frame: full-body front view, full-body side profile view, full-body back view, head-and-shoulders close-up portrait, and ${expr}. ${bg}. ${lockEn} Keep exact body proportions, height, and outfit details identical across every angle. Ultra-realistic cinematic photography style, sharp focus, 8k.`;
+      const id = `Character Reference Sheet (${g.id} — ${genre}), ukuran 16:9, tanpa dialog.\n${refId ? refId + "\n" : ""}Karakter: ${name}, mengenakan ${outfit}.\nPose / aktivitas: ${poseId}.\nIsi gambar: tampak depan, samping, belakang (full body), close-up wajah, serta ekspresi wajah sesuai pilihan.\n${lockId}`;
 
       renderBox("out-char", "Karakter • 16:9", `Sheet Karakter (${g.id})`, en, id);
     }
@@ -377,8 +475,15 @@
       const suasana = document.getElementById("l-suasana").value;
       const genre = document.getElementById("c-genre").value;
 
-      const en = `Master environment and location reference sheet for ${genre}, landscape 16:9 layout, no people, no characters, no text, no dialogue. Setting: ${lokasi}. Arranged cleanly in a 2x2 grid showing four consistent camera angles of the exact same place: wide establishing shot, medium eye-level angle, alternate side perspective, and detailed architectural/environmental close-up. ${suasana}. Consistent lighting, textures, props, and colors across all panels, ultra-realistic 8k.`;
-      const id = `Location Reference Sheet kosong tanpa karakter & tanpa dialog (grid 2x2, ukuran 16:9).\nLokasi: ${lokasi}.\nMenampilkan 4 sudut kamera konsisten dari tempat yang sama: wide shot, sudut sejajar mata, sudut samping, dan detail properti/arsitektur.`;
+      const refEn = uploadedRefs.loc
+        ? "Strictly match the architecture, layout, colors, and props from the uploaded location reference photo."
+        : "";
+      const refId = uploadedRefs.loc
+        ? "Referensi foto lokasi: aktif (ikuti bentuk, warna, dan detail dari foto yang diunggah)."
+        : "";
+
+      const en = `Master environment and location reference sheet for ${genre}, landscape 16:9 layout, no people, no characters, no text, no dialogue. ${refEn ? refEn + " " : ""}Setting: ${lokasi}. Arranged cleanly in a 2x2 grid showing four consistent camera angles of the exact same place: wide establishing shot, medium eye-level angle, alternate side perspective, and detailed architectural/environmental close-up. ${suasana}. Consistent lighting, textures, props, and colors across all panels, ultra-realistic 8k.`;
+      const id = `Location Reference Sheet kosong tanpa karakter & tanpa dialog (grid 2x2, ukuran 16:9).\n${refId ? refId + "\n" : ""}Lokasi: ${lokasi}.\nMenampilkan 4 sudut kamera konsisten dari tempat yang sama: wide shot, sudut sejajar mata, sudut samping, dan detail properti/arsitektur.`;
 
       renderBox("out-loc", "Lokasi • 16:9", "Sheet Lokasi / Latar Tempat", en, id);
     }
