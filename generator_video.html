@@ -121,6 +121,33 @@
       padding: 12px;
       margin-bottom: 12px;
     }
+    .ep-plan-box {
+      background: #0b1329;
+      border: 1px solid #818cf855;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      display: none;
+    }
+    .ep-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .ep-item.active {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 1px #22c55e55;
+    }
+    .ep-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
     .cast-title {
       font-size: 0.86rem;
       font-weight: 700;
@@ -289,12 +316,12 @@
 
     <header>
       <h1>🎬 Studio Film &amp; Series AI Profesional</h1>
-      <p>Rancang <strong>Film / Dracin / Drakor Berseri</strong> lengkap dengan <strong>2 Pemeran Utama</strong>, <strong>Pemain Pembantu</strong>, <strong>Kontinuitas Antar Adegan</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
+      <p>Rancang <strong>Film / Dracin / Drakor Berseri</strong> lengkap dengan <strong>Auto-Series Ep 1–Tamat</strong>, <strong>2 Pemeran Utama</strong>, <strong>Pemain Pembantu</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
     </header>
 
     <!-- 0. Pengaturan AI & Episode -->
     <div class="card card-ai">
-      <h2>✨ Sutradara AI (Pecah Ide Cerita Jadi Episode &amp; Adegan Berseri)</h2>
+      <h2>✨ Sutradara AI (Auto-Series Ep 1–Tamat &amp; Adegan Berseri)</h2>
       <div class="grid">
         <div>
           <label for="apiKey">Gemini API Key (Google AI Studio)</label>
@@ -311,6 +338,40 @@
             <option value="gemini-3.8-flash">gemini-3.8-flash (Lebih Kreatif)</option>
             <option value="gemini-3.6-flash">gemini-3.6-flash (Alternatif)</option>
           </select>
+        </div>
+      </div>
+
+      <!-- Auto-Series Ep 1 sampai Tamat -->
+      <div class="cast-block" style="margin-top:12px; border-color:#818cf855; background:#121933;">
+        <div class="cast-title lead">📚 Perancang Alur Series Otomatis (Episode 1 sampai Tamat)</div>
+        <div class="grid-3">
+          <div style="grid-column: span 2;">
+            <label for="bigIdea">Ide Besar Cerita (Opsional — kosongkan agar AI rekomendasikan sendiri)</label>
+            <input id="bigIdea" type="text" placeholder="Contoh: Pendekar dikhianati sahabatnya lalu membalas dendam bersama seorang putri" />
+          </div>
+          <div>
+            <label for="totalEpisodes">Total Episode</label>
+            <select id="totalEpisodes">
+              <option value="3">3 Episode (Mini Series)</option>
+              <option value="5" selected>5 Episode (Standar)</option>
+              <option value="8">8 Episode (Lengkap)</option>
+              <option value="10">10 Episode (Panjang)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:10px;">
+          <button type="button" class="btn-amber" id="btnAutoSeries" onclick="generateSeriesOutline()" style="flex:1;">
+            ✨ Rekomendasi Judul, Genre &amp; Alur Ep 1–Tamat (AI)
+          </button>
+        </div>
+        <div class="hint">Hasil rekomendasi AI bisa Anda edit bebas (termasuk Genre, Lokasi, Judul, dan isi tiap episode) sebelum dibuat menjadi adegan video.</div>
+
+        <div id="epPlanBox" class="ep-plan-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <span class="sub-label" style="color:#bae6fd;">Daftar Episode (Bisa Diedit Langsung)</span>
+            <button type="button" class="btn-outline btn-sm" onclick="clearEpisodePlan()">Tutup Daftar</button>
+          </div>
+          <div id="epPlanList"></div>
         </div>
       </div>
 
@@ -533,7 +594,7 @@
     </div>
 
     <footer>
-      Alur terbaik: Siapkan foto sheet di <strong>📸 Pembuat Foto Reference Sheet</strong> → unggah di sini → buat naskah berseri → tempel setiap adegan berurutan ke <strong>Google Flow AI</strong>.
+      Alur terbaik: Siapkan foto sheet di <strong>📸 Pembuat Foto Reference Sheet</strong> → unggah di sini → buat rekomendasi alur Ep 1–Tamat → edit jika perlu → generate adegan per episode ke <strong>Google Flow AI</strong>.
     </footer>
   </div>
 
@@ -543,6 +604,8 @@
     const refImages = { lead1: null, lead2: null, loc: null };
     let supportingCounter = 0;
     let supportingCast = [];
+    let episodePlan = [];
+    let activeEpisodeIndex = -1;
     let lastAllEn = "";
 
     const GENDER_MAP = {
@@ -735,6 +798,148 @@
       `).join("");
     }
 
+    function renderEpisodePlan() {
+      const box = document.getElementById("epPlanBox");
+      const list = document.getElementById("epPlanList");
+      if (!episodePlan.length) {
+        box.style.display = "none";
+        return;
+      }
+      box.style.display = "block";
+      list.innerHTML = episodePlan.map((ep, idx) => `
+        <div class="ep-item ${idx === activeEpisodeIndex ? "active" : ""}">
+          <div class="ep-head">
+            <span class="badge ${idx === episodePlan.length - 1 ? "badge-green" : ""}">
+              Episode ${ep.ep}${idx === episodePlan.length - 1 ? " (Tamat)" : ""}
+            </span>
+            <button type="button" class="btn-primary btn-sm" onclick="useEpisodeFromPlan(${idx})">
+              ${idx === activeEpisodeIndex ? "✓ Sedang Dipakai" : "Pakai Ep " + ep.ep}
+            </button>
+          </div>
+          <label>Ringkasan / Sinopsis Episode ${ep.ep}</label>
+          <textarea rows="2" oninput="episodePlan[${idx}].synopsis = this.value">${escapeHtml(ep.synopsis || "")}</textarea>
+          <div class="grid" style="margin-top:6px;">
+            <div>
+              <label>Akhir / Cliffhanger Episode ${ep.ep}</label>
+              <input type="text" value="${escapeHtml(ep.cliffhanger || "")}" oninput="episodePlan[${idx}].cliffhanger = this.value" />
+            </div>
+            <div>
+              <label>Fokus Judul Episode (Opsional)</label>
+              <input type="text" value="${escapeHtml(ep.subtitle || "")}" oninput="episodePlan[${idx}].subtitle = this.value" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function useEpisodeFromPlan(idx) {
+      const ep = episodePlan[idx];
+      if (!ep) return;
+      activeEpisodeIndex = idx;
+      document.getElementById("episodeNum").value = ep.ep;
+      let text = ep.synopsis || "";
+      if (idx > 0 && episodePlan[idx - 1]?.cliffhanger) {
+        text = `Sebelumnya: ${episodePlan[idx - 1].cliffhanger} Lanjutan: ${text}`;
+      }
+      if (ep.cliffhanger && idx < episodePlan.length - 1) {
+        text += ` (Akhir episode: ${ep.cliffhanger})`;
+      }
+      document.getElementById("storyIdea").value = text.trim();
+      renderEpisodePlan();
+      showToast(`Episode ${ep.ep} dimuat! Klik Sutradarai AI untuk buat adegan.`);
+    }
+
+    function clearEpisodePlan() {
+      episodePlan = [];
+      activeEpisodeIndex = -1;
+      renderEpisodePlan();
+    }
+
+    async function generateSeriesOutline() {
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const model = document.getElementById("modelName").value;
+      const totalEp = parseInt(document.getElementById("totalEpisodes").value, 10);
+      const bigIdea = document.getElementById("bigIdea").value.trim();
+      const style = getActiveStyle();
+      const cast = getCastSummary();
+
+      if (!apiKey) {
+        setAiStatus("Tempel Gemini API Key terlebih dahulu.", "error");
+        document.getElementById("apiKey").focus();
+        return;
+      }
+
+      const btn = document.getElementById("btnAutoSeries");
+      btn.disabled = true;
+      setAiStatus(`Merancang judul, genre & kerangka Episode 1–${totalEp} (Tamat)...`, "loading");
+
+      const prompt = `Kamu adalah showrunner/penulis skenario film & series profesional.
+Buatkan kerangka cerita berseri lengkap dari Episode 1 sampai Episode ${totalEp} (Tamat) yang saling menyambung ketat.
+Ide awal pengguna: "${bigIdea || "Bebas, rekomendasikan ide drama berseri yang paling menarik dan emosional"}"
+Preferensi genre saat ini: ${document.getElementById("genre").value} (${style.label}).
+Pemeran yang sudah diisi (jika ada):
+- Utama 1: ${cast.l1.name || "tentukan"} (${cast.l1.gender.id})
+- Utama 2: ${cast.l2.name || "tentukan"} (${cast.l2.gender.id})
+- Pembantu: ${cast.support.length ? cast.support.map(c => c.name + " (" + c.role + ")").join(", ") : "tentukan jika perlu"}
+
+WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing comma:
+{
+  "series_title": "Judul Series menarik",
+  "recommended_genre": "salah satu key persis dari: wuxia, korea, india, indonesia, silat, donghua, komedi, kartun, gulat, pesantren, modern, tv, profesi",
+  "main_location": "lokasi utama cerita dalam bahasa Indonesia",
+  "episodes": [
+    {
+      "ep": 1,
+      "subtitle": "subjudul singkat episode",
+      "synopsis": "ringkasan kejadian utama episode 1 dalam 2-3 kalimat bahasa Indonesia",
+      "cliffhanger": "kejadian penutup 1 kalimat yang menyambung ke episode berikutnya (atau penutup tamat untuk episode terakhir)"
+    }
+  ]
+}`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.85, responseMimeType: "application/json" }
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").replace(/,\s*([}\]])/g, "$1").trim();
+        const parsed = JSON.parse(cleaned);
+        if (!parsed.episodes || !Array.isArray(parsed.episodes)) throw new Error("Format daftar episode AI tidak lengkap.");
+
+        if (parsed.series_title) document.getElementById("seriesTitle").value = parsed.series_title;
+        if (parsed.recommended_genre && GENRE_STYLES[parsed.recommended_genre] && !refImages.lead1 && !refImages.lead2 && !refImages.loc) {
+          document.getElementById("genre").value = parsed.recommended_genre;
+          toggleCustomGenre();
+        }
+        if (parsed.main_location && !refImages.loc) {
+          document.getElementById("location").value = parsed.main_location;
+        }
+
+        episodePlan = parsed.episodes.map((e, i) => ({
+          ep: e.ep || (i + 1),
+          subtitle: e.subtitle || "",
+          synopsis: e.synopsis || "",
+          cliffhanger: e.cliffhanger || ""
+        }));
+
+        useEpisodeFromPlan(0);
+        setAiStatus(`Rekomendasi "${parsed.series_title || "Series"}" (Episode 1–${episodePlan.length}) siap! Silakan edit Genre/alur jika perlu, lalu klik Sutradarai.`, "ok");
+      } catch (err) {
+        setAiStatus("Gagal merancang series: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function getCastSummary() {
       const l1 = {
         name: document.getElementById("l1Name").value.trim(),
@@ -785,6 +990,7 @@
     }
 
     function clearAll() {
+      document.getElementById("bigIdea").value = "";
       document.getElementById("seriesTitle").value = "";
       document.getElementById("storyIdea").value = "";
       document.getElementById("location").value = "";
@@ -796,6 +1002,7 @@
       document.getElementById("dialogues").value = "";
       supportingCast = [];
       renderSupportingCast();
+      clearEpisodePlan();
       removeRef("lead1"); removeRef("lead2"); removeRef("loc");
       document.getElementById("resultCard").style.display = "none";
       document.getElementById("aiStatus").style.display = "none";
