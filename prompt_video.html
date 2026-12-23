@@ -72,7 +72,7 @@
         <div>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
             ToonFace <span class="text-amber-500">Director AI</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Auto Sync Judul &amp; Sinopsis</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Full Bahasa Indonesia</span>
           </h1>
           <p class="text-[11px] text-slate-400 hidden sm:block">Karakter Animasi 3D • Wajah Asli Konsisten • Prompt EN + Dialog Indonesia Dinamis</p>
         </div>
@@ -90,7 +90,7 @@
           <span class="hidden md:inline">.JSON</span>
         </button>
 
-        <button onclick="loadSampleProject()" title="Muat Contoh Komedi Upin Style" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-studio-border bg-studio-card hover:border-amber-500/50 text-amber-400 transition">
+        <button onclick="loadSampleProject()" title="Muat Contoh Parodi SmackDown" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-studio-border bg-studio-card hover:border-amber-500/50 text-amber-400 transition">
           <span>⚡ Contoh</span>
         </button>
       </div>
@@ -169,7 +169,7 @@
             <label class="block text-xs font-medium text-slate-300 mb-1.5">Gaya Karakter Animasi</label>
             <select id="visualStyle" onchange="scheduleBuiltInSync()" class="w-full bg-studio-input border border-studio-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
               <option value="3D cartoon animation style similar to Upin & Ipin and Southeast Asian family 3D series, smooth stylized skin texture, vibrant tropical daylight, soft rounded shapes, expressive lively animation" selected>3D Kartun Lokal (Gaya Upin &amp; Ipin)</option>
-              <option value="High-end Pixar and Disney 3D CGI animation style, rich subsurface scattering skin, glossy expressive eyes, cinematic global illumination, smooth silky rendering">3D Pixar / Disney CGI Halus</option>
+              <option value="High-end Pixar and Disney 3D CGI animation style, rich subsurface scattering skin, glossy expressive eyes, cinematic global illumination, smooth silky rendering">3D Pixar / Disney CGI Halus (Paling Mirip Wajah)</option>
               <option value="Cute stylized 3D chibi mini character animation, big expressive head with smaller playful body, vibrant toy-like lighting, smooth clean 3D render">3D Chibi / Mini Menggemaskan</option>
               <option value="3D stylized anime CGI rendering, crisp cel-shaded highlights, vibrant saturated colors, dynamic expressive facial motion">3D Anime / CGI Dinamis</option>
               <option value="Charming 3D claymation stop-motion aesthetic, soft matte tactile texture, warm miniature studio lighting, playful handcrafted charm">3D Claymation / Plastisin</option>
@@ -236,7 +236,10 @@
                 <option value="transformed into a muscular, broad-shouldered comedic hero cartoon physique while keeping the exact facial identity from the reference photo">Biasa &rarr; Kekar / Berotot Kocak</option>
               </select>
             </div>
-            <textarea id="char1Outfit" rows="2" oninput="scheduleBuiltInSync()" placeholder="Pakaian & ciri tambahan (bahasa Inggris disarankan)..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">wearing a bright yellow casual t-shirt, dark blue shorts, and simple rubber sandals</textarea>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-400 mb-1">Pakaian &amp; Ciri Tambahan (Tulis Bahasa Indonesia saja):</label>
+              <textarea id="char1Outfit" rows="2" oninput="scheduleBuiltInSync()" placeholder="Contoh: memakai kaus kuning cerah, celana pendek biru tua, dan sandal jepit..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">memakai kaus santai warna kuning cerah, celana pendek biru tua, dan sandal karet sederhana</textarea>
+            </div>
           </div>
 
           <!-- Pemeran Utama 2 -->
@@ -256,16 +259,19 @@
                 <option value="transformed into a tall, lanky, slightly exaggerated long-legged cartoon body build while keeping the exact facial identity from the reference photo">Pendek &rarr; Tinggi / Jenjang</option>
               </select>
             </div>
-            <textarea id="char2Outfit" rows="2" oninput="scheduleBuiltInSync()" placeholder="Pakaian & ciri tambahan (bahasa Inggris disarankan)..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">wearing a modest pastel mint green hijab, cheerful casual tunic, and holding a small woven bag</textarea>
+            <div>
+              <label class="block text-[10px] font-medium text-slate-400 mb-1">Pakaian &amp; Ciri Tambahan (Tulis Bahasa Indonesia saja):</label>
+              <textarea id="char2Outfit" rows="2" oninput="scheduleBuiltInSync()" placeholder="Contoh: memakai hijab hijau mint, tunik santai, membawa tas kecil..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">memakai hijab warna hijau mint pastel yang sopan, baju tunik santai ceria, dan membawa tas anyaman kecil</textarea>
+            </div>
           </div>
 
           <!-- Lokasi Manual -->
           <div class="p-3.5 rounded-xl bg-studio-input border border-studio-border space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Lokasi Animasi (Auto berubah ikut Genre)</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Lokasi Animasi (Auto ikut Genre)</span>
               <input id="locationRef" type="text" value="[REF_LOKASI]" oninput="scheduleBuiltInSync()" class="w-36 text-right bg-studio-card border border-emerald-500/40 rounded px-2 py-0.5 text-[10px] font-mono text-emerald-300 focus:outline-none focus:border-emerald-400" />
             </div>
-            <textarea id="locationInput" rows="2" oninput="scheduleBuiltInSync()" placeholder="Deskripsi lokasi, suasana, waktu & cuaca..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">Cozy Indonesian village wooden stall terrace under a lush green mango tree, warm morning sunlight, wooden bench, colorful snacks on the table</textarea>
+            <textarea id="locationInput" rows="2" oninput="scheduleBuiltInSync()" placeholder="Contoh: teras warung kayu desa di bawah pohon mangga rindang, sinar matahari pagi hangat..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">teras warung kayu desa yang nyaman di bawah pohon mangga rindang, sinar matahari pagi hangat, bangku kayu, dan jajanan warna-warni serta mangkuk bakso di atas meja</textarea>
           </div>
 
           <!-- Figuran -->
@@ -274,7 +280,7 @@
               <label class="text-xs font-semibold text-slate-300">Figuran / Ramai (Otomatis Teks)</label>
               <button onclick="generateSupportingAI()" id="btnGenSupport" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition">✨ Buat via AI</button>
             </div>
-            <textarea id="supportingInput" rows="2" oninput="scheduleBuiltInSync()" placeholder="Contoh: Penjual bakso ramah, beberapa warga desa di latar belakang..." class="w-full bg-studio-input border border-studio-border rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500">A friendly 3D cartoon village vendor in the background pushing a meatball cart, a couple of playful chickens walking near the fence</textarea>
+            <textarea id="supportingInput" rows="2" oninput="scheduleBuiltInSync()" placeholder="Contoh: penjual bakso ramah mendorong gerobak, beberapa ayam berjalan di dekat pagar..." class="w-full bg-studio-input border border-studio-border rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500">pedagang bakso kartun 3D ramah di latar belakang sedang mendorong gerobak, beberapa ayam lucu berjalan di dekat pagar</textarea>
           </div>
         </div>
 
@@ -291,8 +297,8 @@
 
         <!-- Info Banner Workflow -->
         <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4 text-xs text-emerald-200 leading-relaxed">
-          <strong class="text-emerald-300">✅ Auto-Sync Judul &amp; Sinopsis Aktif:</strong>
-          Setiap kali Bapak mengetik atau mengganti <strong>Judul</strong>, <strong>Sinopsis</strong>, <strong>Genre</strong>, atau <strong>Nama Karakter</strong>, seluruh prompt dan dialog akan otomatis menyesuaikan ceritanya secara langsung!
+          <strong class="text-emerald-300">✅ Semua Input Sudah Bahasa Indonesia:</strong>
+          Bapak tidak perlu mengetik bahasa Inggris lagi. Setiap kali Bapak mengganti <strong>Judul</strong>, <strong>Sinopsis</strong>, <strong>Genre</strong>, atau <strong>Pakaian</strong>, seluruh prompt dan dialog akan otomatis menyesuaikan secara langsung!
         </div>
 
         <!-- Output Toolbar -->
@@ -337,48 +343,48 @@
     let generatedCharPrompts = { c1: '', c2: '' };
     let syncTimer = null;
 
-    // BANK PRESET LOKASI & SINOPSIS PER GENRE
+    // BANK PRESET LOKASI & SINOPSIS PER GENRE (BAHASA INDONESIA)
     const GENRE_PRESETS = {
       "Komedi Keluarga / Slapstick": {
         episodeTitle: "Makan Bakso Berujung Kocak",
-        location: "Cozy Indonesian village wooden stall terrace under a lush green mango tree, warm morning sunlight, wooden bench, colorful snacks and meatball bowls on the table",
-        supporting: "A friendly 3D cartoon village vendor in the background pushing a meatball cart, a couple of playful chickens walking near the fence",
+        location: "teras warung kayu desa yang nyaman di bawah pohon mangga rindang, sinar matahari pagi hangat, bangku kayu, dan jajanan warna-warni serta mangkuk bakso di atas meja",
+        supporting: "pedagang bakso kartun 3D ramah di latar belakang sedang mendorong gerobak, beberapa ayam lucu berjalan di dekat pagar",
         synopsis: (c1, c2) => `Di bawah pohon rindang depan warung desa, ${c1} sedang lahap makan bakso. Tiba-tiba sahabatnya, ${c2}, datang membawa kabar lucu yang membuat mereka berdua tertawa sampai hampir tersedak.`
       },
       "Keseharian Kampung / Nostalgia": {
         episodeTitle: "Sore Santai di Teras Rumah",
-        location: "Warm nostalgic Indonesian village house front yard during golden late afternoon, wooden porch with woven mat, tropical banana trees, soft warm sunset glow",
-        supporting: "A couple of village kids riding vintage bicycles down the dirt lane softly blurred in the background",
+        location: "halaman depan rumah desa yang hangat dan penuh nostalgia saat sore keemasan, teras kayu bertikar, pohon pisang tropis, cahaya matahari terbenam lembut",
+        supporting: "beberapa anak desa naik sepeda ontel melintas di jalan tanah yang sedikit kabur di latar belakang",
         synopsis: (c1, c2) => `Di sore hari yang hangat di kampung, ${c1} dan ${c2} duduk santai di teras rumah mengenang masa kecil sambil menikmati teh hangat dan gorengan.`
       },
       "Petualangan & Aksi Lucu": {
         episodeTitle: "Mengejar Layangan Putus",
-        location: "Lush green tropical hillside meadow and wooden bridge overlooking rice terraces under bright sunny blue sky, puffy white clouds, swaying tall grass",
-        supporting: "Playful village goats grazing nearby and distant villagers watching with amusement",
+        location: "padang rumput perbukitan tropis hijau dan jembatan kayu menghadap sawah terasering di bawah langit biru cerah, awan putih lembut, rumput tinggi bergoyang",
+        supporting: "kambing desa yang lucu merumput di dekat situ dan warga menonton dari kejauhan sambil tersenyum",
         synopsis: (c1, c2) => `${c1} dan ${c2} berpacu melewati jembatan kayu dan pematang sawah demi mengejar layangan raksasa yang putus tertiup angin kencang.`
       },
       "Dakwah & Edukasi Anak": {
         episodeTitle: "Berbagi Itu Indah",
-        location: "Clean peaceful Indonesian village mosque courtyard with white stone pillars, neat green garden, warm serene morning sunlight, clean tiled veranda",
-        supporting: "Several modest 3D cartoon children walking politely toward the mosque veranda in the background",
+        location: "halaman masjid desa yang bersih dan sejuk dengan pilar batu putih, taman hijau rapi, sinar matahari pagi yang damai, serambi keramik bersih",
+        supporting: "beberapa anak kartun 3D berpakaian sopan berjalan menuju serambi masjid di latar belakang",
         synopsis: (c1, c2) => `Di halaman masjid desa yang sejuk, ${c1} belajar arti keikhlasan dan berbagi bersama ${c2} setelah menghadapi kejadian kecil yang menyentuh hati.`
       },
       "Drama Haru & Persahabatan": {
         episodeTitle: "Janji di Bawah Hujan Sore",
-        location: "Quiet village wooden bus shelter during gentle afternoon rain, glistening wet pavement reflecting warm amber lantern light, misty green hills in background",
-        supporting: "A few distant pedestrians passing by with colorful umbrellas softly out of focus",
+        location: "halte kayu desa yang tenang saat hujan sore turun lembut, jalanan basah memantulkan cahaya lampu kuning hangat, perbukitan hijau berkabut di latar belakang",
+        supporting: "beberapa pejalan kaki di kejauhan melintas membawa payung warna-warni yang tampak buram lembut",
         synopsis: (c1, c2) => `Di tengah rintik hujan sore, ${c1} dan ${c2} saling menguatkan dan berjanji akan tetap bersahabat meski harus terpisah sementara.`
       },
       "Parodi / SmackDown Kocak": {
         episodeTitle: "Duel Kocak di Ring Kampung",
-        location: "Colorful exaggerated 3D cartoon wrestling ring set up in the middle of an Indonesian village field, dramatic stage spotlights, festive bunting flags, cheering crowd",
-        supporting: "Excited 3D cartoon village spectators clapping and laughing around the ring, comedic referee in striped shirt",
+        location: "ring gulat kartun 3D warna-warni di tengah lapangan desa, lampu sorot panggung dramatis, bendera hias meriah, kerumunan penonton bersorak",
+        supporting: "penonton warga desa kartun 3D bertepuk tangan dan tertawa heboh di sekeliling ring, wasit kocak berseragam garis",
         synopsis: (c1, c2) => `Suasana kampung mendadak heboh saat ${c1} dan ${c2} naik ke atas ring parodi untuk adu gaya kocak bergaya SmackDown yang penuh kejutan lucu.`
       },
       "Umum": {
         episodeTitle: "Hari Baru yang Cerah",
-        location: "Bright cheerful suburban park with smooth cobblestone path, green trees, colorful flower beds, warm natural daylight",
-        supporting: "A few friendly cartoon passersby strolling casually in the softly blurred background",
+        location: "taman kota yang cerah dan ceria dengan jalan setapak batu rapi, pepohonan hijau, bunga warna-warni, dan cahaya siang hari alami hangat",
+        supporting: "beberapa pejalan kaki kartun ramah melintas santai di latar belakang yang kabur lembut",
         synopsis: (c1, c2) => `${c1} dan ${c2} memulai pagi yang cerah dengan obrolan ringan dan kejadian menarik di taman kota.`
       }
     };
@@ -390,7 +396,6 @@
       generateAllPrompts();
     });
 
-    // Debounce live sync saat mengetik judul / sinopsis (aktif otomatis di Mode Built-In)
     function scheduleBuiltInSync() {
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => {
@@ -565,7 +570,7 @@
       try {
         if (getActiveApiKey()) {
           const text = await callGemini(
-            `Berikan deskripsi singkat 1 kalimat dalam bahasa Inggris untuk karakter figuran 3D cartoon di lokasi "${s.location}" bergenre "${s.genre}". Tanpa bullet.`
+            `Berikan deskripsi singkat 1 kalimat dalam Bahasa Indonesia untuk figuran kartun 3D di lokasi "${s.location}" bergenre "${s.genre}". Tanpa bullet.`
           );
           if (text) {
             document.getElementById('supportingInput').value = text.trim();
@@ -653,7 +658,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
     "duration": "8s",
     "camera": "Medium Shot • Smooth Follow",
     "title": "Judul singkat scene (Bahasa Indonesia)",
-    "promptEN": "Complete 3D animation visual prompt in English preserving real face identity + specified body morph + genre mood + smooth playful action matching the synopsis + lighting + continuity --ar ${s.aspectRatio}",
+    "promptEN": "Complete 3D animation visual prompt in English (translate any Indonesian outfit/location descriptions cleanly into English) preserving real face identity + specified body morph + genre mood + smooth playful action matching the synopsis + lighting + continuity --ar ${s.aspectRatio}",
     "promptID": "Terjemahan akurat promptEN ke Bahasa Indonesia",
     "dialogue": "Dialog Bahasa Indonesia natural/lucu sesuai sinopsis dengan nama tokoh, (ekspresi).",
     "sfx": "Saran SFX kartun/ambient & musik latar singkat (Bahasa Indonesia)"
@@ -884,7 +889,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
     function generateBuiltIn(s) {
       const templates = getGenreTemplates(s);
       const identityLock = s.lock
-        ? `STRICT FACIAL IDENTITY PRESERVATION: ${s.char1.ref} (${s.char1.name}: real face from uploaded photo, BODY MORPH: ${s.char1.body}, ${s.char1.outfit}); ${s.char2.ref} (${s.char2.name}: real face from uploaded photo, BODY MORPH: ${s.char2.body}, ${s.char2.outfit}); ${s.locationRef} (${s.location}).`
+        ? `STRICT FACIAL IDENTITY PRESERVATION: ${s.char1.ref} (${s.char1.name}: real face from uploaded photo, BODY MORPH: ${s.char1.body}, outfit: ${s.char1.outfit}); ${s.char2.ref} (${s.char2.name}: real face from uploaded photo, BODY MORPH: ${s.char2.body}, outfit: ${s.char2.outfit}); ${s.locationRef} (${s.location}).`
         : `Characters: ${s.char1.name} & ${s.char2.name}. Location: ${s.location}.`;
 
       const crowdText = s.supporting ? ` Background extras: ${s.supporting}.` : '';
