@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CinePrompt Director AI — Google Flow AI Studio</title>
+  <title>ToonFace Director AI — Karakter Animasi Wajah Asli</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,15 +66,15 @@
   <header class="sticky top-0 z-40 border-b border-studio-border bg-studio-bg/95 backdrop-blur-md">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 text-xl font-black">
-          🎬
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 text-xl font-black">
+          🧸
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
-            CinePrompt <span class="text-amber-500">Director AI</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">Google Flow AI</span>
+            ToonFace <span class="text-amber-500">Director AI</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">Flow AI &amp; Kling</span>
           </h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Studio Ingredients-to-Video & Scene Builder • Konsistensi 100% • Siap GitHub Pages</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Karakter Animasi 3D • Wajah Asli Tetap Konsisten • Ubah Proporsi Tubuh Bebas</p>
         </div>
       </div>
 
@@ -90,7 +90,7 @@
           <span class="hidden md:inline">.JSON</span>
         </button>
 
-        <button onclick="loadSampleProject()" title="Muat Contoh Series Wuxia" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-studio-border bg-studio-card hover:border-amber-500/50 text-amber-400 transition">
+        <button onclick="loadSampleProject()" title="Muat Contoh Komedi Upin Style" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border border-studio-border bg-studio-card hover:border-amber-500/50 text-amber-400 transition">
           <span>⚡ Contoh</span>
         </button>
       </div>
@@ -103,7 +103,7 @@
           <div>
             <h3 class="text-xs font-bold text-amber-400">Pengaturan Gemini API Key (Opsional)</h3>
             <p class="text-[11px] text-slate-400">
-              Disimpan lokal di browser (<code class="text-slate-300">localStorage</code>). <strong class="text-slate-200">Tanpa API Key</strong>, aplikasi langsung berjalan dengan mesin sutradara Google Flow AI bawaan.
+              Disimpan lokal di browser (<code class="text-slate-300">localStorage</code>). <strong class="text-slate-200">Tanpa API Key</strong>, aplikasi tetap berjalan lancar dengan mesin sutradara animasi bawaan.
             </p>
           </div>
           <label class="flex items-center gap-2 cursor-pointer select-none shrink-0">
@@ -128,54 +128,51 @@
       <!-- LEFT PANEL: INPUT STUDIO -->
       <section class="lg:col-span-5 space-y-5">
 
-        <!-- 1. Setup Series & Episode -->
+        <!-- 1. Setup Animasi & Gaya -->
         <div class="bg-studio-card border border-studio-border rounded-2xl p-5 space-y-4">
           <div class="flex items-center justify-between border-b border-studio-border pb-3">
             <h2 class="text-sm font-bold text-white flex items-center gap-2">
               <span class="w-6 h-6 rounded-md bg-amber-500/15 text-amber-400 flex items-center justify-center text-xs font-bold">1</span>
-              Series & Episode
+              Pengaturan Cerita &amp; Gaya Animasi
             </h2>
-            <span class="text-[11px] text-sky-400 font-medium">Scene Builder Ready</span>
+            <span class="text-[11px] text-emerald-400 font-medium">Wajah Asli Terkunci</span>
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Judul Series / Film</label>
-            <input id="projectTitle" type="text" value="Cahaya di Ujung Senja" placeholder="Judul film atau series..." class="w-full bg-studio-input border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition" />
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Judul Series / Video Animasi</label>
+            <input id="projectTitle" type="text" value="Petualangan Kampung Ceria" placeholder="Judul video atau series..." class="w-full bg-studio-input border border-studio-border rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 transition" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Genre</label>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Genre / Nuansa</label>
               <select id="genreSelect" class="w-full bg-studio-input border border-studio-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
-                <option value="Drama China / Wuxia">Drama China / Wuxia</option>
-                <option value="Drama Korea">Drama Korea</option>
-                <option value="Bollywood India">Bollywood India</option>
-                <option value="Laga Indonesia">Laga Indonesia</option>
-                <option value="Kisah Cinta" selected>Kisah Cinta</option>
-                <option value="Komedi">Komedi</option>
-                <option value="Dakwah">Dakwah / Religi</option>
-                <option value="Film Keluarga">Film Keluarga</option>
+                <option value="Komedi Keluarga / Slapstick" selected>Komedi Keluarga / Slapstick</option>
+                <option value="Keseharian Kampung / Nostalgia">Keseharian Kampung / Nostalgia</option>
+                <option value="Petualangan & Aksi Lucu">Petualangan &amp; Aksi Lucu</option>
+                <option value="Dakwah & Edukasi Anak">Dakwah &amp; Edukasi Anak</option>
+                <option value="Drama Haru & Persahabatan">Drama Haru &amp; Persahabatan</option>
+                <option value="Parodi / SmackDown Kocak">Parodi / SmackDown Kocak</option>
                 <option value="Umum">Umum</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-300 mb-1.5">Rasio Aspek Flow AI</label>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Rasio Aspek</label>
               <select id="aspectRatio" class="w-full bg-studio-input border border-studio-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                <option value="9:16" selected>9:16 Vertikal (Reels / Shorts)</option>
                 <option value="16:9">16:9 Sinematik (YouTube / Film)</option>
-                <option value="9:16">9:16 Vertikal (Reels / Shorts)</option>
               </select>
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-slate-300 mb-1.5">Gaya Visual & Mood</label>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Gaya Karakter Animasi</label>
             <select id="visualStyle" class="w-full bg-studio-input border border-studio-border rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
-              <option value="Photorealistic 4K cinematic film, ARRI Alexa Mini LF, shallow depth of field, natural skin texture, filmic color grading">Fotorealistik Sinematik (ARRI Alexa)</option>
-              <option value="Soft romantic K-Drama cinematography, pastel warm lighting, creamy bokeh, dreamy atmosphere">Estetik K-Drama (Lembut & Romantis)</option>
-              <option value="Epic Wuxia Chinese cinema style, dramatic mist, flowing silk motion, majestic composition">Epik Drama China / Wuxia</option>
-              <option value="Vibrant Bollywood cinematic color palette, golden warm glow, rich dramatic lighting">Vibrant Bollywood (Penuh Warna)</option>
-              <option value="Gritty high-contrast action cinematography, moody shadows, crisp motion clarity">Kontras Tinggi Laga / Aksi</option>
-              <option value="Warm nostalgic Indonesian family cinema, natural golden daylight, heartfelt intimate framing">Hangat & Natural (Keluarga / Dakwah)</option>
+              <option value="3D cartoon animation style similar to Upin & Ipin and Southeast Asian family 3D series, smooth stylized skin texture, vibrant tropical daylight, soft rounded shapes, expressive lively animation" selected>3D Kartun Lokal (Gaya Upin &amp; Ipin)</option>
+              <option value="High-end Pixar and Disney 3D CGI animation style, rich subsurface scattering skin, glossy expressive eyes, cinematic global illumination, smooth silky rendering">3D Pixar / Disney CGI Halus</option>
+              <option value="Cute stylized 3D chibi mini character animation, big expressive head with smaller playful body, vibrant toy-like lighting, smooth clean 3D render">3D Chibi / Mini Menggemaskan</option>
+              <option value="3D stylized anime CGI rendering, crisp cel-shaded highlights, vibrant saturated colors, dynamic expressive facial motion">3D Anime / CGI Dinamis</option>
+              <option value="Charming 3D claymation stop-motion aesthetic, soft matte tactile texture, warm miniature studio lighting, playful handcrafted charm">3D Claymation / Plastisin</option>
             </select>
           </div>
 
@@ -186,84 +183,105 @@
             </div>
             <div class="col-span-2">
               <label class="block text-xs font-medium text-slate-300 mb-1.5">Judul Episode</label>
-              <input id="episodeTitle" type="text" value="Pertemuan di Bawah Hujan" class="w-full bg-studio-input border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+              <input id="episodeTitle" type="text" value="Makan Bakso Berujung Kocak" class="w-full bg-studio-input border border-studio-border rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
             </div>
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label class="text-xs font-medium text-slate-300">Jumlah Adegan (Scene): <span id="sceneCountLabel" class="text-amber-400 font-bold">4</span></label>
-              <span class="text-[10px] text-slate-500">3 – 6 Scene direkomendasikan</span>
+              <label class="text-xs font-medium text-slate-300">Jumlah Adegan (Scene): <span id="sceneCountLabel" class="text-amber-400 font-bold">3</span></label>
+              <span class="text-[10px] text-slate-500">3 – 5 Scene direkomendasikan</span>
             </div>
-            <input id="sceneCount" type="range" min="1" max="8" value="4" oninput="document.getElementById('sceneCountLabel').textContent = this.value" class="w-full accent-amber-500 cursor-pointer" />
+            <input id="sceneCount" type="range" min="1" max="8" value="3" oninput="document.getElementById('sceneCountLabel').textContent = this.value" class="w-full accent-amber-500 cursor-pointer" />
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label class="text-xs font-medium text-slate-300">Sinopsis Episode (Edit Bebas)</label>
+              <label class="text-xs font-medium text-slate-300">Sinopsis / Cerita Episode</label>
               <button onclick="generateSynopsisAI()" id="btnGenSynopsis" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition">✨ Bantu AI</button>
             </div>
-            <textarea id="episodeSynopsis" rows="3" class="w-full bg-studio-input border border-studio-border rounded-xl px-3.5 py-2.5 text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-amber-500">Di teras kafe kayu tua saat hujan sore mengguyur kota, Raka yang sedang mencari ketenangan tak sengaja bertabrakan dengan Nadia. Payung bening yang jatuh menjadi awal percakapan mendalam tentang masa lalu, sementara dari sudut jalanan seorang sosok misterius mulai mengawasi mereka.</textarea>
+            <textarea id="episodeSynopsis" rows="3" class="w-full bg-studio-input border border-studio-border rounded-xl px-3.5 py-2.5 text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-amber-500">Di bawah pohon rindang depan warung desa, Budi yang biasanya kurus tampil menggemaskan dengan badan gendut bulat sedang lahap makan bakso. Tiba-tiba sahabatnya, Siti, datang membawa kabar lucu yang membuat mereka berdua tertawa sampai hampir tersedak.</textarea>
           </div>
         </div>
 
-        <!-- 2. Reference Lock (Google Flow AI Ingredients) -->
+        <!-- 2. Identity Lock & Body Morphing -->
         <div class="bg-studio-card border border-studio-border rounded-2xl p-5 space-y-4">
           <div class="flex items-center justify-between border-b border-studio-border pb-3 gap-2">
             <h2 class="text-sm font-bold text-white flex items-center gap-2">
               <span class="w-6 h-6 rounded-md bg-sky-500/15 text-sky-400 flex items-center justify-center text-xs font-bold">2</span>
-              Reference Lock (Ingredients)
+              Kunci Wajah Asli &amp; Ubah Tubuh
             </h2>
             <label class="flex items-center gap-2 cursor-pointer select-none">
-              <span class="text-[10px] font-bold text-amber-400">Kunci 100%</span>
+              <span class="text-[10px] font-bold text-amber-400">Face Lock 100%</span>
               <input id="lockConsistency" type="checkbox" checked class="sr-only peer">
               <div class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
             </label>
           </div>
 
           <!-- Pemeran Utama 1 -->
-          <div class="p-3.5 rounded-xl bg-studio-input border border-studio-border space-y-2">
+          <div class="p-3.5 rounded-xl bg-studio-input border border-studio-border space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Pemeran Utama 1</span>
-              <input id="char1Ref" type="text" value="[REF_UTAMA_1]" class="w-36 text-right bg-studio-card border border-sky-500/40 rounded px-2 py-0.5 text-[10px] font-mono text-sky-300 focus:outline-none focus:border-sky-400" />
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Karakter Utama 1 (Foto Referensi)</span>
+              <input id="char1Ref" type="text" value="[REF_WAJAH_1]" class="w-36 text-right bg-studio-card border border-sky-500/40 rounded px-2 py-0.5 text-[10px] font-mono text-sky-300 focus:outline-none focus:border-sky-400" />
             </div>
-            <input id="char1Name" type="text" value="Raka" placeholder="Nama Pemeran 1" class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500" />
-            <textarea id="char1Desc" rows="2" placeholder="Wajah, usia, rambut, pakaian (bahasa Inggris disarankan)..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">Indonesian man late 20s, neat short black hair, warm brown eyes, subtle jawline, wearing dark olive trench coat over charcoal turtleneck sweater</textarea>
+            <input id="char1Name" type="text" value="Budi" placeholder="Nama Karakter 1" class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <div>
+              <label class="block text-[10px] font-semibold text-sky-300 mb-1">Transformasi Proporsi Tubuh (Wajah Tetap Asli)</label>
+              <select id="char1Body" class="w-full bg-studio-card border border-sky-500/30 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
+                <option value="matching the exact natural body proportion from the reference photo">Tetap Sesuai Foto Asli</option>
+                <option value="transformed into a noticeably chubby, round, plump, and cute fat body build, big belly, fuller cheeks slightly stylized while keeping the exact recognizable facial features, eyes, nose, and mouth from the reference photo" selected>Kurus &rarr; Gendut / Chubby Bulat</option>
+                <option value="transformed into a slim, slender, lean, and athletic thin body build while strictly preserving the exact recognizable facial identity, eyes, nose, and mouth from the reference photo">Gemuk &rarr; Kurus / Ramping</option>
+                <option value="transformed into a short, petite, cute compact child-like stature (like Upin & Ipin proportions) while strictly preserving the exact recognizable adult facial identity and expression from the reference photo">Tinggi &rarr; Pendek / Mungil (Gaya Upin)</option>
+                <option value="transformed into a tall, lanky, slightly exaggerated long-legged cartoon body build while keeping the exact facial identity from the reference photo">Pendek &rarr; Tinggi / Jenjang</option>
+                <option value="transformed into a muscular, broad-shouldered comedic hero cartoon physique while keeping the exact facial identity from the reference photo">Biasa &rarr; Kekar / Berotot Kocak</option>
+              </select>
+            </div>
+            <textarea id="char1Outfit" rows="2" placeholder="Pakaian & ciri tambahan (bahasa Inggris disarankan)..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">wearing a bright yellow casual t-shirt, dark blue shorts, and simple rubber sandals</textarea>
           </div>
 
           <!-- Pemeran Utama 2 -->
-          <div class="p-3.5 rounded-xl bg-studio-input border border-studio-border space-y-2">
+          <div class="p-3.5 rounded-xl bg-studio-input border border-studio-border space-y-2.5">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Pemeran Utama 2</span>
-              <input id="char2Ref" type="text" value="[REF_UTAMA_2]" class="w-36 text-right bg-studio-card border border-sky-500/40 rounded px-2 py-0.5 text-[10px] font-mono text-sky-300 focus:outline-none focus:border-sky-400" />
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Karakter Utama 2 (Opsional)</span>
+              <input id="char2Ref" type="text" value="[REF_WAJAH_2]" class="w-36 text-right bg-studio-card border border-sky-500/40 rounded px-2 py-0.5 text-[10px] font-mono text-sky-300 focus:outline-none focus:border-sky-400" />
             </div>
-            <input id="char2Name" type="text" value="Nadia" placeholder="Nama Pemeran 2" class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500" />
-            <textarea id="char2Desc" rows="2" placeholder="Wajah, usia, rambut, pakaian (bahasa Inggris disarankan)..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">Indonesian woman mid 20s, long wavy dark brown hair, expressive gentle eyes, wearing cream knit cardigan over white blouse and silver necklace</textarea>
+            <input id="char2Name" type="text" value="Siti" placeholder="Nama Karakter 2" class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <div>
+              <label class="block text-[10px] font-semibold text-sky-300 mb-1">Transformasi Proporsi Tubuh (Wajah Tetap Asli)</label>
+              <select id="char2Body" class="w-full bg-studio-card border border-sky-500/30 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-400">
+                <option value="matching the exact natural body proportion from the reference photo">Tetap Sesuai Foto Asli</option>
+                <option value="transformed into a noticeably chubby, round, plump, and cute fat body build while keeping the exact recognizable facial features from the reference photo">Kurus &rarr; Gendut / Chubby Bulat</option>
+                <option value="transformed into a slim, slender, lean, and graceful thin body build while strictly preserving the exact recognizable facial identity from the reference photo">Gemuk &rarr; Kurus / Ramping</option>
+                <option value="transformed into a short, petite, cute compact child-like stature (like Upin & Ipin proportions) while strictly preserving the exact recognizable facial identity and expression from the reference photo" selected>Tinggi &rarr; Pendek / Mungil (Gaya Upin)</option>
+                <option value="transformed into a tall, lanky, slightly exaggerated cartoon body build while keeping the exact facial identity from the reference photo">Pendek &rarr; Tinggi / Jenjang</option>
+              </select>
+            </div>
+            <textarea id="char2Outfit" rows="2" placeholder="Pakaian & ciri tambahan (bahasa Inggris disarankan)..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">wearing a modest pastel mint green hijab, cheerful casual tunic, and holding a small woven bag</textarea>
           </div>
 
           <!-- Lokasi Manual -->
           <div class="p-3.5 rounded-xl bg-studio-input border border-studio-border space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Lokasi Manual</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Lokasi Animasi</span>
               <input id="locationRef" type="text" value="[REF_LOKASI]" class="w-36 text-right bg-studio-card border border-emerald-500/40 rounded px-2 py-0.5 text-[10px] font-mono text-emerald-300 focus:outline-none focus:border-emerald-400" />
             </div>
-            <textarea id="locationInput" rows="2" placeholder="Deskripsi lokasi, suasana, waktu & cuaca..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">Vintage wooden cafe terrace on an old town street corner, wet reflective cobblestone pavement, warm hanging amber bulbs during gentle late afternoon rain</textarea>
+            <textarea id="locationInput" rows="2" placeholder="Deskripsi lokasi, suasana, waktu & cuaca..." class="w-full bg-studio-card border border-studio-border rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500">Cozy Indonesian village wooden stall terrace under a lush green mango tree, warm morning sunlight, wooden bench, colorful snacks on the table</textarea>
           </div>
 
-          <!-- Pemeran Pembantu / Figuran -->
+          <!-- Figuran -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <label class="text-xs font-semibold text-slate-300">Pemeran Pembantu / Figuran (Orang Banyak)</label>
+              <label class="text-xs font-semibold text-slate-300">Figuran / Ramai (Otomatis Teks)</label>
               <button onclick="generateSupportingAI()" id="btnGenSupport" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition">✨ Buat via AI</button>
             </div>
-            <textarea id="supportingInput" rows="2" placeholder="Contoh: Barista pria paruh baya, beberapa pengunjung kafe dengan payung..." class="w-full bg-studio-input border border-studio-border rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500">Pak Hendra (friendly Indonesian barista 50s in brown leather apron); several cafe patrons and passersby with clear umbrellas softly blurred in the background</textarea>
+            <textarea id="supportingInput" rows="2" placeholder="Contoh: Penjual bakso ramah, beberapa warga desa di latar belakang..." class="w-full bg-studio-input border border-studio-border rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500">A friendly 3D cartoon village vendor in the background pushing a meatball cart, a couple of playful chickens walking near the fence</textarea>
           </div>
         </div>
 
         <!-- Generate Button -->
-        <button onclick="generateAllPrompts()" id="btnGenerateMain" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-sm sm:text-base tracking-wide cinema-glow transition transform active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer">
+        <button onclick="generateAllPrompts()" id="btnGenerateMain" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-sm sm:text-base tracking-wide cinema-glow transition transform active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span>GENERATE PROMPT FLOW AI</span>
+          <span>GENERATE PROMPT ANIMASI WAJAH ASLI</span>
         </button>
 
       </section>
@@ -271,14 +289,20 @@
       <!-- RIGHT PANEL: OUTPUT STORYBOARD -->
       <section class="lg:col-span-7 space-y-4">
 
+        <!-- Info Banner Workflow -->
+        <div class="bg-sky-950/30 border border-sky-500/30 rounded-2xl p-4 text-xs text-sky-200 leading-relaxed">
+          <strong class="text-sky-300">💡 Tips Akurasi 100% di Flow AI &amp; Kling AI:</strong>
+          Untuk hasil terbaik saat mengubah tubuh (misalnya <em>kurus jadi gendut</em>), gunakan <strong class="text-white">Prompt Gambar Karakter (Kotak 0)</strong> terlebih dahulu bersama foto asli Anda di generator gambar. Setelah gambar karakter animasi wajah asli jadi, barulah masukkan ke <strong>Google Flow AI</strong> atau <strong>Kling AI</strong> memakai Prompt Scene 1, 2, dst.
+        </div>
+
         <!-- Output Toolbar -->
         <div class="bg-studio-card border border-studio-border rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-sm font-bold text-white flex items-center gap-2">
-              Storyboard Google Flow AI
+              Storyboard Animasi 3D
               <span id="outputCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400">0 Scene</span>
             </h2>
-            <p class="text-[11px] text-slate-400">Format siap tempel untuk Ingredients-to-Video & Scene Builder (Veo / Flow).</p>
+            <p class="text-[11px] text-slate-400">Tersedia Prompt Foto Reference Sheet + Prompt Video Per Scene + Dialog Indonesia.</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="copyAllPrompts()" class="px-3 py-2 rounded-lg bg-studio-input border border-studio-border hover:border-amber-500/60 text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
@@ -293,8 +317,8 @@
         <!-- Loading -->
         <div id="loadingBox" class="hidden bg-studio-card border border-amber-500/40 rounded-2xl p-10 text-center space-y-3">
           <div class="w-10 h-10 border-4 border-amber-500/30 border-t-amber-500 rounded-full animate-spin mx-auto"></div>
-          <p class="text-sm font-semibold text-amber-400">Sutradara AI sedang menyusun adegan Google Flow AI...</p>
-          <p class="text-xs text-slate-400">Mengunci label Ingredients [REF_...], kontinuitas antar scene, dan audio dialog Indonesia.</p>
+          <p class="text-sm font-semibold text-amber-400">Merancang karakter animasi 3D wajah asli...</p>
+          <p class="text-xs text-slate-400">Mengunci identitas wajah foto referensi, proporsi tubuh baru, dan dialog Bahasa Indonesia.</p>
         </div>
 
         <!-- Output Container -->
@@ -305,14 +329,15 @@
   </main>
 
   <footer class="border-t border-studio-border mt-10 py-5 text-center text-[11px] text-slate-500">
-    CinePrompt Director AI &copy; 2026 — Khusus <strong class="text-sky-400">Google Flow AI</strong> &amp; siap deploy di <strong class="text-slate-300">GitHub Pages</strong>.
+    ToonFace Director AI &copy; 2026 — Gunakan hanya foto wajah dengan izin pemiliknya. Siap deploy di <strong class="text-slate-300">GitHub Pages</strong>.
   </footer>
 
   <script>
     let generatedScenes = [];
+    let generatedCharPrompts = { c1: '', c2: '' };
 
     window.addEventListener('DOMContentLoaded', () => {
-      const savedKey = localStorage.getItem('cineprompt_gemini_key');
+      const savedKey = localStorage.getItem('toonface_gemini_key');
       if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
       updateApiStatus();
       generateAllPrompts();
@@ -329,28 +354,27 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    // API Key Panel
     function toggleApiDrawer() {
       document.getElementById('apiDrawer').classList.toggle('hidden');
     }
     function saveApiKey() {
       const key = document.getElementById('apiKeyInput').value.trim();
       if (!key) return showToast('API Key tidak boleh kosong.');
-      localStorage.setItem('cineprompt_gemini_key', key);
+      localStorage.setItem('toonface_gemini_key', key);
       document.getElementById('useAiToggle').checked = true;
       updateApiStatus();
       showToast('API Key Gemini tersimpan lokal!');
       toggleApiDrawer();
     }
     function clearApiKey() {
-      localStorage.removeItem('cineprompt_gemini_key');
+      localStorage.removeItem('toonface_gemini_key');
       document.getElementById('apiKeyInput').value = '';
       updateApiStatus();
       showToast('API Key dihapus. Beralih ke Mode Built-In.');
     }
     function getActiveApiKey() {
       const enabled = document.getElementById('useAiToggle').checked;
-      const key = (localStorage.getItem('cineprompt_gemini_key') || '').trim();
+      const key = (localStorage.getItem('toonface_gemini_key') || '').trim();
       return (enabled && key) ? key : '';
     }
     function updateApiStatus() {
@@ -380,6 +404,35 @@
       return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     }
 
+    function getFormState() {
+      return {
+        title: document.getElementById('projectTitle').value.trim() || 'Animasi Tanpa Judul',
+        genre: document.getElementById('genreSelect').value,
+        aspectRatio: document.getElementById('aspectRatio').value,
+        visualStyle: document.getElementById('visualStyle').value,
+        episodeNum: document.getElementById('episodeNum').value || '1',
+        episodeTitle: document.getElementById('episodeTitle').value.trim() || 'Episode 1',
+        sceneCount: parseInt(document.getElementById('sceneCount').value, 10) || 3,
+        synopsis: document.getElementById('episodeSynopsis').value.trim(),
+        lock: document.getElementById('lockConsistency').checked,
+        char1: {
+          name: document.getElementById('char1Name').value.trim() || 'Tokoh 1',
+          ref: document.getElementById('char1Ref').value.trim() || '[REF_WAJAH_1]',
+          body: document.getElementById('char1Body').value,
+          outfit: document.getElementById('char1Outfit').value.trim()
+        },
+        char2: {
+          name: document.getElementById('char2Name').value.trim() || 'Tokoh 2',
+          ref: document.getElementById('char2Ref').value.trim() || '[REF_WAJAH_2]',
+          body: document.getElementById('char2Body').value,
+          outfit: document.getElementById('char2Outfit').value.trim()
+        },
+        locationRef: document.getElementById('locationRef').value.trim() || '[REF_LOKASI]',
+        location: document.getElementById('locationInput').value.trim(),
+        supporting: document.getElementById('supportingInput').value.trim()
+      };
+    }
+
     async function generateSynopsisAI() {
       const btn = document.getElementById('btnGenSynopsis');
       const s = getFormState();
@@ -388,7 +441,7 @@
       try {
         if (getActiveApiKey()) {
           const text = await callGemini(
-            `Buatkan sinopsis film/series (3 kalimat padat, Bahasa Indonesia, dramatis) untuk "${s.title}" genre "${s.genre}" Episode ${s.episodeNum}: "${s.episodeTitle}". Tokoh: ${s.char1.name} & ${s.char2.name}. Lokasi: ${s.location}.`
+            `Buatkan sinopsis video animasi 3D lucu/menarik (2-3 kalimat, Bahasa Indonesia) untuk "${s.title}" genre "${s.genre}" Episode ${s.episodeNum}: "${s.episodeTitle}". Karakter: ${s.char1.name} & ${s.char2.name}. Lokasi: ${s.location}.`
           );
           if (text) {
             document.getElementById('episodeSynopsis').value = text.trim();
@@ -396,7 +449,7 @@
             return;
           }
         }
-        document.getElementById('episodeSynopsis').value = `Di ${s.location}, takdir mempertemukan ${s.char1.name} dan ${s.char2.name} dalam situasi penuh emosi pada episode "${s.episodeTitle}". Rahasia masa lalu mulai terungkap satu per satu di tengah suasana yang tak terduga.`;
+        document.getElementById('episodeSynopsis').value = `Di ${s.location}, ${s.char1.name} dan ${s.char2.name} dalam versi karakter animasi 3D menggemaskan mengalami kejadian kocak tak terduga pada episode "${s.episodeTitle}".`;
         showToast('Sinopsis dibuat (Mode Built-In).');
       } catch {
         showToast('Gagal memuat AI, silakan edit manual.');
@@ -414,16 +467,16 @@
       try {
         if (getActiveApiKey()) {
           const text = await callGemini(
-            `Berikan deskripsi singkat 1-2 karakter pembantu dan figuran/keramaian (dalam bahasa Inggris untuk prompt video AI) yang cocok untuk genre "${s.genre}" di lokasi "${s.location}". Jawab satu paragraf singkat saja tanpa bullet.`
+            `Berikan deskripsi singkat 1 kalimat dalam bahasa Inggris untuk karakter figuran 3D cartoon di lokasi "${s.location}" bergenre "${s.genre}". Tanpa bullet.`
           );
           if (text) {
             document.getElementById('supportingInput').value = text.trim();
-            showToast('Pemeran pembantu dibuat oleh Gemini AI!');
+            showToast('Figuran dibuat oleh Gemini AI!');
             return;
           }
         }
-        document.getElementById('supportingInput').value = `A seasoned supporting local elder matching the ${s.genre} setting; natural crowd of background extras softly out of focus in the distance`;
-        showToast('Pemeran pembantu dibuat (Mode Built-In).');
+        document.getElementById('supportingInput').value = `Friendly stylized 3D cartoon background villagers casually passing by, softly out of focus`;
+        showToast('Figuran dibuat (Mode Built-In).');
       } catch {
         showToast('Gagal memuat AI, silakan edit manual.');
       } finally {
@@ -432,31 +485,10 @@
       }
     }
 
-    function getFormState() {
-      return {
-        title: document.getElementById('projectTitle').value.trim() || 'Series Tanpa Judul',
-        genre: document.getElementById('genreSelect').value,
-        aspectRatio: document.getElementById('aspectRatio').value,
-        visualStyle: document.getElementById('visualStyle').value,
-        episodeNum: document.getElementById('episodeNum').value || '1',
-        episodeTitle: document.getElementById('episodeTitle').value.trim() || 'Episode 1',
-        sceneCount: parseInt(document.getElementById('sceneCount').value, 10) || 4,
-        synopsis: document.getElementById('episodeSynopsis').value.trim(),
-        lock: document.getElementById('lockConsistency').checked,
-        char1: {
-          name: document.getElementById('char1Name').value.trim() || 'Tokoh 1',
-          ref: document.getElementById('char1Ref').value.trim() || '[REF_UTAMA_1]',
-          desc: document.getElementById('char1Desc').value.trim()
-        },
-        char2: {
-          name: document.getElementById('char2Name').value.trim() || 'Tokoh 2',
-          ref: document.getElementById('char2Ref').value.trim() || '[REF_UTAMA_2]',
-          desc: document.getElementById('char2Desc').value.trim()
-        },
-        locationRef: document.getElementById('locationRef').value.trim() || '[REF_LOKASI]',
-        location: document.getElementById('locationInput').value.trim(),
-        supporting: document.getElementById('supportingInput').value.trim()
-      };
+    function buildCharacterSheetPrompts(s) {
+      const c1 = `Character reference sheet full body 3D render of ${s.char1.ref} (${s.char1.name}). STRICT FACIAL IDENTITY PRESERVATION: keep the exact recognizable face, eyes, eyebrows, nose, lips, and unique expression from the uploaded real photo, stylized smoothly into ${s.visualStyle}. BODY MORPH: ${s.char1.body}. Clothing: ${s.char1.outfit}. Show front view and 3/4 view side by side on a clean plain light gray studio background, even soft lighting, ultra-clean consistent design, no text, no watermark. --ar 16:9`;
+      const c2 = `Character reference sheet full body 3D render of ${s.char2.ref} (${s.char2.name}). STRICT FACIAL IDENTITY PRESERVATION: keep the exact recognizable face, eyes, eyebrows, nose, lips, and unique expression from the uploaded real photo, stylized smoothly into ${s.visualStyle}. BODY MORPH: ${s.char2.body}. Clothing: ${s.char2.outfit}. Show front view and 3/4 view side by side on a clean plain light gray studio background, even soft lighting, ultra-clean consistent design, no text, no watermark. --ar 16:9`;
+      return { c1, c2 };
     }
 
     async function generateAllPrompts() {
@@ -470,6 +502,7 @@
       btn.disabled = true;
 
       try {
+        generatedCharPrompts = buildCharacterSheetPrompts(s);
         let scenes = null;
         if (getActiveApiKey()) {
           scenes = await generateWithGemini(s);
@@ -478,12 +511,12 @@
           scenes = generateBuiltIn(s);
         }
         generatedScenes = scenes;
-        renderScenes(scenes);
+        renderAll(s, scenes, generatedCharPrompts);
       } catch (err) {
         console.error(err);
         generatedScenes = generateBuiltIn(s);
-        renderScenes(generatedScenes);
-        showToast('Beralih ke mesin Google Flow AI built-in.');
+        renderAll(s, generatedScenes, generatedCharPrompts);
+        showToast('Beralih ke mesin animasi built-in.');
       } finally {
         loading.classList.add('hidden');
         output.classList.remove('hidden');
@@ -492,32 +525,32 @@
     }
 
     async function generateWithGemini(s) {
-      const lockBlock = s.lock
-        ? `WAJIB masukkan label Ingredients dan deskripsi persis ini ke SETIAP promptEN:
-- ${s.char1.ref} ${s.char1.name}: ${s.char1.desc}
-- ${s.char2.ref} ${s.char2.name}: ${s.char2.desc}
-- ${s.locationRef} Location: ${s.location}`
-        : `Gunakan karakter ${s.char1.name}, ${s.char2.name}, di lokasi ${s.location}.`;
+      const lockText = s.lock
+        ? `WAJIB cantumkan kunci identitas wajah asli & transformasi tubuh di SETIAP promptEN:
+- ${s.char1.ref} (${s.char1.name}): STRICT real face identity from uploaded photo, BODY MORPH: ${s.char1.body}, outfit: ${s.char1.outfit}
+- ${s.char2.ref} (${s.char2.name}): STRICT real face identity from uploaded photo, BODY MORPH: ${s.char2.body}, outfit: ${s.char2.outfit}
+- ${s.locationRef}: ${s.location}`
+        : `Karakter: ${s.char1.name} & ${s.char2.name} di ${s.location}.`;
 
-      const prompt = `Anda adalah sutradara film profesional dan spesialis prompt Google Flow AI (Ingredients-to-Video + Scene Builder).
+      const prompt = `Anda adalah sutradara animasi 3D profesional (seperti Upin & Ipin / Pixar) dan ahli prompt video AI untuk Google Flow AI & Kling AI.
 Buatkan ${s.sceneCount} scene berurutan untuk:
 - Judul: ${s.title} | Genre: ${s.genre} | Episode ${s.episodeNum}: ${s.episodeTitle}
 - Sinopsis: ${s.synopsis}
-- Gaya Visual: ${s.visualStyle} | Rasio: ${s.aspectRatio}
-- Pemeran Pembantu/Figuran: ${s.supporting || 'Tidak ada'}
-${lockBlock}
+- Gaya Animasi: ${s.visualStyle} | Rasio: ${s.aspectRatio}
+- Figuran: ${s.supporting || 'Tidak ada'}
+${lockText}
 
 Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
 [
   {
     "sceneNumber": 1,
     "duration": "8s",
-    "camera": "Wide Establishing / Slow Dolly In",
+    "camera": "Medium Shot • Smooth Follow",
     "title": "Judul singkat scene (Bahasa Indonesia)",
-    "promptEN": "Structured Google Flow AI prompt: [Ingredients: ...] Camera: ... Visual Action: ... Lighting & Mood: ... Continuity: ... --ar ${s.aspectRatio}",
+    "promptEN": "Complete 3D animation prompt preserving real face identity + specified body morph + smooth playful action + lighting + continuity --ar ${s.aspectRatio}",
     "promptID": "Terjemahan akurat promptEN ke Bahasa Indonesia",
-    "dialogue": "Dialog Bahasa Indonesia natural dengan nama tokoh, (ekspresi/nada).",
-    "sfx": "Saran ambient SFX & musik latar singkat (Bahasa Indonesia)"
+    "dialogue": "Dialog Bahasa Indonesia natural/lucu dengan nama tokoh, (ekspresi).",
+    "sfx": "Saran SFX kartun/ambient & musik latar singkat (Bahasa Indonesia)"
   }
 ]`;
       const raw = await callGemini(prompt);
@@ -529,61 +562,49 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
     function generateBuiltIn(s) {
       const templates = [
         {
-          title: 'Establishing & Suasana Pembuka',
-          camera: 'Wide Establishing Shot • Slow Dolly In',
+          title: 'Pembuka Kocak & Memperkenalkan Karakter',
+          camera: 'Medium Wide Shot • Slow Push-In',
           duration: '8s',
-          actionEN: `${s.char1.name} stands thoughtfully observing the surroundings, subtle natural breathing and clothing motion in the breeze.`,
-          actionID: `${s.char1.name} berdiri penuh pikiran memperhatikan sekitar, gerak napas dan pakaian alami tertiup angin.`,
-          dialogue: `${s.char1.name} (lirih, menatap jauh): "Sejak hari itu... semuanya terasa berbeda saat aku kembali ke tempat ini."`,
-          sfx: 'Suara rintik hujan lembut di atap kayu, ambien kota jauh, piano instrumental tipis penuh nuansa nostalgia.'
+          actionEN: `${s.char1.name} reacts with lively expressive cartoon body language while enjoying the moment, playful bouncing motion, natural blinking, warm joyful facial expression strictly keeping the real face identity.`,
+          actionID: `${s.char1.name} beraksi dengan bahasa tubuh kartun yang hidup dan ekspresif, gerakan ceria, kedipan alami, dan ekspresi wajah gembira dengan wajah asli tetap terjaga.`,
+          dialogue: `${s.char1.name} (tersenyum lebar, nada ceria): "Wah, hari ini benar-benar nikmat sekali! Tidak ada yang bisa mengalahkan suasana ini."`,
+          sfx: 'Efek suara kartun ringan (pop/boing halus), suara burung pagi di desa, musik marimba/ukulele ceria.'
         },
         {
-          title: 'Pertemuan Dua Pemeran Utama',
-          camera: 'Medium Tracking Shot • Subtle Handheld',
+          title: 'Kedatangan Teman & Reaksi Ekspresif',
+          camera: 'Two-Shot Medium Framing • Subtle Handheld Bounce',
           duration: '8s',
-          actionEN: `${s.char1.name} and ${s.char2.name} cross paths unexpectedly. Brief lingering eye contact, subtle emotional shift in both faces.`,
-          actionID: `${s.char1.name} dan ${s.char2.name} berpapasan tanpa sengaja. Tatapan mata tertahan sejenak dengan perubahan emosi halus di wajah keduanya.`,
-          dialogue: `${s.char2.name} (terkejut, nada lembut): "${s.char1.name}? Tak kusangka kita bertemu lagi di sini."\n${s.char1.name} (tersenyum tipis, hangat): "Mungkin ini memang bukan kebetulan."`,
-          sfx: 'Langkah kaki pelan di permukaan basah, suara payung berdesir, string biola hangat mulai masuk.'
+          actionEN: `${s.char2.name} walks quickly into the frame waving excitedly toward ${s.char1.name}. Both characters exchange exaggerated funny surprised expressions while keeping their exact recognizable real faces.`,
+          actionID: `${s.char2.name} berjalan cepat masuk ke layar sambil melambai semangat ke arah ${s.char1.name}. Keduanya saling melempar ekspresi kaget lucu namun wajah asli tetap sama persis.`,
+          dialogue: `${s.char2.name} (semangat, menunjuk ke depan): "${s.char1.name}! Kamu tidak akan percaya apa yang baru saja aku lihat di ujung jalan!"\n${s.char1.name} (melotot kocak): "Hah? Ada apa lagi sekarang?"`,
+          sfx: 'Langkah kaki cepat kartun, efek whoosh lembut, musik komedi mulai meningkat.'
         },
         {
-          title: 'Dialog Intens & Ekspresi Emosional',
-          camera: 'Over-the-Shoulder Close-Up • Static Focus Pull',
+          title: 'Puncak Komedi & Tawa Bersama',
+          camera: 'Close-Up Expressive Shot • Gentle Dolly Out',
           duration: '8s',
-          actionEN: `Intimate close-up framing capturing micro-expressions as ${s.char1.name} speaks earnestly to ${s.char2.name}.`,
-          actionID: `Bidang dekat yang menangkap ekspresi mikro saat ${s.char1.name} berbicara sungguh-sungguh kepada ${s.char2.name}.`,
-          dialogue: `${s.char1.name} (serius, suara sedikit bergetar): "Ada satu hal yang belum pernah kuceritakan padamu."\n${s.char2.name} (mengangguk pelan): "Katakan saja. Aku mendengarkan."`,
-          sfx: 'Ambien hujan mereda sedikit agar dialog jernih, nada cello lembut membangun kedalaman emosi.'
-        },
-        {
-          title: 'Ketegangan & Cliffhanger Episode',
-          camera: 'Slow Pull-Back • Dramatic Rim Light',
-          duration: '8s',
-          actionEN: `Camera slowly pulls back revealing the depth of the scene as ${s.char1.name} and ${s.char2.name} pause, sensing someone watching from the distance.`,
-          actionID: `Kamera perlahan mundur memperlihatkan kedalaman lokasi saat ${s.char1.name} dan ${s.char2.name} terdiam, merasa ada yang mengawasi.`,
-          dialogue: `${s.char2.name} (berbisik waspada): "Tunggu... kamu merasa ada yang memperhatikan kita?"\n${s.char1.name} (tenang, mata tajam): "Jangan menoleh dulu. Ikuti aku."`,
-          sfx: 'Suara bass rendah (suspense drone), petir samar di kejauhan, cut musik dramatis di detik terakhir.'
+          actionEN: `Both ${s.char1.name} and ${s.char2.name} burst into hilarious infectious laughter, shoulders bouncing playfully in sync with their morphed cartoon bodies, vibrant cheerful lighting.`,
+          actionID: `${s.char1.name} dan ${s.char2.name} tertawa lepas bersama dengan bahu berguncang jenaka sesuai proporsi tubuh kartun mereka.`,
+          dialogue: `${s.char1.name} (tertawa terbahak-bahak): "Astaga, pantesan dari tadi semua orang ikut tersenyum!"\n${s.char2.name} (ikut tertawa): "Makanya, besok-besok kita harus lebih siap ya!"`,
+          sfx: 'Efek suara tawa riang, chime penutup komedi ceria, musik latar memudar hangat.'
         }
       ];
 
-      const ingredientsEN = s.lock
-        ? `Ingredients: ${s.char1.ref} (${s.char1.name}: ${s.char1.desc}); ${s.char2.ref} (${s.char2.name}: ${s.char2.desc}); ${s.locationRef} (${s.location}).`
+      const identityLock = s.lock
+        ? `STRICT FACIAL IDENTITY PRESERVATION: ${s.char1.ref} (${s.char1.name}: real face from uploaded photo, BODY MORPH: ${s.char1.body}, ${s.char1.outfit}); ${s.char2.ref} (${s.char2.name}: real face from uploaded photo, BODY MORPH: ${s.char2.body}, ${s.char2.outfit}); ${s.locationRef} (${s.location}).`
         : `Characters: ${s.char1.name} & ${s.char2.name}. Location: ${s.location}.`;
 
-      const crowdText = s.supporting ? ` Extras/Supporting: ${s.supporting}.` : '';
+      const crowdText = s.supporting ? ` Background extras: ${s.supporting}.` : '';
 
       const results = [];
       for (let i = 0; i < s.sceneCount; i++) {
         const t = templates[i % templates.length];
-        const continuityEN = i === 0
-          ? 'Opening scene establishing exact wardrobe, lighting, and facial identity for subsequent scenes.'
-          : `Continue seamlessly from Scene ${i} keeping identical wardrobe, hair, lighting direction, and character positions.`;
-        const continuityID = i === 0
-          ? 'Scene pembuka untuk mengunci pakaian, pencahayaan, dan identitas wajah ke scene berikutnya.'
-          : `Melanjutkan secara mulus dari Scene ${i} dengan pakaian, rambut, dan arah cahaya yang persis sama.`;
+        const continuity = i === 0
+          ? 'Opening scene establishing exact real-face likeness, stylized body morph, wardrobe, and warm lighting.'
+          : `Continue seamlessly from Scene ${i} maintaining 100% identical real-face likeness, body morph proportions, clothing, and lighting.`;
 
-        const promptEN = `[${ingredientsEN}] Camera: ${t.camera}. Genre: ${s.genre}. Visual Action: ${t.actionEN}${crowdText} Lighting & Style: ${s.visualStyle}. Continuity: ${continuityEN} --ar ${s.aspectRatio}`;
-        const promptID = `[Bahan/Ref: ${s.char1.ref} ${s.char1.name}, ${s.char2.ref} ${s.char2.name}, ${s.locationRef}] Kamera: ${t.camera}. Genre: ${s.genre}. Aksi: ${t.actionID} Kontinuitas: ${continuityID} Rasio: ${s.aspectRatio}.`;
+        const promptEN = `[${identityLock}] Style: ${s.visualStyle}. Camera: ${t.camera}. Action: ${t.actionEN}${crowdText} Continuity: ${continuity} --ar ${s.aspectRatio}`;
+        const promptID = `[Kunci Wajah Asli & Tubuh: ${s.char1.name} & ${s.char2.name}, Lokasi: ${s.locationRef}] Kamera: ${t.camera}. Aksi: ${t.actionID} Gaya: Animasi 3D dengan wajah asli tetap konsisten. Rasio: ${s.aspectRatio}.`;
 
         results.push({
           sceneNumber: i + 1,
@@ -599,12 +620,40 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
       return results;
     }
 
-    function renderScenes(scenes) {
+    function renderAll(s, scenes, charPrompts) {
       document.getElementById('outputCountBadge').textContent = `${scenes.length} Scene`;
       const container = document.getElementById('outputContainer');
-      container.innerHTML = scenes.map((sc, idx) => `
+
+      const charSheetHTML = `
+        <article class="bg-gradient-to-br from-sky-950/40 to-studio-card border border-sky-500/40 rounded-2xl overflow-hidden animate-fadeIn">
+          <div class="px-5 py-3.5 border-b border-sky-500/30 bg-sky-950/40 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 text-xs font-extrabold">LANGKAH 0</span>
+              <h3 class="text-sm font-bold text-white">Prompt Foto Karakter Animasi (Reference Sheet)</h3>
+            </div>
+            <span class="text-[11px] text-sky-300 font-medium">Unggah foto asli + tempel prompt ini dulu</span>
+          </div>
+          <div class="p-5 space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-1.5 gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Karakter 1: ${escapeHtml(s.char1.name)} (${escapeHtml(s.char1.ref)})</span>
+                <button onclick="safeCopy(generatedCharPrompts.c1); showToast('Prompt Foto Karakter 1 disalin!')" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-500/20 hover:bg-sky-500 text-sky-200 hover:text-slate-950 font-bold transition">Salin Karakter 1</button>
+              </div>
+              <div class="bg-studio-input border border-studio-border rounded-xl p-3 font-mono text-xs text-slate-200 leading-relaxed select-all">${escapeHtml(charPrompts.c1)}</div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5 gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Karakter 2: ${escapeHtml(s.char2.name)} (${escapeHtml(s.char2.ref)})</span>
+                <button onclick="safeCopy(generatedCharPrompts.c2); showToast('Prompt Foto Karakter 2 disalin!')" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-500/20 hover:bg-sky-500 text-sky-200 hover:text-slate-950 font-bold transition">Salin Karakter 2</button>
+              </div>
+              <div class="bg-studio-input border border-studio-border rounded-xl p-3 font-mono text-xs text-slate-200 leading-relaxed select-all">${escapeHtml(charPrompts.c2)}</div>
+            </div>
+          </div>
+        </article>
+      `;
+
+      const scenesHTML = scenes.map((sc, idx) => `
         <article class="bg-studio-card border border-studio-border rounded-2xl overflow-hidden animate-fadeIn hover:border-amber-500/40 transition">
-          <!-- Card Header -->
           <div class="px-5 py-3.5 border-b border-studio-border bg-[#0f141c] flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">SCENE ${sc.sceneNumber}</span>
@@ -614,18 +663,15 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             <span class="text-[11px] font-mono text-slate-300 bg-studio-input px-2.5 py-1 rounded-md border border-studio-border">🎥 ${escapeHtml(sc.camera)}</span>
           </div>
 
-          <!-- Card Body -->
           <div class="p-5 space-y-4">
-            <!-- Prompt EN -->
             <div>
               <div class="flex items-center justify-between mb-1.5 gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">1. Flow AI Prompt (English — Ingredients & Scene Builder)</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">1. Video Prompt (English — Flow AI / Kling AI)</span>
                 <button onclick="copyBlock(${idx}, 'promptEN')" class="text-[11px] px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-slate-950 font-bold transition shrink-0">Salin EN</button>
               </div>
               <div class="bg-studio-input border border-studio-border rounded-xl p-3.5 font-mono text-xs text-slate-200 leading-relaxed select-all">${escapeHtml(sc.promptEN)}</div>
             </div>
 
-            <!-- Translation ID -->
             <div>
               <div class="flex items-center justify-between mb-1.5 gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">2. Terjemahan Prompt (Bahasa Indonesia)</span>
@@ -634,25 +680,25 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
               <div class="bg-[#0e141d] border border-studio-border/80 rounded-xl p-3.5 text-xs text-slate-300 leading-relaxed">${escapeHtml(sc.promptID)}</div>
             </div>
 
-            <!-- Dialogue & SFX ID -->
             <div>
               <div class="flex items-center justify-between mb-1.5 gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">3. Dialog & Audio Native (Bahasa Indonesia)</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">3. Dialog &amp; Audio Kartun (Bahasa Indonesia)</span>
                 <button onclick="copyBlock(${idx}, 'audio')" class="text-[11px] px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-bold transition shrink-0">Salin Dialog</button>
               </div>
               <div class="bg-emerald-950/20 border border-emerald-500/25 rounded-xl p-3.5 space-y-2">
                 <div class="text-xs text-emerald-100 leading-relaxed whitespace-pre-line font-medium">${escapeHtml(sc.dialogue)}</div>
                 <div class="pt-2 border-t border-emerald-500/20 text-[11px] text-emerald-300/90">
-                  <strong class="text-emerald-400">🎵 Ambient / SFX / Musik:</strong> ${escapeHtml(sc.sfx || '-')}
+                  <strong class="text-emerald-400">🎵 SFX / Musik:</strong> ${escapeHtml(sc.sfx || '-')}
                 </div>
               </div>
             </div>
           </div>
         </article>
       `).join('');
+
+      container.innerHTML = charSheetHTML + scenesHTML;
     }
 
-    // Safe Clipboard
     function safeCopy(text) {
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
@@ -685,17 +731,18 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
 
     function formatTXT(s, scenes) {
       let out = `=====================================================\n`;
-      out += `CINEPROMPT DIRECTOR AI — GOOGLE FLOW AI STORYBOARD\n`;
-      out += `Series: ${s.title} | Genre: ${s.genre}\n`;
+      out += `TOONFACE DIRECTOR AI — KARAKTER ANIMASI WAJAH ASLI\n`;
+      out += `Judul: ${s.title} | Genre: ${s.genre}\n`;
       out += `Episode ${s.episodeNum}: ${s.episodeTitle}\n`;
-      out += `Rasio: ${s.aspectRatio} | Reference Lock: ${s.lock ? 'AKTIF (100%)' : 'NONAKTIF'}\n`;
-      out += `Sinopsis: ${s.synopsis}\n`;
+      out += `Rasio: ${s.aspectRatio} | Face Lock: ${s.lock ? 'AKTIF' : 'NONAKTIF'}\n`;
       out += `=====================================================\n\n`;
+      out += `[LANGKAH 0 — PROMPT FOTO KARAKTER 1: ${s.char1.name}]\n${generatedCharPrompts.c1}\n\n`;
+      out += `[LANGKAH 0 — PROMPT FOTO KARAKTER 2: ${s.char2.name}]\n${generatedCharPrompts.c2}\n\n`;
       scenes.forEach(sc => {
         out += `--- SCENE ${sc.sceneNumber}: ${sc.title} [${sc.duration || '8s'} | ${sc.camera}] ---\n`;
-        out += `[FLOW AI PROMPT - EN]\n${sc.promptEN}\n\n`;
+        out += `[VIDEO PROMPT - EN]\n${sc.promptEN}\n\n`;
         out += `[TERJEMAHAN - ID]\n${sc.promptID}\n\n`;
-        out += `[DIALOG & AUDIO NATIVE - ID]\n${sc.dialogue}\nSFX/Musik: ${sc.sfx || '-'}\n\n`;
+        out += `[DIALOG & AUDIO - ID]\n${sc.dialogue}\nSFX/Musik: ${sc.sfx || '-'}\n\n`;
       });
       return out;
     }
@@ -703,7 +750,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
     function copyAllPrompts() {
       if (!generatedScenes.length) return showToast('Belum ada prompt.');
       safeCopy(formatTXT(getFormState(), generatedScenes));
-      showToast('Semua scene berhasil disalin!');
+      showToast('Semua prompt berhasil disalin!');
     }
 
     function downloadFile(name, content, type) {
@@ -722,34 +769,28 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
       if (!generatedScenes.length) return showToast('Belum ada prompt.');
       const s = getFormState();
       const slug = s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      downloadFile(`${slug}-ep${s.episodeNum}-flowai.txt`, formatTXT(s, generatedScenes), 'text/plain;charset=utf-8');
+      downloadFile(`${slug}-ep${s.episodeNum}-toonface.txt`, formatTXT(s, generatedScenes), 'text/plain;charset=utf-8');
       showToast('File .TXT berhasil diunduh!');
     }
 
     function exportProjectJSON() {
       const s = getFormState();
       const slug = s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      downloadFile(`${slug}-ep${s.episodeNum}-flowai.json`, JSON.stringify({ ...s, scenes: generatedScenes }, null, 2), 'application/json');
+      downloadFile(`${slug}-ep${s.episodeNum}-toonface.json`, JSON.stringify({ ...s, charPrompts: generatedCharPrompts, scenes: generatedScenes }, null, 2), 'application/json');
       showToast('Proyek .JSON berhasil diunduh!');
     }
 
     function loadSampleProject() {
-      document.getElementById('projectTitle').value = 'Pedang Kabut Nusantara';
-      document.getElementById('genreSelect').value = 'Drama China / Wuxia';
-      document.getElementById('episodeNum').value = '2';
-      document.getElementById('episodeTitle').value = 'Sumpah di Gerbang Bambu';
-      document.getElementById('char1Name').value = 'Arjuna';
-      document.getElementById('char1Ref').value = '[REF_UTAMA_1]';
-      document.getElementById('char1Desc').value = 'Asian martial artist late 20s, long black hair tied half-up, dark obsidian and gold embroidered silk robe, jade sword';
-      document.getElementById('char2Name').value = 'Mei Lin';
-      document.getElementById('char2Ref').value = '[REF_UTAMA_2]';
-      document.getElementById('char2Desc').value = 'Graceful Asian warrior woman mid 20s, flowing crimson silk hanfu, silver hairpin, sharp determined eyes';
-      document.getElementById('locationRef').value = '[REF_LOKASI]';
-      document.getElementById('locationInput').value = 'Misty ancient bamboo forest on a rocky mountain pass at dawn, stone lantern path, soft light rays filtering through fog';
-      document.getElementById('supportingInput').value = 'Royal guards in dark iron armor standing in the misty background holding spears';
-      document.getElementById('episodeSynopsis').value = 'Di tengah kabut tebal hutan bambu kuno, Arjuna dan Mei Lin berhadapan dengan pengawal istana yang memburu gulungan rahasia. Di bawah fajar berkabut, sumpah kesetiaan keduanya diuji.';
+      document.getElementById('projectTitle').value = 'Petualangan Kampung Ceria';
+      document.getElementById('genreSelect').value = 'Komedi Keluarga / Slapstick';
+      document.getElementById('episodeNum').value = '1';
+      document.getElementById('episodeTitle').value = 'Makan Bakso Berujung Kocak';
+      document.getElementById('char1Name').value = 'Budi';
+      document.getElementById('char1Body').value = 'transformed into a noticeably chubby, round, plump, and cute fat body build, big belly, fuller cheeks slightly stylized while keeping the exact recognizable facial features, eyes, nose, and mouth from the reference photo';
+      document.getElementById('char2Name').value = 'Siti';
+      document.getElementById('char2Body').value = 'transformed into a short, petite, cute compact child-like stature (like Upin & Ipin proportions) while strictly preserving the exact recognizable facial identity and expression from the reference photo';
       generateAllPrompts();
-      showToast('Contoh Series Wuxia dimuat!');
+      showToast('Contoh Komedi 3D dimuat!');
     }
   </script>
 </body>
