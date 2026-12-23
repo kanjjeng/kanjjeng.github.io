@@ -68,6 +68,10 @@
       padding: 16px;
       margin-bottom: 16px;
     }
+    .card-save {
+      border-color: #22c55e66;
+      background: linear-gradient(180deg, #0d261c 0%, var(--card) 100%);
+    }
     .card-ai {
       border-color: #818cf877;
       background: linear-gradient(180deg, #1e2245 0%, var(--card) 100%);
@@ -137,8 +141,12 @@
       margin-bottom: 8px;
     }
     .ep-item.active {
-      border-color: var(--accent-2);
-      box-shadow: 0 0 0 1px #22c55e55;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px #38bdf855;
+    }
+    .ep-item.done {
+      border-color: #22c55e88;
+      background: #0a1f16;
     }
     .ep-head {
       display: flex;
@@ -305,6 +313,11 @@
       padding-bottom: 16px;
     }
     .pill-row { display: flex; gap: 8px; align-items: center; }
+    .save-status {
+      font-size: 0.78rem;
+      color: #86efac;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -316,8 +329,25 @@
 
     <header>
       <h1>🎬 Studio Film &amp; Series AI Profesional</h1>
-      <p>Rancang <strong>Film / Dracin / Drakor Berseri</strong> lengkap dengan <strong>Auto-Series Ep 1–Tamat</strong>, <strong>2 Pemeran Utama</strong>, <strong>Pemain Pembantu</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
+      <p>Rancang <strong>Film / Dracin / Drakor Berseri</strong> lengkap dengan <strong>Auto-Series Ep 1–12</strong>, <strong>Simpan &amp; Lanjutkan Proyek</strong>, <strong>2 Pemeran Utama</strong>, <strong>Pemain Pembantu</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
     </header>
+
+    <!-- Simpan & Lanjutkan Proyek Series -->
+    <div class="card card-save">
+      <h2>
+        <span>💾 Simpan &amp; Lanjutkan Proyek (Aman Saat Kredit Habis)</span>
+        <span class="save-status" id="autoSaveLabel">Otomatis tersimpan di browser</span>
+      </h2>
+      <p class="hint" style="margin-top:0; margin-bottom:10px;">
+        Kalau hari ini baru selesai <strong>Episode 1–4</strong>, klik <strong>Simpan File Proyek (.json)</strong> agar seluruh alur 12 episode, karakter, lokasi, dan tanda progres tersimpan di laptop. Besok tinggal klik <strong>Buka File Proyek (.json)</strong> untuk lanjut dari Episode 5 tanpa mengulang.
+      </p>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn-success btn-sm" onclick="exportProjectFile()">💾 Simpan File Proyek (.json)</button>
+        <button type="button" class="btn-primary btn-sm" onclick="document.getElementById('importProjectInput').click()">📂 Buka File Proyek (.json)</button>
+        <input id="importProjectInput" type="file" accept=".json,application/json" style="display:none;" onchange="importProjectFile(this)" />
+        <button type="button" class="btn-outline btn-sm" onclick="saveToBrowser(true)">🔄 Simpan Sekarang</button>
+      </div>
+    </div>
 
     <!-- 0. Pengaturan AI & Episode -->
     <div class="card card-ai">
@@ -356,6 +386,7 @@
               <option value="5" selected>5 Episode (Standar)</option>
               <option value="8">8 Episode (Lengkap)</option>
               <option value="10">10 Episode (Panjang)</option>
+              <option value="12">12 Episode (Full Series)</option>
             </select>
           </div>
         </div>
@@ -364,11 +395,11 @@
             ✨ Rekomendasi Judul, Genre &amp; Alur Ep 1–Tamat (AI)
           </button>
         </div>
-        <div class="hint">Hasil rekomendasi AI bisa Anda edit bebas (termasuk Genre, Lokasi, Judul, dan isi tiap episode) sebelum dibuat menjadi adegan video.</div>
+        <div class="hint">Hasil rekomendasi AI bisa Anda edit bebas &amp; tandai <strong>✅ Sudah Selesai Video</strong> agar tidak lupa terakhir sampai episode berapa.</div>
 
         <div id="epPlanBox" class="ep-plan-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-            <span class="sub-label" style="color:#bae6fd;">Daftar Episode (Bisa Diedit Langsung)</span>
+            <span class="sub-label" style="color:#bae6fd;" id="epProgressLabel">Daftar Episode</span>
             <button type="button" class="btn-outline btn-sm" onclick="clearEpisodePlan()">Tutup Daftar</button>
           </div>
           <div id="epPlanList"></div>
@@ -594,19 +625,21 @@
     </div>
 
     <footer>
-      Alur terbaik: Siapkan foto sheet di <strong>📸 Pembuat Foto Reference Sheet</strong> → unggah di sini → buat rekomendasi alur Ep 1–Tamat → edit jika perlu → generate adegan per episode ke <strong>Google Flow AI</strong>.
+      Tips Series Panjang (12 Episode): Simpan file proyek <strong>.json</strong> &amp; bank foto sheet di 1 folder khusus. Saat kredit tersedia lagi, buka file <strong>.json</strong> dan lanjutkan dari episode yang belum ditandai <strong>✅ Selesai</strong>.
     </footer>
   </div>
 
   <div class="toast" id="toast">Berhasil disalin!</div>
 
   <script>
+    const PROJECT_STORAGE_KEY = "studio_series_ai_project_v1";
     const refImages = { lead1: null, lead2: null, loc: null };
     let supportingCounter = 0;
     let supportingCast = [];
     let episodePlan = [];
     let activeEpisodeIndex = -1;
     let lastAllEn = "";
+    let autoSaveTimer = null;
 
     const GENDER_MAP = {
       wanita: { en: "woman / female", id: "wanita" },
@@ -639,6 +672,13 @@
       "Slow tracking side shot"
     ];
 
+    const AUTO_SAVE_FIELDS = [
+      "bigIdea", "totalEpisodes", "seriesTitle", "episodeNum", "sceneCount", "storyIdea",
+      "genre", "ratio", "duration", "customGenre", "location", "mood",
+      "l1Name", "l1Gender", "l1Outfit", "l2Name", "l2Gender", "l2Outfit",
+      "scenes", "dialogues"
+    ];
+
     window.addEventListener("DOMContentLoaded", () => {
       const savedKey = localStorage.getItem("gemini_video_api_key");
       const savedModel = localStorage.getItem("gemini_video_model");
@@ -646,8 +686,118 @@
       if (savedModel) document.getElementById("modelName").value = savedModel;
       document.getElementById("apiKey").addEventListener("input", e => localStorage.setItem("gemini_video_api_key", e.target.value.trim()));
       document.getElementById("modelName").addEventListener("change", e => localStorage.setItem("gemini_video_model", e.target.value));
+
+      loadFromBrowser();
+
+      AUTO_SAVE_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("input", scheduleAutoSave);
+          el.addEventListener("change", scheduleAutoSave);
+        }
+      });
+      document.getElementById("lockFace").addEventListener("change", scheduleAutoSave);
       toggleCustomGenre();
     });
+
+    function collectProjectData() {
+      const fields = {};
+      AUTO_SAVE_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) fields[id] = el.value;
+      });
+      return {
+        version: 1,
+        savedAt: new Date().toISOString(),
+        fields,
+        lockFace: document.getElementById("lockFace").checked,
+        supportingCast,
+        episodePlan,
+        activeEpisodeIndex
+      };
+    }
+
+    function applyProjectData(data) {
+      if (!data || typeof data !== "object") return;
+      if (data.fields) {
+        AUTO_SAVE_FIELDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && data.fields[id] !== undefined) el.value = data.fields[id];
+        });
+      }
+      if (typeof data.lockFace === "boolean") {
+        document.getElementById("lockFace").checked = data.lockFace;
+      }
+      supportingCast = Array.isArray(data.supportingCast) ? data.supportingCast : [];
+      supportingCounter = supportingCast.reduce((max, c) => Math.max(max, Number(c.id) || 0), 0);
+      episodePlan = Array.isArray(data.episodePlan) ? data.episodePlan : [];
+      activeEpisodeIndex = typeof data.activeEpisodeIndex === "number" ? data.activeEpisodeIndex : -1;
+
+      toggleCustomGenre();
+      renderSupportingCast();
+      renderEpisodePlan();
+    }
+
+    function scheduleAutoSave() {
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => saveToBrowser(false), 350);
+    }
+
+    function saveToBrowser(showMessage) {
+      try {
+        localStorage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(collectProjectData()));
+        const time = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("autoSaveLabel").textContent = `Tersimpan otomatis (${time})`;
+        if (showMessage) showToast("Proyek tersimpan di browser!");
+      } catch (e) {
+        document.getElementById("autoSaveLabel").textContent = "Gagal simpan otomatis";
+      }
+    }
+
+    function loadFromBrowser() {
+      try {
+        const raw = localStorage.getItem(PROJECT_STORAGE_KEY);
+        if (!raw) return;
+        applyProjectData(JSON.parse(raw));
+        document.getElementById("autoSaveLabel").textContent = "Proyek terakhir dimuat otomatis";
+      } catch (e) {}
+    }
+
+    function exportProjectFile() {
+      const data = collectProjectData();
+      const rawTitle = (data.fields.seriesTitle || "Proyek_Series_AI").trim().replace(/[^\w\-]+/g, "_");
+      const filename = `${rawTitle}_${data.episodePlan.length || 0}Ep.json`;
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      saveToBrowser(false);
+      showToast(`File ${filename} diunduh!`);
+    }
+
+    function importProjectFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          applyProjectData(parsed);
+          saveToBrowser(false);
+          showToast("Proyek berhasil dibuka! Lanjutkan episode berikutnya.");
+        } catch (err) {
+          alert("File proyek tidak valid. Pastikan memilih file .json hasil simpanan dari aplikasi ini.");
+        } finally {
+          input.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
 
     function toggleCustomGenre() {
       document.getElementById("customGenreWrap").style.display = document.getElementById("genre").value === "custom" ? "block" : "none";
@@ -752,16 +902,21 @@
         outfit: preset.outfit || ""
       });
       renderSupportingCast();
+      scheduleAutoSave();
     }
 
     function removeSupportingCast(id) {
       supportingCast = supportingCast.filter(c => c.id !== id);
       renderSupportingCast();
+      scheduleAutoSave();
     }
 
     function updateSupportingField(id, field, value) {
       const item = supportingCast.find(c => c.id === id);
-      if (item) item[field] = value;
+      if (item) {
+        item[field] = value;
+        scheduleAutoSave();
+      }
     }
 
     function renderSupportingCast() {
@@ -798,34 +953,53 @@
       `).join("");
     }
 
+    function toggleEpisodeDone(idx) {
+      if (!episodePlan[idx]) return;
+      episodePlan[idx].done = !episodePlan[idx].done;
+      renderEpisodePlan();
+      scheduleAutoSave();
+    }
+
     function renderEpisodePlan() {
       const box = document.getElementById("epPlanBox");
       const list = document.getElementById("epPlanList");
+      const progressLabel = document.getElementById("epProgressLabel");
       if (!episodePlan.length) {
         box.style.display = "none";
         return;
       }
       box.style.display = "block";
+      const doneCount = episodePlan.filter(e => e.done).length;
+      progressLabel.textContent = `Daftar Episode (${doneCount}/${episodePlan.length} Selesai Video — Bisa Diedit)`;
+
       list.innerHTML = episodePlan.map((ep, idx) => `
-        <div class="ep-item ${idx === activeEpisodeIndex ? "active" : ""}">
+        <div class="ep-item ${idx === activeEpisodeIndex ? "active" : ""} ${ep.done ? "done" : ""}">
           <div class="ep-head">
-            <span class="badge ${idx === episodePlan.length - 1 ? "badge-green" : ""}">
-              Episode ${ep.ep}${idx === episodePlan.length - 1 ? " (Tamat)" : ""}
-            </span>
-            <button type="button" class="btn-primary btn-sm" onclick="useEpisodeFromPlan(${idx})">
-              ${idx === activeEpisodeIndex ? "✓ Sedang Dipakai" : "Pakai Ep " + ep.ep}
-            </button>
+            <div>
+              <span class="badge ${idx === episodePlan.length - 1 ? "badge-green" : ""}">
+                Episode ${ep.ep}${idx === episodePlan.length - 1 ? " (Tamat)" : ""}
+              </span>
+              ${ep.done ? `<span class="badge badge-green" style="margin-left:4px;">✅ Selesai</span>` : ""}
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-outline btn-sm" onclick="toggleEpisodeDone(${idx})">
+                ${ep.done ? "Batal Selesai" : "Tandai Selesai"}
+              </button>
+              <button type="button" class="btn-primary btn-sm" onclick="useEpisodeFromPlan(${idx})">
+                ${idx === activeEpisodeIndex ? "✓ Sedang Dipakai" : "Pakai Ep " + ep.ep}
+              </button>
+            </div>
           </div>
           <label>Ringkasan / Sinopsis Episode ${ep.ep}</label>
-          <textarea rows="2" oninput="episodePlan[${idx}].synopsis = this.value">${escapeHtml(ep.synopsis || "")}</textarea>
+          <textarea rows="2" oninput="episodePlan[${idx}].synopsis = this.value; scheduleAutoSave();">${escapeHtml(ep.synopsis || "")}</textarea>
           <div class="grid" style="margin-top:6px;">
             <div>
               <label>Akhir / Cliffhanger Episode ${ep.ep}</label>
-              <input type="text" value="${escapeHtml(ep.cliffhanger || "")}" oninput="episodePlan[${idx}].cliffhanger = this.value" />
+              <input type="text" value="${escapeHtml(ep.cliffhanger || "")}" oninput="episodePlan[${idx}].cliffhanger = this.value; scheduleAutoSave();" />
             </div>
             <div>
               <label>Fokus Judul Episode (Opsional)</label>
-              <input type="text" value="${escapeHtml(ep.subtitle || "")}" oninput="episodePlan[${idx}].subtitle = this.value" />
+              <input type="text" value="${escapeHtml(ep.subtitle || "")}" oninput="episodePlan[${idx}].subtitle = this.value; scheduleAutoSave();" />
             </div>
           </div>
         </div>
@@ -846,6 +1020,7 @@
       }
       document.getElementById("storyIdea").value = text.trim();
       renderEpisodePlan();
+      scheduleAutoSave();
       showToast(`Episode ${ep.ep} dimuat! Klik Sutradarai AI untuk buat adegan.`);
     }
 
@@ -853,6 +1028,7 @@
       episodePlan = [];
       activeEpisodeIndex = -1;
       renderEpisodePlan();
+      scheduleAutoSave();
     }
 
     async function generateSeriesOutline() {
@@ -928,11 +1104,13 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
           ep: e.ep || (i + 1),
           subtitle: e.subtitle || "",
           synopsis: e.synopsis || "",
-          cliffhanger: e.cliffhanger || ""
+          cliffhanger: e.cliffhanger || "",
+          done: false
         }));
 
         useEpisodeFromPlan(0);
-        setAiStatus(`Rekomendasi "${parsed.series_title || "Series"}" (Episode 1–${episodePlan.length}) siap! Silakan edit Genre/alur jika perlu, lalu klik Sutradarai.`, "ok");
+        saveToBrowser(false);
+        setAiStatus(`Rekomendasi "${parsed.series_title || "Series"}" (Episode 1–${episodePlan.length}) siap & otomatis tersimpan!`, "ok");
       } catch (err) {
         setAiStatus("Gagal merancang series: " + err.message, "error");
       } finally {
@@ -986,10 +1164,12 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
         "Kalau kau sudah tahu, kenapa masih kembali ke istana ini?",
         "Tuan, ada pesan darurat dari perbatasan utara!"
       ].join("\n");
+      scheduleAutoSave();
       showToast("Contoh Dracin 2 Utama + 1 Pembantu dimuat!");
     }
 
     function clearAll() {
+      if (!confirm("Kosongkan semua data di layar saat ini? (Pastikan sudah klik Simpan File Proyek .json jika masih dibutuhkan)")) return;
       document.getElementById("bigIdea").value = "";
       document.getElementById("seriesTitle").value = "";
       document.getElementById("storyIdea").value = "";
@@ -1006,6 +1186,8 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       removeRef("lead1"); removeRef("lead2"); removeRef("loc");
       document.getElementById("resultCard").style.display = "none";
       document.getElementById("aiStatus").style.display = "none";
+      localStorage.removeItem(PROJECT_STORAGE_KEY);
+      document.getElementById("autoSaveLabel").textContent = "Proyek dikosongkan";
       lastAllEn = "";
     }
 
@@ -1103,6 +1285,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       });
 
       renderResults(items, title, ep, ratio, duration, hasRef);
+      scheduleAutoSave();
     }
 
     async function generateSeriesWithAI() {
@@ -1200,6 +1383,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
         });
 
         renderResults(items, title, ep, ratio, duration, hasRef);
+        saveToBrowser(false);
         setAiStatus(`Berhasil menyutradarai ${items.length} adegan berseri untuk "${title}" Episode ${ep}!`, "ok");
       } catch (err) {
         setAiStatus("Gagal: " + err.message, "error");
