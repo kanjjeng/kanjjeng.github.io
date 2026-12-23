@@ -72,9 +72,9 @@
         <div>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
             ToonFace <span class="text-amber-500">Director AI</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">Flow AI &amp; Kling</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Auto Dialog ID</span>
           </h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Karakter Animasi 3D • Wajah Asli Tetap Konsisten • Ubah Proporsi Tubuh Bebas</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Karakter Animasi 3D • Wajah Asli Konsisten • Prompt EN + Dialog Indonesia Sekali Salin</p>
         </div>
       </div>
 
@@ -135,7 +135,7 @@
               <span class="w-6 h-6 rounded-md bg-amber-500/15 text-amber-400 flex items-center justify-center text-xs font-bold">1</span>
               Pengaturan Cerita &amp; Gaya Animasi
             </h2>
-            <span class="text-[11px] text-emerald-400 font-medium">Wajah Asli Terkunci</span>
+            <span class="text-[11px] text-emerald-400 font-medium">Dialog ID Otomatis</span>
           </div>
 
           <div>
@@ -212,7 +212,7 @@
               Kunci Wajah Asli &amp; Ubah Tubuh
             </h2>
             <label class="flex items-center gap-2 cursor-pointer select-none">
-              <span class="text-[10px] font-bold text-amber-400">Face Lock 100%</span>
+              <span class="text-[10px] font-bold text-amber-400">Face Lock</span>
               <input id="lockConsistency" type="checkbox" checked class="sr-only peer">
               <div class="relative w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
             </label>
@@ -281,7 +281,7 @@
         <!-- Generate Button -->
         <button onclick="generateAllPrompts()" id="btnGenerateMain" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-extrabold text-sm sm:text-base tracking-wide cinema-glow transition transform active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span>GENERATE PROMPT ANIMASI WAJAH ASLI</span>
+          <span>GENERATE PROMPT + DIALOG ID</span>
         </button>
 
       </section>
@@ -290,9 +290,9 @@
       <section class="lg:col-span-7 space-y-4">
 
         <!-- Info Banner Workflow -->
-        <div class="bg-sky-950/30 border border-sky-500/30 rounded-2xl p-4 text-xs text-sky-200 leading-relaxed">
-          <strong class="text-sky-300">💡 Tips Akurasi 100% di Flow AI &amp; Kling AI:</strong>
-          Untuk hasil terbaik saat mengubah tubuh (misalnya <em>kurus jadi gendut</em>), gunakan <strong class="text-white">Prompt Gambar Karakter (Kotak 0)</strong> terlebih dahulu bersama foto asli Anda di generator gambar. Setelah gambar karakter animasi wajah asli jadi, barulah masukkan ke <strong>Google Flow AI</strong> atau <strong>Kling AI</strong> memakai Prompt Scene 1, 2, dst.
+        <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4 text-xs text-emerald-200 leading-relaxed">
+          <strong class="text-emerald-300">✅ Mode Sekali Salin Aktif:</strong>
+          Sekarang <strong>Dialog Bahasa Indonesia &amp; SFX</strong> sudah otomatis digabung di dalam kotak <strong class="text-white">1. VIDEO PROMPT (EN + DIALOG ID)</strong>. Bapak cukup klik tombol kuning <strong class="text-amber-300">Salin Semua (Flow AI)</strong> sekali saja lalu langsung tempel ke Google Flow AI!
         </div>
 
         <!-- Output Toolbar -->
@@ -302,7 +302,7 @@
               Storyboard Animasi 3D
               <span id="outputCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400">0 Scene</span>
             </h2>
-            <p class="text-[11px] text-slate-400">Tersedia Prompt Foto Reference Sheet + Prompt Video Per Scene + Dialog Indonesia.</p>
+            <p class="text-[11px] text-slate-400">Visual &amp; genre dalam Bahasa Inggris • Dialog &amp; audio otomatis Bahasa Indonesia.</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="copyAllPrompts()" class="px-3 py-2 rounded-lg bg-studio-input border border-studio-border hover:border-amber-500/60 text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
@@ -318,7 +318,7 @@
         <div id="loadingBox" class="hidden bg-studio-card border border-amber-500/40 rounded-2xl p-10 text-center space-y-3">
           <div class="w-10 h-10 border-4 border-amber-500/30 border-t-amber-500 rounded-full animate-spin mx-auto"></div>
           <p class="text-sm font-semibold text-amber-400">Merancang karakter animasi 3D wajah asli...</p>
-          <p class="text-xs text-slate-400">Mengunci identitas wajah foto referensi, proporsi tubuh baru, dan dialog Bahasa Indonesia.</p>
+          <p class="text-xs text-slate-400">Menggabungkan prompt visual Bahasa Inggris dengan dialog Bahasa Indonesia.</p>
         </div>
 
         <!-- Output Container -->
@@ -433,6 +433,17 @@
       };
     }
 
+    function combineFlowPrompt(visualEN, dialogueID, sfxID) {
+      let combined = String(visualEN || '').trim();
+      if (dialogueID) {
+        combined += `\n\nDialogue (spoken naturally in Indonesian):\n${String(dialogueID).trim()}`;
+      }
+      if (sfxID) {
+        combined += `\nSFX / Music: ${String(sfxID).trim()}`;
+      }
+      return combined;
+    }
+
     async function generateSynopsisAI() {
       const btn = document.getElementById('btnGenSynopsis');
       const s = getFormState();
@@ -510,11 +521,17 @@
         if (!scenes) {
           scenes = generateBuiltIn(s);
         }
-        generatedScenes = scenes;
-        renderAll(s, scenes, generatedCharPrompts);
+        generatedScenes = scenes.map(sc => ({
+          ...sc,
+          combinedPrompt: combineFlowPrompt(sc.promptEN, sc.dialogue, sc.sfx)
+        }));
+        renderAll(s, generatedScenes, generatedCharPrompts);
       } catch (err) {
         console.error(err);
-        generatedScenes = generateBuiltIn(s);
+        generatedScenes = generateBuiltIn(s).map(sc => ({
+          ...sc,
+          combinedPrompt: combineFlowPrompt(sc.promptEN, sc.dialogue, sc.sfx)
+        }));
         renderAll(s, generatedScenes, generatedCharPrompts);
         showToast('Beralih ke mesin animasi built-in.');
       } finally {
@@ -547,7 +564,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
     "duration": "8s",
     "camera": "Medium Shot • Smooth Follow",
     "title": "Judul singkat scene (Bahasa Indonesia)",
-    "promptEN": "Complete 3D animation prompt preserving real face identity + specified body morph + smooth playful action + lighting + continuity --ar ${s.aspectRatio}",
+    "promptEN": "Complete 3D animation visual prompt in English preserving real face identity + specified body morph + genre mood + smooth playful action + lighting + continuity --ar ${s.aspectRatio}",
     "promptID": "Terjemahan akurat promptEN ke Bahasa Indonesia",
     "dialogue": "Dialog Bahasa Indonesia natural/lucu dengan nama tokoh, (ekspresi).",
     "sfx": "Saran SFX kartun/ambient & musik latar singkat (Bahasa Indonesia)"
@@ -601,10 +618,10 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
         const t = templates[i % templates.length];
         const continuity = i === 0
           ? 'Opening scene establishing exact real-face likeness, stylized body morph, wardrobe, and warm lighting.'
-          : `Continue seamlessly from Scene ${i} maintaining 100% identical real-face likeness, body morph proportions, clothing, and lighting.`;
+          : `Continue seamlessly from Scene ${i} maintaining identical real-face likeness, body morph proportions, clothing, and lighting.`;
 
-        const promptEN = `[${identityLock}] Style: ${s.visualStyle}. Camera: ${t.camera}. Action: ${t.actionEN}${crowdText} Continuity: ${continuity} --ar ${s.aspectRatio}`;
-        const promptID = `[Kunci Wajah Asli & Tubuh: ${s.char1.name} & ${s.char2.name}, Lokasi: ${s.locationRef}] Kamera: ${t.camera}. Aksi: ${t.actionID} Gaya: Animasi 3D dengan wajah asli tetap konsisten. Rasio: ${s.aspectRatio}.`;
+        const promptEN = `[${identityLock}] Genre: ${s.genre}. Style: ${s.visualStyle}. Camera: ${t.camera}. Action: ${t.actionEN}${crowdText} Continuity: ${continuity} --ar ${s.aspectRatio}`;
+        const promptID = `[Kunci Wajah Asli & Tubuh: ${s.char1.name} & ${s.char2.name}, Lokasi: ${s.locationRef}] Genre: ${s.genre}. Kamera: ${t.camera}. Aksi: ${t.actionID} Gaya: Animasi 3D dengan wajah asli tetap konsisten. Rasio: ${s.aspectRatio}.`;
 
         results.push({
           sceneNumber: i + 1,
@@ -664,12 +681,18 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
           </div>
 
           <div class="p-5 space-y-4">
+            <!-- Prompt Gabungan (EN Visual + Dialog ID) -->
             <div>
               <div class="flex items-center justify-between mb-1.5 gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">1. Video Prompt (English — Flow AI / Kling AI)</span>
-                <button onclick="copyBlock(${idx}, 'promptEN')" class="text-[11px] px-2.5 py-1 rounded-md bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-slate-950 font-bold transition shrink-0">Salin EN</button>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">1. Video Prompt Lengkap (EN + Dialog ID Otomatis — Flow AI)</span>
+                <button onclick="copyBlock(${idx}, 'combinedPrompt')" class="text-[11px] px-3 py-1 rounded-md bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shrink-0">Salin Semua (Flow AI)</button>
               </div>
-              <div class="bg-studio-input border border-studio-border rounded-xl p-3.5 font-mono text-xs text-slate-200 leading-relaxed select-all">${escapeHtml(sc.promptEN)}</div>
+              <div class="bg-studio-input border border-amber-500/35 rounded-xl p-3.5 font-mono text-xs text-slate-200 leading-relaxed whitespace-pre-line select-all">${escapeHtml(sc.combinedPrompt)}</div>
+            </div>
+
+            <!-- Opsional: Salin Visual EN saja untuk Kling -->
+            <div class="flex justify-end">
+              <button onclick="copyBlock(${idx}, 'promptEN')" class="text-[11px] text-slate-400 hover:text-amber-300 transition underline underline-offset-2">Salin Visual EN saja (khusus Kling AI bisu)</button>
             </div>
 
             <div>
@@ -678,19 +701,6 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
                 <button onclick="copyBlock(${idx}, 'promptID')" class="text-[11px] px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500 text-sky-300 hover:text-slate-950 font-bold transition shrink-0">Salin ID</button>
               </div>
               <div class="bg-[#0e141d] border border-studio-border/80 rounded-xl p-3.5 text-xs text-slate-300 leading-relaxed">${escapeHtml(sc.promptID)}</div>
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1.5 gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">3. Dialog &amp; Audio Kartun (Bahasa Indonesia)</span>
-                <button onclick="copyBlock(${idx}, 'audio')" class="text-[11px] px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-bold transition shrink-0">Salin Dialog</button>
-              </div>
-              <div class="bg-emerald-950/20 border border-emerald-500/25 rounded-xl p-3.5 space-y-2">
-                <div class="text-xs text-emerald-100 leading-relaxed whitespace-pre-line font-medium">${escapeHtml(sc.dialogue)}</div>
-                <div class="pt-2 border-t border-emerald-500/20 text-[11px] text-emerald-300/90">
-                  <strong class="text-emerald-400">🎵 SFX / Musik:</strong> ${escapeHtml(sc.sfx || '-')}
-                </div>
-              </div>
             </div>
           </div>
         </article>
@@ -720,12 +730,13 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
     function copyBlock(idx, field) {
       const sc = generatedScenes[idx];
       if (!sc) return;
-      if (field === 'audio') {
-        safeCopy(`${sc.dialogue}\n\nSFX / Musik: ${sc.sfx || '-'}`);
-        showToast(`Dialog Scene ${sc.sceneNumber} disalin!`);
+      safeCopy(sc[field]);
+      if (field === 'combinedPrompt') {
+        showToast(`Prompt + Dialog ID Scene ${sc.sceneNumber} disalin!`);
+      } else if (field === 'promptEN') {
+        showToast(`Visual EN Scene ${sc.sceneNumber} disalin!`);
       } else {
-        safeCopy(sc[field]);
-        showToast(`${field === 'promptEN' ? 'Prompt EN' : 'Terjemahan ID'} Scene ${sc.sceneNumber} disalin!`);
+        showToast(`Terjemahan ID Scene ${sc.sceneNumber} disalin!`);
       }
     }
 
@@ -740,9 +751,8 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
       out += `[LANGKAH 0 — PROMPT FOTO KARAKTER 2: ${s.char2.name}]\n${generatedCharPrompts.c2}\n\n`;
       scenes.forEach(sc => {
         out += `--- SCENE ${sc.sceneNumber}: ${sc.title} [${sc.duration || '8s'} | ${sc.camera}] ---\n`;
-        out += `[VIDEO PROMPT - EN]\n${sc.promptEN}\n\n`;
+        out += `[VIDEO PROMPT LENGKAP — EN + DIALOG ID]\n${sc.combinedPrompt}\n\n`;
         out += `[TERJEMAHAN - ID]\n${sc.promptID}\n\n`;
-        out += `[DIALOG & AUDIO - ID]\n${sc.dialogue}\nSFX/Musik: ${sc.sfx || '-'}\n\n`;
       });
       return out;
     }
