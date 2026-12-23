@@ -548,6 +548,10 @@
           </div>
           <div>
             <label for="l1Outfit">Kostum / Ciri Tetap</label>
+            <select id="l1OutfitPreset" onchange="applyOutfitPreset('l1')" style="margin-bottom:6px;">
+              <option value="">-- Ketik Sendiri --</option>
+              <option value="sesuai foto referensi (jangan ubah kostum)">Sesuai Foto / Referensi</option>
+            </select>
             <input id="l1Outfit" type="text" placeholder="Contoh: hanfu putih-merah sulam emas" />
           </div>
         </div>
@@ -579,6 +583,10 @@
           </div>
           <div>
             <label for="l2Outfit">Kostum / Ciri Tetap</label>
+            <select id="l2OutfitPreset" onchange="applyOutfitPreset('l2')" style="margin-bottom:6px;">
+              <option value="">-- Ketik Sendiri --</option>
+              <option value="sesuai foto referensi (jangan ubah kostum)">Sesuai Foto / Referensi</option>
+            </select>
             <input id="l2Outfit" type="text" placeholder="Contoh: jubah hitam-perak bertali emas" />
           </div>
         </div>
@@ -675,7 +683,7 @@
     const AUTO_SAVE_FIELDS = [
       "bigIdea", "totalEpisodes", "seriesTitle", "episodeNum", "sceneCount", "storyIdea",
       "genre", "ratio", "duration", "customGenre", "location", "mood",
-      "l1Name", "l1Gender", "l1Outfit", "l2Name", "l2Gender", "l2Outfit",
+      "l1Name", "l1Gender", "l1OutfitPreset", "l1Outfit", "l2Name", "l2Gender", "l2OutfitPreset", "l2Outfit",
       "scenes", "dialogues"
     ];
 
@@ -699,6 +707,20 @@
       document.getElementById("lockFace").addEventListener("change", scheduleAutoSave);
       toggleCustomGenre();
     });
+
+    function applyOutfitPreset(lead) {
+      const presetEl = document.getElementById(lead + "OutfitPreset");
+      const inputEl = document.getElementById(lead + "Outfit");
+      if (presetEl.value) {
+        inputEl.value = presetEl.value;
+        inputEl.readOnly = true;
+      } else {
+        inputEl.value = "";
+        inputEl.readOnly = false;
+        inputEl.focus();
+      }
+      scheduleAutoSave();
+    }
 
     function collectProjectData() {
       const fields = {};
@@ -725,6 +747,13 @@
           if (el && data.fields[id] !== undefined) el.value = data.fields[id];
         });
       }
+      ["l1", "l2"].forEach(lead => {
+        const presetEl = document.getElementById(lead + "OutfitPreset");
+        const inputEl = document.getElementById(lead + "Outfit");
+        if (presetEl && inputEl) {
+          inputEl.readOnly = Boolean(presetEl.value);
+        }
+      });
       if (typeof data.lockFace === "boolean") {
         document.getElementById("lockFace").checked = data.lockFace;
       }
@@ -1148,9 +1177,13 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       document.getElementById("location").value = "halaman istana kuno di atas awan berkabut";
       document.getElementById("l1Name").value = "Mei Lin (pendekar utama)";
       document.getElementById("l1Gender").value = "wanita";
+      document.getElementById("l1OutfitPreset").value = "";
+      document.getElementById("l1Outfit").readOnly = false;
       document.getElementById("l1Outfit").value = "hanfu putih-merah bersulam emas";
       document.getElementById("l2Name").value = "Pangeran Wei (rival utama)";
       document.getElementById("l2Gender").value = "pria";
+      document.getElementById("l2OutfitPreset").value = "";
+      document.getElementById("l2Outfit").readOnly = false;
       document.getElementById("l2Outfit").value = "jubah hitam-perak bertali emas";
       supportingCast = [];
       addSupportingCast({ name: "Pengawal Lin", role: "pengawal setia", gender: "pria", outfit: "baju zirah gelap sederhana" });
@@ -1175,8 +1208,12 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       document.getElementById("storyIdea").value = "";
       document.getElementById("location").value = "";
       document.getElementById("l1Name").value = "";
+      document.getElementById("l1OutfitPreset").value = "";
+      document.getElementById("l1Outfit").readOnly = false;
       document.getElementById("l1Outfit").value = "";
       document.getElementById("l2Name").value = "";
+      document.getElementById("l2OutfitPreset").value = "";
+      document.getElementById("l2Outfit").readOnly = false;
       document.getElementById("l2Outfit").value = "";
       document.getElementById("scenes").value = "";
       document.getElementById("dialogues").value = "";
