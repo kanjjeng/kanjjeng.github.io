@@ -72,9 +72,9 @@
         <div>
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white flex items-center gap-2 flex-wrap">
             ToonFace <span class="text-amber-500">Director AI</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Full Bahasa Indonesia</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Dialog Alami</span>
           </h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Karakter Animasi 3D • Wajah Asli Konsisten • Prompt EN + Dialog Indonesia Dinamis</p>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Karakter Animasi 3D • Wajah Asli Konsisten • Prompt EN + Dialog Indonesia Alami</p>
         </div>
       </div>
 
@@ -103,7 +103,7 @@
           <div>
             <h3 class="text-xs font-bold text-amber-400">Pengaturan Gemini API Key (Opsional)</h3>
             <p class="text-[11px] text-slate-400">
-              Disimpan lokal di browser (<code class="text-slate-300">localStorage</code>). <strong class="text-slate-200">Tanpa API Key</strong>, aplikasi tetap otomatis mengubah prompt mengikuti judul, sinopsis, dan genre yang Bapak ketik.
+              Disimpan lokal di browser (<code class="text-slate-300">localStorage</code>). <strong class="text-slate-200">Tanpa API Key</strong>, dialog kini otomatis menggunakan percakapan alami (tidak membaca sinopsis mentah).
             </p>
           </div>
           <label class="flex items-center gap-2 cursor-pointer select-none shrink-0">
@@ -197,7 +197,7 @@
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label class="text-xs font-medium text-slate-300">Sinopsis / Cerita Episode (Langsung masuk ke prompt)</label>
+              <label class="text-xs font-medium text-slate-300">Sinopsis / Cerita Episode (Untuk Aksi Visual)</label>
               <button onclick="generateSynopsisAI()" id="btnGenSynopsis" class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 transition">✨ Bantu AI</button>
             </div>
             <textarea id="episodeSynopsis" rows="3" oninput="scheduleBuiltInSync()" class="w-full bg-studio-input border border-studio-border rounded-xl px-3.5 py-2.5 text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-amber-500">Di bawah pohon rindang depan warung desa, Budi sedang lahap makan bakso. Tiba-tiba sahabatnya, Siti, datang membawa kabar lucu yang membuat mereka berdua tertawa sampai hampir tersedak.</textarea>
@@ -297,8 +297,8 @@
 
         <!-- Info Banner Workflow -->
         <div class="bg-emerald-950/30 border border-emerald-500/30 rounded-2xl p-4 text-xs text-emerald-200 leading-relaxed">
-          <strong class="text-emerald-300">✅ Semua Input Sudah Bahasa Indonesia:</strong>
-          Bapak tidak perlu mengetik bahasa Inggris lagi. Setiap kali Bapak mengganti <strong>Judul</strong>, <strong>Sinopsis</strong>, <strong>Genre</strong>, atau <strong>Pakaian</strong>, seluruh prompt dan dialog akan otomatis menyesuaikan secara langsung!
+          <strong class="text-emerald-300">✅ Dialog Sudah Diperbaiki (Tidak Membaca Sinopsis Mentah):</strong>
+          Sinopsis Bapak sekarang hanya dipakai untuk <strong>aksi visual</strong>, sedangkan dialog lisan karakter dibuat alami sesuai percakapan &amp; genre.
         </div>
 
         <!-- Output Toolbar -->
@@ -308,7 +308,7 @@
               Storyboard Animasi 3D
               <span id="outputCountBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400">0 Scene</span>
             </h2>
-            <p class="text-[11px] text-slate-400">Visual &amp; genre dalam Bahasa Inggris • Dialog &amp; audio otomatis Bahasa Indonesia.</p>
+            <p class="text-[11px] text-slate-400">Visual &amp; genre dalam Bahasa Inggris • Dialog &amp; audio otomatis Bahasa Indonesia alami.</p>
           </div>
           <div class="flex items-center gap-2">
             <button onclick="copyAllPrompts()" class="px-3 py-2 rounded-lg bg-studio-input border border-studio-border hover:border-amber-500/60 text-xs font-medium text-slate-200 transition flex items-center gap-1.5">
@@ -343,7 +343,6 @@
     let generatedCharPrompts = { c1: '', c2: '' };
     let syncTimer = null;
 
-    // BANK PRESET LOKASI & SINOPSIS PER GENRE (BAHASA INDONESIA)
     const GENRE_PRESETS = {
       "Komedi Keluarga / Slapstick": {
         episodeTitle: "Makan Bakso Berujung Kocak",
@@ -651,6 +650,8 @@ Buatkan ${s.sceneCount} scene berurutan yang 100% mengikuti Judul dan Sinopsis b
 - Figuran: ${s.supporting || 'Tidak ada'}
 ${lockText}
 
+PENTING: Buat dialog Bahasa Indonesia yang ALAMI seperti orang berbicara langsung (jangan menyalin kalimat narator dari sinopsis).
+
 Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
 [
   {
@@ -677,6 +678,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
       const parts = splitSynopsisSentences(s.synopsis);
       const beat = (idx) => parts[idx % parts.length] || s.synopsis || epTitle;
 
+      // Dialog alami per genre — tidak lagi menempelkan kalimat narator sinopsis mentah
       const bank = {
         "Komedi Keluarga / Slapstick": [
           {
@@ -685,7 +687,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `Opening scene for "${epTitle}": ${c1} acts out the opening beat playfully (${beat(0)}), lively cartoon body language, warm joyful facial expression strictly keeping the real face identity.`,
             actionID: `Pembuka "${epTitle}": ${beat(0)}`,
-            dialogue: `${c1} (tersenyum lebar, nada ceria): "Wah, hari ini soal '${epTitle}'! ${beat(0)}"`,
+            dialogue: `${c1} (tersenyum lebar, nada ceria): "Ayo sini ${c2}, kita mulai sekarang! Pelan-pelan ya!"`,
             sfx: 'Efek suara kartun ringan (pop/boing halus), suara ambien desa, musik marimba ceria.'
           },
           {
@@ -694,7 +696,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `Following the story (${beat(1)}), ${c2} enters excitedly interacting with ${c1}. Both exchange funny expressive reactions while keeping their exact recognizable real faces.`,
             actionID: `Lanjutan cerita: ${beat(1)}`,
-            dialogue: `${c2} (semangat, ekspresif): "${c1}, dengar deh! ${beat(1)}"\n${c1} (melotot kocak): "Hah? Serius begitu?"`,
+            dialogue: `${c2} (semangat, ekspresif): "${c1}, lihat nih! Aku sudah mulai bisa!"\n${c1} (tersenyum bangga, kocak): "Wah, hebat banget! Hati-hati ya, jangan sampai oleng!"`,
             sfx: 'Langkah kaki cepat kartun, efek whoosh lembut, musik komedi meningkat.'
           },
           {
@@ -703,7 +705,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `Climax of "${epTitle}": both ${c1} and ${c2} react hilariously to the twist (${beat(2)}), bursting into cheerful laughter with shoulders bouncing playfully.`,
             actionID: `Puncak cerita: ${beat(2)}`,
-            dialogue: `${c1} (tertawa terbahak-bahak): "Astaga, benar-benar seru banget hari ini!"\n${c2} (ikut tertawa): "Makanya, episode '${epTitle}' ini nggak bakal terlupakan!"`,
+            dialogue: `${c1} (tertawa terbahak-bahak): "Astaga, lucu banget ekspresi kamu tadi!"\n${c2} (ikut tertawa riang): "Hahaha, seru banget hari ini!"`,
             sfx: 'Efek suara tawa riang, chime penutup komedi ceria.'
           }
         ],
@@ -714,7 +716,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c1} sits relaxed enjoying the warm breeze while setting up the story of "${epTitle}" (${beat(0)}), gentle nostalgic smile.`,
             actionID: `Pembuka "${epTitle}": ${beat(0)}`,
-            dialogue: `${c1} (nada tenang, hangat): "${beat(0)}"`,
+            dialogue: `${c1} (nada tenang, hangat): "Enak banget ya sore begini, anginnya sepoi-sepoi."`,
             sfx: 'Suara jangkrik sore lembut, desir angin, petikan gitar akustik santai.'
           },
           {
@@ -723,7 +725,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c2} joins ${c1} warmly as they reflect on the moment (${beat(1)}) with expressive natural hand gestures.`,
             actionID: `Lanjutan cerita: ${beat(1)}`,
-            dialogue: `${c2} (tersenyum manis): "${beat(1)}"\n${c1} (mengangguk hangat): "Iya, rasanya hangat sekali bisa di sini."`,
+            dialogue: `${c2} (tersenyum manis): "Iya, rasanya hangat sekali bisa kumpul di sini bareng ${c1}."\n${c1} (mengangguk hangat): "Semoga kita selalu kompak terus ya."`,
             sfx: 'Tawa kecil akrab, alunan musik akustik hangat.'
           },
           {
@@ -732,7 +734,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `Camera slowly pulls back showing ${c1} and ${c2} peacefully concluding "${epTitle}" (${beat(2)}) under the glowing sunset.`,
             actionID: `Penutup cerita: ${beat(2)}`,
-            dialogue: `${c1} (lirih, bersyukur): "Semoga kebersamaan kita selalu hangat seperti '${epTitle}' ini."`,
+            dialogue: `${c1} (lirih, bersyukur): "Momen sederhana kayak gini justru paling bikin rindu."`,
             sfx: 'Lonceng angin lembut, musik akustik memudar perlahan.'
           }
         ],
@@ -743,7 +745,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `Energetic start for "${epTitle}": ${c1} dashes excitedly forward acting out (${beat(0)}) with determined funny cartoon grin.`,
             actionID: `Start "${epTitle}": ${beat(0)}`,
-            dialogue: `${c1} (berteriak semangat): "Ayo cepat! ${beat(0)}"`,
+            dialogue: `${c1} (berteriak semangat): "Ayo cepat, ${c2}! Jangan sampai ketinggalan!"`,
             sfx: 'Efek swoosh lari cepat, hembusan angin, musik petualangan ceria.'
           },
           {
@@ -752,7 +754,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c2} rushes beside ${c1} reacting to the adventure (${beat(1)}), nearly tripping playfully before balancing hilariously.`,
             actionID: `Aksi lanjutan: ${beat(1)}`,
-            dialogue: `${c2} (panik kocak): "Aduh! ${beat(1)} Tungguin aku, ${c1}!"\n${c1} (nyengir): "Ayo terus, dikit lagi!"`,
+            dialogue: `${c2} (panik kocak): "Aduh, tunggu! Hampir saja aku kepleset!"\n${c1} (nyengir): "Pelan-pelan, lihat langkahnya!"`,
             sfx: 'Suara slip kartun lucu, drumbeat aksi jenaka.'
           },
           {
@@ -761,7 +763,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `Both ${c1} and ${c2} celebrate completing "${epTitle}" (${beat(2)}) with triumphant cartoon high-five under the bright sky.`,
             actionID: `Selebrasi: ${beat(2)}`,
-            dialogue: `${c1} (bangga): "Akhirnya berhasil juga! '${epTitle}' tuntas!"\n${c2} (tersenyum lega): "Tim kita memang paling kompak!"`,
+            dialogue: `${c1} (bangga): "Akhirnya berhasil juga! Tos dulu!"\n${c2} (tersenyum lega): "Mantap, tim kita paling kompak!"`,
             sfx: 'Fanfare terompet mini kemenangan, efek sparkle ceria.'
           }
         ],
@@ -772,7 +774,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c1} smiles warmly and greets politely while introducing the theme "${epTitle}" (${beat(0)}) in the serene morning courtyard.`,
             actionID: `Pembuka "${epTitle}": ${beat(0)}`,
-            dialogue: `${c1} (lembut, penuh senyum): "Assalamualaikum! Hari ini tentang '${epTitle}'. ${beat(0)}"`,
+            dialogue: `${c1} (lembut, penuh senyum): "Assalamualaikum ${c2}! Yuk kita belajar hal baik hari ini."`,
             sfx: 'Suara burung pagi yang tenang, instrumen rebana/flute Islami lembut.'
           },
           {
@@ -781,7 +783,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c2} listens thoughtfully and shares a kind gesture with ${c1} illustrating (${beat(1)}).`,
             actionID: `Lanjutan pesan: ${beat(1)}`,
-            dialogue: `${c2} (ramah, tulus): "Benar sekali! ${beat(1)}"`,
+            dialogue: `${c2} (ramah, tulus): "Benar sekali, ${c1}. Kalau kita saling menyayangi, hati pasti tenang."`,
             sfx: 'Chime lembut menyentuh hati, musik Islami instrumental pelan.'
           },
           {
@@ -790,7 +792,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `Both ${c1} and ${c2} look warmly toward the camera concluding the moral of "${epTitle}" (${beat(2)}).`,
             actionID: `Penutup hikmah: ${beat(2)}`,
-            dialogue: `${c1} (ceria, mendidik): "Yuk kita praktikkan kebaikan dari '${epTitle}' setiap hari!"`,
+            dialogue: `${c1} (ceria, mendidik): "Yuk mulai hari ini kita selalu berbuat baik dan bersyukur!"`,
             sfx: 'Melodi penutup yang damai, fade out halus.'
           }
         ],
@@ -801,7 +803,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c1} gazes thoughtfully with emotional eyes reflecting on "${epTitle}" (${beat(0)}), quiet touching atmosphere.`,
             actionID: `Pembuka "${epTitle}": ${beat(0)}`,
-            dialogue: `${c1} (lirih, menyentuh): "${beat(0)}"`,
+            dialogue: `${c1} (lirih, menyentuh): "${c2}, rasanya berat sekali... tapi aku senang kamu masih di sini."`,
             sfx: 'Suara rintik hujan lembut, piano melankolis menyentuh hati.'
           },
           {
@@ -810,7 +812,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c2} gently places a comforting hand on ${c1}'s shoulder during (${beat(1)}), turning sorrow into warm hope.`,
             actionID: `Momen haru: ${beat(1)}`,
-            dialogue: `${c2} (hangat, menenangkan): "${beat(1)} Aku selalu ada buat kamu."`,
+            dialogue: `${c2} (hangat, menenangkan): "Tenang ya, ${c1}. Aku akan selalu ada untuk mendukungmu."`,
             sfx: 'Suara biola lembut masuk perlahan.'
           },
           {
@@ -819,7 +821,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c1} smiles warmly back at ${c2} concluding "${epTitle}" (${beat(2)}) under the warm amber light.`,
             actionID: `Penutup haru: ${beat(2)}`,
-            dialogue: `${c1} (tersenyum tulus): "Terima kasih ya. Kisah '${epTitle}' ini nggak bakal aku lupa."`,
+            dialogue: `${c1} (tersenyum tulus): "Terima kasih ya. Kamu memang sahabat terbaikku."`,
             sfx: 'Musik piano & string hangat lalu memudar.'
           }
         ],
@@ -830,7 +832,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c1} enters the ring striking an over-the-top dramatic flexing pose for "${epTitle}" (${beat(0)}), hilarious confident smirk.`,
             actionID: `Masuk ring "${epTitle}": ${beat(0)}`,
-            dialogue: `${c1} (lantang ala pegulat): "Perhatian semua! '${epTitle}' dimulai! ${beat(0)}"`,
+            dialogue: `${c1} (lantang ala pegulat): "Perhatian semua! Sang juara kampung sudah siap beraksi!"`,
             sfx: 'Suara bel tinju (ting-ting-ting!), sorak penonton heboh.'
           },
           {
@@ -839,7 +841,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c2} points dramatically at ${c1} acting out (${beat(1)}) with exaggerated comedic battle face, crowd cheering wildly.`,
             actionID: `Duel kocak: ${beat(1)}`,
-            dialogue: `${c2} (berteriak kocak): "${beat(1)}"\n${c1} (sok tenang): "Ayo maju kalau berani!"`,
+            dialogue: `${c2} (berteriak kocak): "Jangan sombong dulu, ${c1}! Siap-siap ya!"\n${c1} (sok tenang): "Ayo maju kalau berani!"`,
             sfx: 'Efek whoosh cepat, tawa dan tepuk tangan penonton meriah.'
           },
           {
@@ -848,7 +850,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `Both ${c1} and ${c2} suddenly do a goofy synchronized dance pose and laugh together wrapping up "${epTitle}" (${beat(2)}).`,
             actionID: `Ending kocak: ${beat(2)}`,
-            dialogue: `${c1} (ngakak): "Ya ampun, '${epTitle}' malah jadi seru banget!"\n${c2} (ikut ngakak): "Yang penting penontonnya terhibur!"`,
+            dialogue: `${c1} (ngakak): "Ya ampun, kita ini duel apa lomba joget sih?!"\n${c2} (ikut ngakak): "Yang penting semua terhibur!"`,
             sfx: 'Efek record scratch lucu, suara terompet pesta.'
           }
         ],
@@ -859,7 +861,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c1} walks calmly into frame acting out the opening of "${epTitle}" (${beat(0)}) with a friendly smile.`,
             actionID: `Pembuka "${epTitle}": ${beat(0)}`,
-            dialogue: `${c1} (ramah, ceria): "${beat(0)}"`,
+            dialogue: `${c1} (ramah, ceria): "Halo ${c2}! Senang sekali bisa bertemu hari ini."`,
             sfx: 'Suara ambien segar, musik pop instrumental ringan.'
           },
           {
@@ -868,7 +870,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `${c2} joins ${c1} continuing the scene (${beat(1)}) with natural expressive hand gestures.`,
             actionID: `Lanjutan cerita: ${beat(1)}`,
-            dialogue: `${c2} (antusias): "${beat(1)}"\n${c1} (tersenyum): "Setuju banget!"`,
+            dialogue: `${c2} (antusias): "Ayo kita mulai sekarang, ${c1}!"\n${c1} (tersenyum): "Siap, yuk jalan bareng!"`,
             sfx: 'Langkah kaki pelan, musik latar ceria stabil.'
           },
           {
@@ -877,7 +879,7 @@ Kembalikan HANYA JSON array valid tanpa markdown berisi ${s.sceneCount} objek:
             duration: '8s',
             actionEN: `Both ${c1} and ${c2} smile brightly together wrapping up "${epTitle}" (${beat(2)}).`,
             actionID: `Penutup cerita: ${beat(2)}`,
-            dialogue: `${c1} (ceria): "Sampai jumpa di episode berikutnya!"`,
+            dialogue: `${c1} (ceria): "Sampai jumpa di cerita seru berikutnya ya!"`,
             sfx: 'Chime penutup manis, musik memudar lembut.'
           }
         ]
