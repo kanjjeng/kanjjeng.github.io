@@ -334,7 +334,7 @@
 
     <header>
       <h1>🎬 Studio Film &amp; Series AI Profesional</h1>
-      <p>Rancang <strong>Film / Dracin / Drakor Berseri</strong> lengkap dengan <strong>Auto-Series Ep 1–12</strong>, <strong>Simpan &amp; Lanjutkan Proyek</strong>, <strong>2 Pemeran Utama</strong>, <strong>Pemain Pembantu</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
+      <p>Rancang <strong>Film / Dracin / Drakor / CEO Modern / Klasik</strong> lengkap dengan <strong>Auto-Series Ep 1–12</strong>, <strong>Simpan &amp; Lanjutkan Proyek</strong>, <strong>2 Pemeran Utama</strong>, <strong>Pemain Pembantu</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
     </header>
 
     <!-- Simpan & Lanjutkan Proyek Series -->
@@ -382,7 +382,7 @@
         <div class="grid-3">
           <div style="grid-column: span 2;">
             <label for="bigIdea">Ide Besar Cerita (Opsional — kosongkan agar AI rekomendasikan sendiri)</label>
-            <input id="bigIdea" type="text" placeholder="Contoh: Pendekar dikhianati sahabatnya lalu membalas dendam bersama seorang putri" />
+            <input id="bigIdea" type="text" placeholder="Contoh: CEO dingin menikah kontrak dengan gadis sederhana, atau intrik keluarga kerajaan klasik" />
           </div>
           <div>
             <label for="totalEpisodes">Total Episode</label>
@@ -400,7 +400,7 @@
             ✨ Rekomendasi Judul, Genre &amp; Alur Ep 1–Tamat (AI)
           </button>
         </div>
-        <div class="hint">Hasil rekomendasi AI bisa Anda edit bebas &amp; tandai <strong>✅ Sudah Selesai Video</strong> agar tidak lupa terakhir sampai episode berapa.</div>
+        <div class="hint">AI sekarang <strong>menyesuaikan konflik dengan Genre</strong> (tidak lagi selalu muncul sekte iblis/aura hitam). Untuk genre CEO/Modern, ceritanya seputar bisnis, warisan, keluarga, atau romansa.</div>
 
         <div id="epPlanBox" class="ep-plan-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -414,7 +414,7 @@
       <div class="grid-3" style="margin-top:12px;">
         <div>
           <label for="seriesTitle">Judul Film / Series</label>
-          <input id="seriesTitle" type="text" placeholder="Contoh: Pedang Awan Berkalis / Rahasia Hujan Seoul" />
+          <input id="seriesTitle" type="text" placeholder="Contoh: Pernikahan Kontrak CEO / Rahasia Hujan Seoul" />
         </div>
         <div>
           <label for="episodeNum">Nomor Episode</label>
@@ -437,7 +437,7 @@
 
       <div style="margin-top:12px;">
         <label for="storyIdea">Sinopsis / Ide Cerita Episode Ini</label>
-        <textarea id="storyIdea" rows="3" placeholder="Contoh: Pemeran Utama 1 dan 2 bertemu kembali di halaman istana saat hujan turun, lalu seorang pengawal (pemain pembantu) datang membawa surat pengkhianatan yang memicu pertengkaran hingga cliffhanger."></textarea>
+        <textarea id="storyIdea" rows="3" placeholder="Akan terisi otomatis saat Anda memilih Episode di atas, atau tulis sendiri secara bebas."></textarea>
       </div>
 
       <div class="btn-row">
@@ -453,19 +453,21 @@
       <h2>🎥 1. Genre Film, Lokasi &amp; Standar Kamera</h2>
       <div class="grid-3">
         <div id="genre-wrap">
-          <label for="genre">Genre / Gaya Film</label>
+          <label for="genre">Genre / Dunia Cerita</label>
           <select id="genre" onchange="toggleCustomGenre()">
-            <option value="wuxia">Dracin / Wuxia &amp; Xianxia</option>
+            <option value="ceo">Dracin Modern / CEO &amp; Konglomerat</option>
+            <option value="modern">Drama Modern / Keluarga &amp; Rumah Tangga</option>
             <option value="korea">Drakor (K-Drama Romantis / Konflik)</option>
-            <option value="india">Drama India (Bollywood)</option>
+            <option value="klasik">Drama Klasik / Istana &amp; Kerajaan (Non-Sekte)</option>
+            <option value="wuxia">Dracin / Wuxia &amp; Xianxia (Pendekar)</option>
             <option value="indonesia">Drama Indonesia (Sinetron / FTV)</option>
+            <option value="india">Drama India (Bollywood)</option>
             <option value="silat">Silat Nusantara / Pendekar Klasik</option>
             <option value="donghua">Animasi 3D / Donghua</option>
             <option value="komedi">Komedi / Slapstick 3D</option>
             <option value="kartun">Kartun / Animasi Anak</option>
             <option value="gulat">Aksi Gulat / SmackDown Ring</option>
             <option value="pesantren">Dakwah / Pesantren / Edukasi</option>
-            <option value="modern">Drama Modern / Keluarga</option>
             <option value="tv">Acara TV / Presenter Studio</option>
             <option value="profesi">Pekerjaan &amp; Profesi (Realistis)</option>
             <option value="custom">Genre Bebas / Tulis Sendiri...</option>
@@ -497,14 +499,14 @@
       <div class="grid" style="margin-top:12px;">
         <div id="loc-text-wrap">
           <label for="location">Lokasi Utama / Latar Tempat</label>
-          <input id="location" type="text" placeholder="Contoh: halaman istana kuno berkabut / kafe Seoul malam hari" />
+          <input id="location" type="text" placeholder="Contoh: ruang kantor mewah CEO / mansion keluarga / halaman rumah" />
         </div>
         <div id="mood-wrap">
           <label for="mood">Suasana &amp; Tata Cahaya</label>
           <select id="mood">
-            <option value="dramatic cinematic lighting, misty atmosphere">Dramatis &amp; Sinematik</option>
+            <option value="dramatic cinematic lighting, refined atmosphere">Dramatis &amp; Sinematik</option>
             <option value="warm golden morning sunlight, peaceful mood">Pagi Hangat &amp; Damai</option>
-            <option value="dark moody night lighting, glowing moonlight">Malam Misterius &amp; Tegang</option>
+            <option value="dark moody night lighting, city lights or moonlight">Malam Elegan &amp; Tegang</option>
             <option value="bright vibrant lighting, clear natural mood">Terang, Jelas &amp; Natural</option>
           </select>
         </div>
@@ -541,7 +543,7 @@
         <div class="grid-3" id="lead1-text-wrap">
           <div>
             <label for="l1Name">Nama &amp; Peran</label>
-            <input id="l1Name" type="text" placeholder="Contoh: Mei Lin (pendekar utama)" />
+            <input id="l1Name" type="text" placeholder="Contoh: Mei Lin (wanita karier / istri)" />
           </div>
           <div>
             <label for="l1Gender">Jenis Kelamin</label>
@@ -557,7 +559,7 @@
               <option value="">-- Ketik Sendiri --</option>
               <option value="sesuai foto referensi (jangan ubah kostum)">Sesuai Foto / Referensi</option>
             </select>
-            <input id="l1Outfit" type="text" placeholder="Contoh: hanfu putih-merah sulam emas" />
+            <input id="l1Outfit" type="text" placeholder="Contoh: gaun elegan putih / jas kantor rapi" />
           </div>
         </div>
         <div style="margin-top:8px;">
@@ -576,7 +578,7 @@
         <div class="grid-3" id="lead2-text-wrap">
           <div>
             <label for="l2Name">Nama &amp; Peran</label>
-            <input id="l2Name" type="text" placeholder="Contoh: Pangeran Wei (rival / pasangan)" />
+            <input id="l2Name" type="text" placeholder="Contoh: Alan (CEO muda / suami)" />
           </div>
           <div>
             <label for="l2Gender">Jenis Kelamin</label>
@@ -592,7 +594,7 @@
               <option value="">-- Ketik Sendiri --</option>
               <option value="sesuai foto referensi (jangan ubah kostum)">Sesuai Foto / Referensi</option>
             </select>
-            <input id="l2Outfit" type="text" placeholder="Contoh: jubah hitam-perak bertali emas" />
+            <input id="l2Outfit" type="text" placeholder="Contoh: setelan jas hitam mewah / kemeja rapi" />
           </div>
         </div>
         <div style="margin-top:8px;">
@@ -610,7 +612,7 @@
       <div class="btn-row" style="margin-top:6px;">
         <button type="button" class="btn-amber btn-sm" onclick="addSupportingCast(true)">+ Tambah Pemain Pembantu</button>
       </div>
-      <div class="hint">Klik <strong>+ Tambah Pemain Pembantu</strong> jika cerita membutuhkan ayah, sahabat, pengawal, guru, antagonis tambahan, atau warga.</div>
+      <div class="hint">Klik <strong>+ Tambah Pemain Pembantu</strong> jika cerita membutuhkan ayah, mertua, sekretaris, sahabat, pengawal, guru, atau saingan bisnis.</div>
     </div>
 
     <!-- 3. Mode Manual Adegan & Dialog -->
@@ -626,7 +628,7 @@
       </div>
       <div class="btn-row">
         <button class="btn-primary" onclick="generateManualSeries()">⚡ Buat Prompt Series Manual</button>
-        <button class="btn-outline" onclick="loadExample()">✨ Muat Contoh Dracin (2 Utama + 1 Pembantu)</button>
+        <button class="btn-outline" onclick="loadExample()">✨ Muat Contoh CEO Modern</button>
         <button class="btn-outline" onclick="clearAll()">🗑️ Kosongkan</button>
       </div>
     </div>
@@ -664,20 +666,102 @@
     };
 
     const GENRE_STYLES = {
-      wuxia: { label: "Dracin / Wuxia & Xianxia", en: "cinematic Chinese historical wuxia/xianxia drama style, authentic hanfu fabric, flowing motion, misty epic film look, 4k", id: "gaya drama kolosal Cina/wuxia sinematik, hanfu autentik, kualitas film 4K" },
-      korea: { label: "Drakor (K-Drama)", en: "cinematic Korean drama (K-drama) aesthetic, dreamy bokeh, emotional acting, soft romantic lighting, 4k", id: "gaya drama Korea (K-Drama) sinematik, bokeh lembut, akting emosional 4K" },
-      india: { label: "Drama India (Bollywood)", en: "vibrant cinematic Indian Bollywood drama style, ornate fabrics, warm golden lighting, expressive emotions, 4k", id: "gaya drama India (Bollywood) megah, warna kaya, cahaya keemasan 4K" },
-      indonesia: { label: "Drama Indonesia (Sinetron / FTV)", en: "realistic modern Indonesian TV drama cinema style, authentic everyday setting, warm natural lighting, 4k", id: "gaya drama Indonesia (FTV/sinetron) realistis, pencahayaan hangat 4K" },
-      silat: { label: "Silat Nusantara / Pendekar", en: "classic Indonesian martial arts silat cinema style, lush tropical setting, fluid combat choreography, 4k", id: "gaya film silat Nusantara klasik, koreografi luwes, sinematik 4K" },
-      donghua: { label: "Animasi 3D / Donghua", en: "high-end 3D donghua animation style, Unreal Engine 5 look, smooth expressive motion, vivid lighting, 4k", id: "gaya animasi 3D donghua halus dan tajam, sinematik 4K" },
-      komedi: { label: "Komedi / Slapstick 3D", en: "expressive 3D Pixar-style animated comedy, funny exaggerated expressions, lively slapstick timing, bright colors, 4k", id: "gaya komedi animasi 3D ala Pixar, ekspresif dan lucu, warna cerah 4K" },
-      kartun: { label: "Kartun / Animasi Anak", en: "colorful 3D kids cartoon animation style, cute friendly proportions, cheerful lighting, 4k", id: "gaya kartun animasi anak 3D penuh warna dan ceria 4K" },
-      gulat: { label: "Aksi Gulat / SmackDown", en: "high-energy pro wrestling arena broadcast style, dramatic spotlights, roaring crowd, dynamic action, 4k", id: "gaya siaran gulat profesional di ring, lampu sorot dramatis 4K" },
-      pesantren: { label: "Dakwah / Pesantren / Edukasi", en: "realistic heartwarming Indonesian pesantren documentary drama style, natural warm daylight, respectful tone, 4k", id: "gaya drama dokumenter pesantren Indonesia hangat dan realistis 4K" },
-      modern: { label: "Drama Modern / Keluarga", en: "modern realistic cinema drama style, natural expressions, shallow depth of field, authentic lighting, 4k", id: "gaya film drama modern realistis, natural 4K" },
-      tv: { label: "Acara TV / Presenter Studio", en: "professional Indonesian television studio broadcast style, sleek stage lighting, sharp camera quality, 4k", id: "gaya siaran studio TV profesional Indonesia 4K" },
-      profesi: { label: "Pekerjaan & Profesi (Realistis)", en: "realistic cinematic workplace documentary style, authentic Indonesian working environment, natural daylight, 4k", id: "gaya dokumenter pekerjaan dan profesi realistis khas Indonesia 4K" },
-      custom: { label: "Genre Bebas", en: "creative cinematic 4k film style, expressive natural motion", id: "gaya film kreatif sinematik 4K" }
+      ceo: {
+        label: "Dracin Modern / CEO & Konglomerat",
+        en: "modern luxury Chinese CEO romance drama style, sleek skyscraper office and mansion interior, tailored designer suits and elegant dresses, sharp cinematic lighting, 4k",
+        id: "gaya drama modern CEO & konglomerat mewah, interior kantor dan mansion elegan, busana modern rapi, sinematik 4K",
+        rule: "WAJIB berlatar dunia modern perkotaan (perkantoran mewah, mansion, restoran, mobil). Konflik seputar bisnis, warisan perusahaan, pernikahan kontrak, intrik keluarga kaya, atau kesalahpahaman cinta. DILARANG KERAS menggunakan sekte, iblis, pedang, racun kuno, aura hitam, atau gulungan berdarah."
+      },
+      modern: {
+        label: "Drama Modern / Keluarga & Rumah Tangga",
+        en: "modern realistic family drama cinema style, natural expressions, cozy home lighting, authentic everyday atmosphere, shallow depth of field, 4k",
+        id: "gaya film drama modern keluarga yang realistis dan hangat, ekspresi alami, sinematik 4K",
+        rule: "WAJIB berlatar kehidupan nyata modern sehari-hari (rumah, kafe, tempat kerja, taman). Konflik seputar keharmonisan rumah tangga, mertua, keuangan, komunikasi, atau keluarga. DILARANG menggunakan unsur sihir, sekte, iblis, atau pertarungan silat."
+      },
+      korea: {
+        label: "Drakor (K-Drama)",
+        en: "cinematic Korean drama (K-drama) aesthetic, dreamy bokeh, emotional acting, soft romantic lighting, 4k",
+        id: "gaya drama Korea (K-Drama) sinematik, bokeh lembut, akting emosional 4K",
+        rule: "WAJIB bernuansa K-Drama modern yang emosional dan romantis (kafe, kantor, jalanan malam). DILARANG memunculkan sekte iblis, jurus sakti, atau aura hitam."
+      },
+      klasik: {
+        label: "Drama Klasik / Istana & Kerajaan (Non-Sekte)",
+        en: "cinematic historical royal palace drama style, refined traditional garments, ornate wooden architecture, warm candlelight and daylight, 4k",
+        id: "gaya drama klasik istana/kerajaan yang megah tanpa unsur sihir berlebihan, sinematik 4K",
+        rule: "Berlatar era klasik/kuno kerajaan atau keluarga bangsawan. Fokus konflik pada intrik istana, perebutan takhta, perjodohan keluarga, dan kesetiaan. HINDARI klise sekte iblis, aura hitam pekat, atau gulungan berdarah."
+      },
+      wuxia: {
+        label: "Dracin / Wuxia & Xianxia (Pendekar)",
+        en: "cinematic Chinese historical wuxia/xianxia drama style, authentic hanfu fabric, flowing motion, misty epic film look, 4k",
+        id: "gaya drama kolosal Cina/wuxia sinematik, hanfu autentik, kualitas film 4K",
+        rule: "Berlatar dunia persilatan klasik. Variasikan konflik secara kreatif (misalnya turnamen bela diri, perlindungan desa, rahasia keluarga, perjalanan mencari tabib)—jangan hanya terpaku pada 'Sekte Iblis Langit' atau 'aura hitam pekat'."
+      },
+      india: {
+        label: "Drama India (Bollywood)",
+        en: "vibrant cinematic Indian Bollywood drama style, ornate fabrics, warm golden lighting, expressive emotions, 4k",
+        id: "gaya drama India (Bollywood) megah, warna kaya, cahaya keemasan 4K",
+        rule: "Fokus pada drama keluarga, pernikahan, cinta, tradisi, dan emosi yang ekspresif. DILARANG memunculkan sekte iblis atau jurus silat."
+      },
+      indonesia: {
+        label: "Drama Indonesia (Sinetron / FTV)",
+        en: "realistic modern Indonesian TV drama cinema style, authentic everyday setting, warm natural lighting, 4k",
+        id: "gaya drama Indonesia (FTV/sinetron) realistis, pencahayaan hangat 4K",
+        rule: "Fokus pada kehidupan masyarakat dan keluarga Indonesia modern. DILARANG memunculkan unsur sekte iblis atau aura hitam."
+      },
+      silat: {
+        label: "Silat Nusantara / Pendekar Klasik",
+        en: "classic Indonesian martial arts silat cinema style, lush tropical setting, fluid combat choreography, 4k",
+        id: "gaya film silat Nusantara klasik, koreografi luwes, sinematik 4K",
+        rule: "Berlatar Nusantara klasik dengan pendekar, padepokan, dan masyarakat desa."
+      },
+      donghua: {
+        label: "Animasi 3D / Donghua",
+        en: "high-end 3D donghua animation style, Unreal Engine 5 look, smooth expressive motion, vivid lighting, 4k",
+        id: "gaya animasi 3D donghua halus dan tajam, sinematik 4K",
+        rule: "Sesuaikan konflik dengan ide pengguna secara kreatif dan segar."
+      },
+      komedi: {
+        label: "Komedi / Slapstick 3D",
+        en: "expressive 3D Pixar-style animated comedy, funny exaggerated expressions, lively slapstick timing, bright colors, 4k",
+        id: "gaya komedi animasi 3D ala Pixar, ekspresif dan lucu, warna cerah 4K",
+        rule: "Fokus pada situasi lucu, salah paham konyol, dan komedi ringan keluarga. Tanpa unsur gelap atau kekerasan."
+      },
+      kartun: {
+        label: "Kartun / Animasi Anak",
+        en: "colorful 3D kids cartoon animation style, cute friendly proportions, cheerful lighting, 4k",
+        id: "gaya kartun animasi anak 3D penuh warna dan ceria 4K",
+        rule: "Cerita ramah anak, ceria, penuh pesan moral positif."
+      },
+      gulat: {
+        label: "Aksi Gulat / SmackDown",
+        en: "high-energy pro wrestling arena broadcast style, dramatic spotlights, roaring crowd, dynamic action, 4k",
+        id: "gaya siaran gulat profesional di ring, lampu sorot dramatis 4K",
+        rule: "Fokus pada rivalitas olahraga di arena/ring dan semangat sportif."
+      },
+      pesantren: {
+        label: "Dakwah / Pesantren / Edukasi",
+        en: "realistic heartwarming Indonesian pesantren documentary drama style, natural warm daylight, respectful tone, 4k",
+        id: "gaya drama dokumenter pesantren Indonesia hangat dan realistis 4K",
+        rule: "Fokus pada nilai akhlak, persahabatan, keluarga, dan nasihat bijak yang menyejukkan."
+      },
+      tv: {
+        label: "Acara TV / Presenter Studio",
+        en: "professional Indonesian television studio broadcast style, sleek stage lighting, sharp camera quality, 4k",
+        id: "gaya siaran studio TV profesional Indonesia 4K",
+        rule: "Format dialog talkshow, berita, atau acara hiburan televisi yang hidup."
+      },
+      profesi: {
+        label: "Pekerjaan & Profesi (Realistis)",
+        en: "realistic cinematic workplace documentary style, authentic Indonesian working environment, natural daylight, 4k",
+        id: "gaya dokumenter pekerjaan dan profesi realistis khas Indonesia 4K",
+        rule: "Fokus pada dinamika pekerjaan nyata (guru, dokter, montir, petani, pekerja kantor) tanpa unsur mistis."
+      },
+      custom: {
+        label: "Genre Bebas",
+        en: "creative cinematic 4k film style, expressive natural motion",
+        id: "gaya film kreatif sinematik 4K",
+        rule: "Ikuti 100% genre dan dunia cerita yang ditulis pengguna secara kreatif tanpa memaksakan klise sekte."
+      }
     };
 
     const SHOT_TYPES = [
@@ -842,10 +926,10 @@
 
     function getActiveStyle() {
       const key = document.getElementById("genre").value;
-      const base = GENRE_STYLES[key];
+      const base = GENRE_STYLES[key] || GENRE_STYLES.modern;
       if (key === "custom") {
         const txt = document.getElementById("customGenre").value.trim();
-        if (txt) return { label: txt, en: `${txt}, cinematic 4k film style, smooth natural motion`, id: `${txt}, sinematik 4K` };
+        if (txt) return { ...base, label: txt, en: `${txt}, cinematic 4k film style, smooth natural motion`, id: `${txt}, sinematik 4K` };
       }
       return base;
     }
@@ -884,9 +968,7 @@
     function updateRefUiState() {
       const hasAny = Boolean(refImages.lead1 || refImages.lead2 || refImages.loc);
       const banner = document.getElementById("ref-mode-banner");
-      document.getElementById("genre-wrap").classList.toggle("dimmed", hasAny);
-      document.getElementById("customGenreWrap").classList.toggle("dimmed", hasAny);
-      document.getElementById("mood-wrap").classList.toggle("dimmed", hasAny);
+      // Dropdown genre tetap BISA diubah meskipun Mode Foto Asli aktif agar alur cerita tidak terpaku pada satu genre
       document.getElementById("lead1-text-wrap").classList.toggle("dimmed", Boolean(refImages.lead1));
       document.getElementById("lead2-text-wrap").classList.toggle("dimmed", Boolean(refImages.lead2));
       document.getElementById("loc-text-wrap").classList.toggle("dimmed", Boolean(refImages.loc));
@@ -897,7 +979,7 @@
           refImages.lead2 ? "Pemeran Utama 2" : "",
           refImages.loc ? "Lokasi" : ""
         ].filter(Boolean).join(", ");
-        banner.textContent = `✅ Mode Foto Asli Aktif (${list}): tampilan pemeran/lokasi murni mengikuti foto referensi yang diunggah.`;
+        banner.textContent = `✅ Mode Foto Asli Aktif (${list}): wajah & lokasi murni mengikuti foto referensi, sementara Genre tetap bebas Anda pilih untuk arah cerita.`;
         banner.style.display = "block";
       } else {
         banner.style.display = "none";
@@ -983,11 +1065,11 @@
           <div class="grid-4">
             <div>
               <label>Nama</label>
-              <input type="text" value="${escapeHtml(c.name)}" placeholder="Mis: Pengawal Jin" oninput="updateSupportingField(${c.id}, 'name', this.value)" />
+              <input type="text" value="${escapeHtml(c.name)}" placeholder="Mis: Jilong" oninput="updateSupportingField(${c.id}, 'name', this.value)" />
             </div>
             <div>
               <label>Peran</label>
-              <input type="text" value="${escapeHtml(c.role)}" placeholder="Mis: Pengawal / Sahabat" oninput="updateSupportingField(${c.id}, 'role', this.value)" />
+              <input type="text" value="${escapeHtml(c.role)}" placeholder="Mis: Mertua / Sekretaris" oninput="updateSupportingField(${c.id}, 'role', this.value)" />
             </div>
             <div>
               <label>Gender</label>
@@ -999,7 +1081,7 @@
             </div>
             <div>
               <label>Kostum Tetap</label>
-              <input type="text" value="${escapeHtml(c.outfit)}" placeholder="Mis: baju prajurit gelap" oninput="updateSupportingField(${c.id}, 'outfit', this.value)" />
+              <input type="text" value="${escapeHtml(c.outfit)}" placeholder="Mis: jas rapi / hanfu tua" oninput="updateSupportingField(${c.id}, 'outfit', this.value)" />
             </div>
           </div>
         </div>
@@ -1090,6 +1172,7 @@
       const totalEp = parseInt(document.getElementById("totalEpisodes").value, 10);
       const bigIdea = document.getElementById("bigIdea").value.trim();
       const style = getActiveStyle();
+      const selectedGenreKey = document.getElementById("genre").value;
       const cast = getCastSummary();
 
       if (!apiKey) {
@@ -1100,12 +1183,13 @@
 
       const btn = document.getElementById("btnAutoSeries");
       btn.disabled = true;
-      setAiStatus(`Merancang judul, genre & kerangka Episode 1–${totalEp} (Tamat)...`, "loading");
+      setAiStatus(`Merancang judul & kerangka Episode 1–${totalEp} sesuai genre "${style.label}"...`, "loading");
 
       const prompt = `Kamu adalah showrunner/penulis skenario film & series profesional.
 Buatkan kerangka cerita berseri lengkap dari Episode 1 sampai Episode ${totalEp} (Tamat) yang saling menyambung ketat.
-Ide awal pengguna: "${bigIdea || "Bebas, rekomendasikan ide drama berseri yang paling menarik dan emosional"}"
-Preferensi genre saat ini: ${document.getElementById("genre").value} (${style.label}).
+Genre WAJIB: ${style.label} (key: ${selectedGenreKey}).
+Aturan Dunia Cerita (SANGAT PENTING): ${style.rule}
+Ide awal pengguna: "${bigIdea || `Buatkan cerita ${style.label} yang segar, emosional, dan menarik`}"
 Pemeran yang sudah diisi (jika ada):
 - Utama 1: ${cast.l1.name || "tentukan"} (${cast.l1.gender.id})
 - Utama 2: ${cast.l2.name || "tentukan"} (${cast.l2.gender.id})
@@ -1113,9 +1197,8 @@ Pemeran yang sudah diisi (jika ada):
 
 WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing comma:
 {
-  "series_title": "Judul Series menarik",
-  "recommended_genre": "salah satu key persis dari: wuxia, korea, india, indonesia, silat, donghua, komedi, kartun, gulat, pesantren, modern, tv, profesi",
-  "main_location": "lokasi utama cerita dalam bahasa Indonesia",
+  "series_title": "Judul Series menarik sesuai genre",
+  "main_location": "lokasi utama cerita sesuai genre dalam bahasa Indonesia",
   "episodes": [
     {
       "ep": 1,
@@ -1145,10 +1228,6 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
         if (!parsed.episodes || !Array.isArray(parsed.episodes)) throw new Error("Format daftar episode AI tidak lengkap.");
 
         if (parsed.series_title) document.getElementById("seriesTitle").value = parsed.series_title;
-        if (parsed.recommended_genre && GENRE_STYLES[parsed.recommended_genre] && !refImages.lead1 && !refImages.lead2 && !refImages.loc) {
-          document.getElementById("genre").value = parsed.recommended_genre;
-          toggleCustomGenre();
-        }
         if (parsed.main_location && !refImages.loc) {
           document.getElementById("location").value = parsed.main_location;
         }
@@ -1163,7 +1242,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
 
         useEpisodeFromPlan(0);
         saveToBrowser(false);
-        setAiStatus(`Rekomendasi "${parsed.series_title || "Series"}" (Episode 1–${episodePlan.length}) siap & otomatis tersimpan!`, "ok");
+        setAiStatus(`Rekomendasi "${parsed.series_title || "Series"}" (${style.label}, Episode 1–${episodePlan.length}) siap!`, "ok");
       } catch (err) {
         setAiStatus("Gagal merancang series: " + err.message, "error");
       } finally {
@@ -1194,35 +1273,35 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
     }
 
     function loadExample() {
-      document.getElementById("seriesTitle").value = "Pedang Awan Berkalis";
+      document.getElementById("seriesTitle").value = "Janji di Atas Kontrak CEO";
       document.getElementById("episodeNum").value = "1";
-      document.getElementById("genre").value = "wuxia";
+      document.getElementById("genre").value = "ceo";
       toggleCustomGenre();
-      document.getElementById("location").value = "halaman istana kuno di atas awan berkabut";
-      document.getElementById("l1Name").value = "Mei Lin (pendekar utama)";
+      document.getElementById("location").value = "ruang kantor mewah di lantai 30 gedung pencakar langit";
+      document.getElementById("l1Name").value = "Mau Lan (asisten pribadi)";
       document.getElementById("l1Gender").value = "wanita";
       document.getElementById("l1OutfitPreset").value = "";
       document.getElementById("l1Outfit").readOnly = false;
-      document.getElementById("l1Outfit").value = "hanfu putih-merah bersulam emas";
-      document.getElementById("l2Name").value = "Pangeran Wei (rival utama)";
+      document.getElementById("l1Outfit").value = "blazer krem modern dan rok kerja rapi";
+      document.getElementById("l2Name").value = "Alan (CEO muda)";
       document.getElementById("l2Gender").value = "pria";
       document.getElementById("l2OutfitPreset").value = "";
       document.getElementById("l2Outfit").readOnly = false;
-      document.getElementById("l2Outfit").value = "jubah hitam-perak bertali emas";
+      document.getElementById("l2Outfit").value = "setelan jas hitam mewah dan dasi perak";
       supportingCast = [];
-      addSupportingCast(false, { name: "Pengawal Lin", role: "pengawal setia", gender: "pria", outfit: "baju zirah gelap sederhana" });
+      addSupportingCast(false, { name: "Jilong", role: "mertua / pemilik perusahaan", gender: "pria", outfit: "jas abu-abu klasik" });
       document.getElementById("scenes").value = [
-        "Mei Lin berdiri tenang di halaman istana berkabut sambil memegang pedang pusaka.",
-        "Pangeran Wei melangkah mendekat dan menatap Mei Lin dengan penuh ketegangan.",
-        "Pengawal Lin berlari masuk membawa gulungan surat pengkhianatan yang mengejutkan mereka berdua."
+        "Alan duduk di balik meja kerjanya sambil menatap kontrak pernikahan di depannya.",
+        "Mau Lan masuk membawa berkas penting lalu terkejut saat Alan menyerahkan surat perjanjian itu.",
+        "Jilong membuka pintu ruang kantor dengan ekspresi tegas melihat mereka berdua berdebat."
       ].join("\n");
       document.getElementById("dialogues").value = [
-        "Aku tahu malam ini bukan pertemuan biasa.",
-        "Kalau kau sudah tahu, kenapa masih kembali ke istana ini?",
-        "Tuan, ada pesan darurat dari perbatasan utara!"
+        "Kalau kamu menandatangani ini, keluargamu tidak akan kehilangan rumah.",
+        "Kenapa harus aku? Bukankah masih banyak wanita di luar sana?",
+        "Alan, rapat dewan direksi dimulai lima menit lagi!"
       ].join("\n");
       scheduleAutoSave();
-      showToast("Contoh Dracin 2 Utama + 1 Pembantu dimuat!");
+      showToast("Contoh CEO Modern dimuat!");
     }
 
     function clearAll() {
@@ -1318,7 +1397,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       const sceneLines = document.getElementById("scenes").value.split("\n").map(s => s.trim()).filter(Boolean);
       const dialogLines = document.getElementById("dialogues").value.split("\n").map(s => s.trim());
       if (sceneLines.length === 0) {
-        alert("Isi minimal 1 adegan dulu, klik 'Muat Contoh Dracin', atau gunakan Sutradara AI di atas.");
+        alert("Isi minimal 1 adegan dulu, klik 'Muat Contoh CEO Modern', atau gunakan Sutradara AI di atas.");
         return;
       }
 
@@ -1379,16 +1458,18 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
 
       const btn = document.getElementById("btnAiGenerate");
       btn.disabled = true;
-      setAiStatus(`Sutradara AI sedang menyusun Episode ${ep} (${sceneCount} adegan berseri)...`, "loading");
+      setAiStatus(`Sutradara AI sedang menyusun Episode ${ep} (${sceneCount} adegan, genre ${style.label})...`, "loading");
 
       const castInfo = `
 - Pemeran Utama 1: ${refImages.lead1 ? "lihat foto referensi 1" : (cast.l1.name || "tentukan 1 karakter utama")} (${cast.l1.gender.id}), kostum: ${refImages.lead1 ? "sesuai foto" : (cast.l1.outfit || "tetap")}.
 - Pemeran Utama 2: ${refImages.lead2 ? "lihat foto referensi 2" : (cast.l2.name || "opsional / tentukan jika ada")} (${cast.l2.gender.id}), kostum: ${refImages.lead2 ? "sesuai foto" : (cast.l2.outfit || "tetap")}.
 - Pemain Pembantu: ${cast.support.length > 0 ? cast.support.map(c => `${c.name} (${c.role}, ${c.outfit})`).join(", ") : "tidak ada / tambahkan figuran singkat bila perlu"}.`;
 
-      const sys = `Kamu adalah sutradara film & series profesional (Dracin/Drakor/Drama).
+      const sys = `Kamu adalah sutradara film & series profesional.
 Pecah sinopsis berikut menjadi tepat ${sceneCount} adegan BERURUTAN yang membentuk alur episode utuh (pembukaan -> konflik -> puncak/cliffhanger) untuk "${title}" Episode ${ep}.
-${hasRef ? "PENTING: Pengguna melampirkan FOTO REFERENSI. Ikuti 100% wujud asli pemeran & lokasi dari foto. Jangan ubah jadi genre lain." : `Genre: ${style.label}. Lokasi utama: ${loc}.`}
+Genre WAJIB: ${style.label}.
+Aturan Dunia Cerita (WAJIB DIPATUHI): ${style.rule}
+${hasRef ? "PENTING: Pengguna melampirkan FOTO REFERENSI. Ikuti wujud asli pemeran & lokasi dari foto." : `Lokasi utama: ${loc}.`}
 Daftar Pemeran:${castInfo}
 Dialog bahasa Indonesia alami dan singkat (12–18 kata agar pas ${duration}).
 WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing comma:
@@ -1445,7 +1526,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
 
         renderResults(items, title, ep, ratio, duration, hasRef);
         saveToBrowser(false);
-        setAiStatus(`Berhasil menyutradarai ${items.length} adegan berseri untuk "${title}" Episode ${ep}!`, "ok");
+        setAiStatus(`Berhasil menyutradarai ${items.length} adegan (${style.label}) untuk "${title}" Episode ${ep}!`, "ok");
       } catch (err) {
         setAiStatus("Gagal: " + err.message, "error");
       } finally {
