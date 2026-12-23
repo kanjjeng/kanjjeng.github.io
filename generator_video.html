@@ -124,6 +124,11 @@
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .cast-block.highlight-new {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 2px #22c55e66;
     }
     .ep-plan-box {
       background: #0b1329;
@@ -527,7 +532,7 @@
     <div class="card card-cast">
       <h2>
         <span>👥 2. Pemeran Film (2 Pemeran Utama + Pemain Pembantu)</span>
-        <button type="button" class="btn-amber btn-sm" onclick="addSupportingCast()">+ Tambah Pemain Pembantu</button>
+        <button type="button" class="btn-amber btn-sm" id="btnAddSupportTop" onclick="addSupportingCast(true)">+ Tambah Pemain Pembantu</button>
       </h2>
 
       <!-- Pemeran Utama 1 -->
@@ -602,7 +607,10 @@
 
       <!-- Daftar Pemain Pembantu -->
       <div id="supportingCastList"></div>
-      <div class="hint">Klik <strong>+ Tambah Pemain Pembantu</strong> di kanan atas bagian ini jika cerita membutuhkan ayah, sahabat, pengawal, guru, antagonis tambahan, atau warga.</div>
+      <div class="btn-row" style="margin-top:6px;">
+        <button type="button" class="btn-amber btn-sm" onclick="addSupportingCast(true)">+ Tambah Pemain Pembantu</button>
+      </div>
+      <div class="hint">Klik <strong>+ Tambah Pemain Pembantu</strong> jika cerita membutuhkan ayah, sahabat, pengawal, guru, antagonis tambahan, atau warga.</div>
     </div>
 
     <!-- 3. Mode Manual Adegan & Dialog -->
@@ -920,7 +928,11 @@
       updateRefUiState();
     }
 
-    function addSupportingCast(preset = {}) {
+    function addSupportingCast(shouldScroll = false, preset = {}) {
+      if (typeof shouldScroll === "object" && shouldScroll !== null) {
+        preset = shouldScroll;
+        shouldScroll = false;
+      }
       supportingCounter++;
       const id = supportingCounter;
       supportingCast.push({
@@ -932,6 +944,18 @@
       });
       renderSupportingCast();
       scheduleAutoSave();
+
+      if (shouldScroll) {
+        const el = document.getElementById(`support-card-${id}`);
+        if (el) {
+          el.classList.add("highlight-new");
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          const nameInput = el.querySelector("input");
+          if (nameInput) nameInput.focus({ preventScroll: true });
+          setTimeout(() => el.classList.remove("highlight-new"), 1800);
+        }
+        showToast(`Pemain Pembantu #${supportingCast.length} ditambahkan!`);
+      }
     }
 
     function removeSupportingCast(id) {
@@ -951,7 +975,7 @@
     function renderSupportingCast() {
       const wrap = document.getElementById("supportingCastList");
       wrap.innerHTML = supportingCast.map((c, idx) => `
-        <div class="cast-block">
+        <div class="cast-block" id="support-card-${c.id}">
           <div class="cast-title">
             <span>🎭 Pemain Pembantu #${idx + 1}</span>
             <button type="button" class="btn-danger btn-sm" onclick="removeSupportingCast(${c.id})">Hapus</button>
@@ -1186,7 +1210,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       document.getElementById("l2Outfit").readOnly = false;
       document.getElementById("l2Outfit").value = "jubah hitam-perak bertali emas";
       supportingCast = [];
-      addSupportingCast({ name: "Pengawal Lin", role: "pengawal setia", gender: "pria", outfit: "baju zirah gelap sederhana" });
+      addSupportingCast(false, { name: "Pengawal Lin", role: "pengawal setia", gender: "pria", outfit: "baju zirah gelap sederhana" });
       document.getElementById("scenes").value = [
         "Mei Lin berdiri tenang di halaman istana berkabut sambil memegang pedang pusaka.",
         "Pangeran Wei melangkah mendekat dan menatap Mei Lin dengan penuh ketegangan.",
