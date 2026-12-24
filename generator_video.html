@@ -286,7 +286,6 @@
     }
     .badge-amber { background: #f59e0b22; color: #fcd34d; border-color: #f59e0b55; }
     .badge-green { background: #22c55e22; color: #86efac; border-color: #22c55e55; }
-    .badge-red { background: #ef444422; color: #fca5a5; border-color: #ef444455; }
     .prompt-box {
       background: #020617;
       border: 1px solid #1e293b;
@@ -341,8 +340,8 @@
     </div>
 
     <header>
-      <h1>🎬 Studio Film &amp; Series AI — Full Emosi &amp; Multi-Pemeran</h1>
-      <p>Dilengkapi <strong>3 Pemeran Utama (2 Baik + 1 Penjahat/Antagonis dengan Foto Referensi)</strong>, <strong>Akting Full Emosional &amp; Figuran Reaktif</strong>, <strong>Kunci Moodboard</strong>, <strong>Auto-Series Ep 1–12</strong>, &amp; <strong>Pengunci Dialog / Eye-line</strong>.</p>
+      <h1>🎬 Studio Film &amp; Series AI — Full Emosi &amp; Aman Filter</h1>
+      <p>Dilengkapi <strong>3 Pemeran Utama (2 Baik + 1 Antagonis dengan Foto Referensi)</strong>, <strong>Akting Full Emosional Aman Filter Google Flow</strong>, <strong>Kunci Moodboard</strong>, <strong>Auto-Series Ep 1–12</strong>, &amp; <strong>Pengunci Dialog / Eye-line</strong>.</p>
     </header>
 
     <!-- Simpan & Lanjutkan Proyek Series -->
@@ -364,7 +363,7 @@
 
     <!-- 0. Pengaturan AI & Episode -->
     <div class="card card-ai">
-      <h2>✨ Sutradara AI (Full Emosi, Konflik Tajam &amp; Auto-Series)</h2>
+      <h2>✨ Sutradara AI (Full Emosi, Konflik Tajam &amp; Aman Filter)</h2>
       <div class="grid-3">
         <div>
           <label for="apiKey">Gemini API Key (Google AI Studio)</label>
@@ -385,7 +384,7 @@
         <div>
           <label for="emotionLevel">🔥 Tingkat Emosi &amp; Akting</label>
           <select id="emotionLevel">
-            <option value="extreme" selected>Full Emosional &amp; Ekstrem (Tegang, Jahat Full, Tangis/Luka)</option>
+            <option value="extreme" selected>Full Emosional &amp; Tegang (Aman Filter Google Flow)</option>
             <option value="high">Tinggi / Dramatis (Konflik Tajam &amp; Ekspresif)</option>
             <option value="natural">Natural / Hangat (Romantis &amp; Keluarga)</option>
           </select>
@@ -398,7 +397,7 @@
         <div class="grid-3">
           <div style="grid-column: span 2;">
             <label for="bigIdea">Ide Besar Cerita (Opsional — kosongkan agar AI rekomendasikan sendiri)</label>
-            <input id="bigIdea" type="text" placeholder="Contoh: Istri sah difitnah dan dianiaya penjahat utama lalu bangkit membalas" />
+            <input id="bigIdea" type="text" placeholder="Contoh: Istri sah difitnah antagonis arogan di kantor lalu bangkit membuktikan kebenaran" />
           </div>
           <div>
             <label for="totalEpisodes">Total Episode</label>
@@ -416,7 +415,7 @@
             ✨ Rekomendasi Judul, Genre &amp; Alur Ep 1–Tamat (AI)
           </button>
         </div>
-        <div class="hint">AI otomatis memaksimalkan <strong>ekspresi wajah, emosi penjahat, penderitaan korban, dan reaksi figuran</strong> serta mengunci <strong>pembicara &amp; arah pandang</strong>.</div>
+        <div class="hint">AI otomatis memaksimalkan <strong>ekspresi wajah, tensi konflik, dan reaksi figuran</strong> menggunakan bahasa sinematik yang aman dari blokir <em>harmful content</em>.</div>
 
         <div id="epPlanBox" class="ep-plan-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -538,7 +537,7 @@
             <label for="moodboardPreset">Preset Moodboard Cepat</label>
             <select id="moodboardPreset" onchange="applyMoodboardPreset()">
               <option value="">-- Ketik Manual / Bebas --</option>
-              <option value="raw high-tension short drama cinematography, handheld camera urgency, shallow depth of field, cool natural daylight, intense micro-expressions, sweat and tears realism, crisp skin texture, Stardust/ReelShort vertical drama look">Drama Pendek Intens (Ala Stardust/ReelShort — Tegang &amp; Realistis)</option>
+              <option value="high-tension short drama cinematography, handheld camera urgency, shallow depth of field, cool natural daylight, intense micro-expressions, glistening tears realism, crisp skin texture, vertical drama look">Drama Pendek Intens (Tegang &amp; Realistis)</option>
               <option value="warm luxury color grading, soft golden highlights, shallow depth of field, 35mm anamorphic lens, glossy modern drama look">CEO Mewah (Hangat &amp; Tajam)</option>
               <option value="dreamy pastel color palette, soft diffused backlight, gentle bokeh, 50mm lens, romantic K-drama film grain">Drakor Romantis (Lembut &amp; Bokeh)</option>
               <option value="cool slate blue shadows, high contrast corporate tones, crisp reflections, dramatic thriller atmosphere">Tegang &amp; Konflik Bisnis (Gelap/Dingin)</option>
@@ -548,7 +547,7 @@
           </div>
           <div>
             <label for="moodboardLock">Detail Moodboard (Otomatis dikunci di setiap prompt)</label>
-            <input id="moodboardLock" type="text" placeholder="Mis: raw high-tension short drama cinematography, handheld urgency..." />
+            <input id="moodboardLock" type="text" placeholder="Mis: high-tension short drama cinematography, handheld urgency..." />
           </div>
         </div>
         <div class="check-row" style="margin-top:6px;">
@@ -571,7 +570,7 @@
       <div class="check-row">
         <input type="checkbox" id="lockFace" checked />
         <label for="lockFace" style="margin:0; font-weight:500; cursor:pointer;">
-          Aktifkan Pengunci Kontinuitas Film (wajah, tubuh, kostum, luka/ekspresi, dan lokasi dijaga sama di semua adegan)
+          Aktifkan Pengunci Kontinuitas Film (wajah, tubuh, kostum, ekspresi, dan lokasi dijaga sama di semua adegan)
         </label>
       </div>
       <div class="mode-info" id="ref-mode-banner"></div>
@@ -584,14 +583,14 @@
         <button type="button" class="btn-amber btn-sm" id="btnAddSupportTop" onclick="addSupportingCast(true)">+ Tambah Pemain Pembantu / Figuran</button>
       </h2>
 
-      <!-- Pemeran Utama 1 (Baik / Korban) -->
+      <!-- Pemeran Utama 1 -->
       <div class="cast-block">
         <div class="cast-title lead">
           <span>⭐ Pemeran Utama 1 (Main Lead 1)</span>
           <select id="l1RoleType" style="width:auto; padding:4px 8px; font-size:0.78rem;">
             <option value="good_lead" selected>😊 Karakter Baik / Protagonis</option>
-            <option value="victim_lead">😢 Karakter Baik / Korban Teraniaya</option>
-            <option value="villain_lead">😈 Penjahat / Antagonis Utama</option>
+            <option value="victim_lead">😢 Karakter Baik / Tertekan</option>
+            <option value="villain_lead">😈 Antagonis Dingin / Arogan</option>
           </select>
         </div>
         <div class="grid-3" id="lead1-text-wrap">
@@ -626,14 +625,14 @@
         </div>
       </div>
 
-      <!-- Pemeran Utama 2 (Baik / Pelindung) -->
+      <!-- Pemeran Utama 2 -->
       <div class="cast-block">
         <div class="cast-title lead">
           <span>⭐ Pemeran Utama 2 (Main Lead 2 / Pelindung / Pasangan)</span>
           <select id="l2RoleType" style="width:auto; padding:4px 8px; font-size:0.78rem;">
             <option value="good_lead" selected>😊 Karakter Baik / Pelindung</option>
-            <option value="victim_lead">😢 Karakter Baik / Korban</option>
-            <option value="villain_lead">😈 Penjahat / Antagonis</option>
+            <option value="victim_lead">😢 Karakter Baik / Tertekan</option>
+            <option value="villain_lead">😈 Antagonis Dingin / Arogan</option>
           </select>
         </div>
         <div class="grid-3" id="lead2-text-wrap">
@@ -668,20 +667,20 @@
         </div>
       </div>
 
-      <!-- Pemeran Utama 3 (PENJAHAT / ANTAGONIS UTAMA) -->
+      <!-- Pemeran Utama 3 (ANTAGONIS UTAMA) -->
       <div class="cast-block villain">
         <div class="cast-title villain-title">
           <span>😈 Pemeran Utama 3 (Main Lead 3 / Antagonis Utama)</span>
           <select id="l3RoleType" style="width:auto; padding:4px 8px; font-size:0.78rem; border-color:#ef444466;">
-            <option value="villain_lead" selected>😈 Penjahat Kejam / Antagonis Full</option>
+            <option value="villain_lead" selected>😈 Antagonis Dingin / Arogan</option>
             <option value="good_lead">😊 Karakter Baik / Protagonis</option>
-            <option value="victim_lead">😢 Karakter Baik / Korban</option>
+            <option value="victim_lead">😢 Karakter Baik / Tertekan</option>
           </select>
         </div>
         <div class="grid-3" id="lead3-text-wrap">
           <div>
             <label for="l3Name">Nama &amp; Peran</label>
-            <input id="l3Name" type="text" placeholder="Contoh: Pak Kuroda (Antagonis Kejam)" />
+            <input id="l3Name" type="text" placeholder="Contoh: Pak Kuroda (Antagonis Arogan)" />
           </div>
           <div>
             <label for="l3Gender">Jenis Kelamin</label>
@@ -701,7 +700,7 @@
           </div>
         </div>
         <div style="margin-top:8px;">
-          <label for="refLead3">Upload Foto / Sheet Pemeran Utama 3 / Penjahat (Opsional)</label>
+          <label for="refLead3">Upload Foto / Sheet Pemeran Utama 3 / Antagonis (Opsional)</label>
           <input id="refLead3" type="file" accept="image/*" onchange="handleRefUpload('lead3', this)" />
           <div class="ref-preview-wrap" id="prev-wrap-lead3">
             <img id="prev-img-lead3" alt="Preview Pemeran Utama 3" />
@@ -731,7 +730,7 @@
       </div>
       <div class="btn-row">
         <button class="btn-primary" onclick="generateManualSeries()">⚡ Buat Prompt Series Manual</button>
-        <button class="btn-outline" onclick="loadExample()">✨ Muat Contoh Full Emosi (3 Utama + Satpam)</button>
+        <button class="btn-outline" onclick="loadExample()">✨ Muat Contoh Full Emosi (Aman Filter)</button>
         <button class="btn-outline" onclick="clearAll()">🗑️ Kosongkan</button>
       </div>
     </div>
@@ -746,7 +745,7 @@
     </div>
 
     <footer>
-      Tips Google Flow AI: Jika menggunakan 3 Pemeran Utama + 1 Lokasi, pastikan unggah semua foto referensi yang sesuai urutan (Foto 1 = Utama 1, Foto 2 = Utama 2, Foto 3 = Utama 3/Penjahat).
+      Tips Google Flow AI: Hindari kata kekerasan grafis (<em>blood, bruise, slap, abuse</em>) agar tidak terblokir. Aplikasi ini otomatis menerjemahkan ketegangan menjadi akting sinematik dan ekspresi wajah tajam yang aman filter.
     </footer>
   </div>
 
@@ -770,18 +769,18 @@
 
     const ROLE_TYPE_MAP = {
       good_lead: { en: "good protagonist (sincere, protective, emotionally expressive)", id: "Baik / Protagonis" },
-      victim_lead: { en: "innocent victim protagonist (fierce dignity despite suffering, tearful/injured realism when mistreated)", id: "Baik / Korban" },
-      villain_lead: { en: "ruthless main villain/antagonist (cold-hearted, cruel smirks, menacing glare, full intimidation)", id: "Penjahat / Antagonis Full" }
+      victim_lead: { en: "emotionally distressed protagonist (fierce dignity despite intense pressure, tearful shocked expression)", id: "Baik / Tertekan" },
+      villain_lead: { en: "cold arrogant main antagonist (smug smirks, stern intimidating glare, commanding hostile presence)", id: "Antagonis Dingin / Arogan" }
     };
 
     const EMOTION_LEVEL_MAP = {
       extreme: {
-        label: "Full Emosional & Ekstrem",
-        rule: "WAJIB full akting ekstrem ala drama pendek viral (Stardust/ReelShort). Tulis detail ekspresi mikro wajah yang tajam di 'action_en' (mis: trembling lips, bulging furious eyes, tears brimming, jaw clenched, veins tensed, stumbling backward in pain, bruising/redness or faint blood at corner of lip ONLY if the scene involves physical mistreatment). Karakter penjahat WAJIB terlihat 100% kejam, dingin, dan mengintimidasi; korban terlihat benar-benar tersakiti namun tetap bermartabat; figuran/satpam harus berakting agresif menahan atau terkejut panik (bukan berdiri kaku)."
+        label: "Full Emosional & Tegang (Aman Filter)",
+        rule: "WAJIB full akting emosional ala drama pendek viral (Stardust/ReelShort). Tulis detail ekspresi mikro wajah yang tajam di 'action_en' (mis: trembling lips, glistening tears, clenched jaw, shocked wide eyes, disheveled hair, sharp smug smirk, tense confrontation posture, holding cheek in disbelief). Karakter antagonis tampil sangat dingin, arogan, dan mengintimidasi; protagonis tampil terluka secara emosional namun bermartabat; figuran/satpam berakting tegas dan panik. DILARANG menggunakan kata kekerasan grafis seperti blood, bleeding, abuse, bruise, torture, slap, hit, violently agar tidak diblokir filter Google Flow AI."
       },
       high: {
         label: "Tinggi / Dramatis",
-        rule: "Tampilkan emosi tinggi dan ekspresif di wajah, sorot mata, dan bahasa tubuh. Penjahat tampil tegas dan mengancam, pemeran baik tampil penuh semangat dan emosi tajam, figuran ikut bereaksi aktif."
+        rule: "Tampilkan emosi tinggi dan ekspresif di wajah, sorot mata, dan bahasa tubuh. Antagonis tampil tegas dan mengancam, pemeran baik tampil penuh semangat dan emosi tajam, figuran ikut bereaksi aktif. Hindari kata kekerasan grafis."
       },
       natural: {
         label: "Natural / Hangat",
@@ -906,16 +905,27 @@
       "scenes", "dialogues"
     ];
 
-    const TENSE_ACTION_REGEX = /(paksa|seret|tarik|cengkeram|ronta|berontak|melawan|bentrok|serang|dorong|dobrak|tendang|tampar|aniaya|darah|luka|hancur|meledak|terjatuh|panik|lari|kabur|tahan|forceful|grab|drag|yank|slap|abuse|blood|bruise|struggle|resist|fight|attack|burst|kick|smash|explode|shatter|shove)/i;
+    const TENSE_ACTION_REGEX = /(paksa|seret|tarik|cengkeram|ronta|berontak|melawan|bentrok|serang|dorong|dobrak|tendang|tampar|aniaya|darah|luka|hancur|meledak|terjatuh|panik|lari|kabur|tahan|usir|konfrontasi|forceful|grab|drag|yank|slap|abuse|blood|bruise|struggle|resist|fight|attack|burst|kick|smash|explode|shatter|shove|escort|confrontation|distress)/i;
 
     function detectMotionInstruction(text, aiMotionStyle) {
       if (aiMotionStyle && aiMotionStyle.trim()) {
         return aiMotionStyle.trim();
       }
       if (TENSE_ACTION_REGEX.test(text || "")) {
-        return "raw intense fast-paced struggling motion, handheld camera urgency; DO NOT soften physical conflict, DO NOT let go prematurely, full dramatic facial intensity";
+        return "intense dramatic handheld camera movement, urgent tense pacing, sharp emotional micro-expressions, firm physical confrontation";
       }
       return "expressive natural cinematic motion";
+    }
+
+    function sanitizeFilterWords(text) {
+      if (!text) return "";
+      return text
+        .replace(/\b(blood|bleeding|bloody)\b/gi, "disheveled emotional distress")
+        .replace(/\b(bruise|bruises|bruised)\b/gi, "flushed tear-streaked face")
+        .replace(/\b(abuse|torture|mistreatment)\b/gi, "intense emotional pressure")
+        .replace(/\b(slap|slapping|punch|beat|beating|hit)\b/gi, "sharp tense confrontation")
+        .replace(/\b(violently|violent|brutally|brutal|cruel)\b/gi, "cold stern intimidating")
+        .replace(/\b(victim)\b/gi, "distressed protagonist");
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -1130,7 +1140,7 @@
         const list = [
           refImages.lead1 ? "Utama 1" : "",
           refImages.lead2 ? "Utama 2" : "",
-          refImages.lead3 ? "Utama 3 (Penjahat)" : "",
+          refImages.lead3 ? "Utama 3 (Antagonis)" : "",
           refImages.loc ? "Lokasi" : ""
         ].filter(Boolean).join(", ");
         banner.textContent = `✅ Mode Foto Asli Aktif (${list}): wajah & lokasi mengikuti foto referensi, sementara Genre, Emosi Full, & Moodboard tetap terkunci.`;
@@ -1435,7 +1445,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       document.getElementById("emotionLevel").value = "extreme";
       toggleCustomGenre();
       document.getElementById("location").value = "halaman depan gedung perusahaan besar dengan mobil hitam di latar belakang";
-      document.getElementById("moodboardPreset").value = "raw high-tension short drama cinematography, handheld camera urgency, shallow depth of field, cool natural daylight, intense micro-expressions, sweat and tears realism, crisp skin texture, Stardust/ReelShort vertical drama look";
+      document.getElementById("moodboardPreset").value = "high-tension short drama cinematography, handheld camera urgency, shallow depth of field, cool natural daylight, intense micro-expressions, glistening tears realism, crisp skin texture, vertical drama look";
       applyMoodboardPreset();
 
       document.getElementById("l1RoleType").value = "victim_lead";
@@ -1460,19 +1470,19 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       document.getElementById("l3Outfit").value = "jas hitam mewah, kacamata dingin";
 
       supportingCast = [];
-      addSupportingCast(false, { name: "Satpam Berkacamata", role: "satpam tegas yang menahan korban", gender: "pria", outfit: "seragam satpam biru gelap dengan lencana" });
+      addSupportingCast(false, { name: "Satpam Berkacamata", role: "satpam tegas yang mengawal keluar", gender: "pria", outfit: "seragam satpam biru gelap dengan lencana" });
       document.getElementById("scenes").value = [
-        "Pak Kuroda di sisi kanan menatap dingin dan meremehkan; Istri Seiji di sisi kiri tersungkur menahan sakit dengan sudut bibir berdarah tipis namun menatap tajam ke arah Pak Kuroda.",
-        "Asisten Muda langsung berlari memeluk dan menopang tubuh Istri Seiji sambil menatap panik dan marah ke arah Pak Kuroda.",
-        "Satpam Berkacamata melangkah maju menarik paksa lengan Asisten Muda dan Istri Seiji, sementara Istri Seiji tetap menegakkan kepala dengan penuh harga diri."
+        "Pak Kuroda di sisi kanan menatap dingin dan meremehkan dengan senyum tipis; Istri Seiji di sisi kiri menatap tajam penuh harga diri dengan mata berkaca-kaca.",
+        "Asisten Muda langsung melangkah maju menopang bahu Istri Seiji sambil menatap kaget dan tegas ke arah Pak Kuroda.",
+        "Satpam Berkacamata melangkah tegas untuk mengawal mereka keluar dari halaman kantor, sementara Istri Seiji tetap menegakkan kepala dengan berani."
       ].join("\n");
       document.getElementById("dialogues").value = [
         "Istri Seiji: Aku istri Seiji! Beraninya kalian memperlakukanku seperti ini!",
         "Asisten Muda: Pak Kuroda, hentikan! Dia bukan orang yang bisa kalian hinakan!",
-        "Pak Kuroda: Seret mereka keluar sekarang juga!"
+        "Pak Kuroda: Kawal mereka keluar dari gedung ini sekarang juga!"
       ].join("\n");
       scheduleAutoSave();
-      showToast("Contoh Full Emosi (3 Utama + Satpam) dimuat!");
+      showToast("Contoh Full Emosi (Aman Filter) dimuat!");
     }
 
     function clearAll() {
@@ -1622,7 +1632,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
           : "";
         return {
           shot,
-          en: `[Series: ${title} | Ep ${ep} Scene ${i + 1}/${sceneLines.length} | ${ratio} | ${duration}] Camera: ${shot}. ${consistencyEn} Action: ${act}.${dlgEn} ${lockEn}`,
+          en: sanitizeFilterWords(`[Series: ${title} | Ep ${ep} Scene ${i + 1}/${sceneLines.length} | ${ratio} | ${duration}] Camera: ${shot}. ${consistencyEn} Action: ${act}.${dlgEn} ${lockEn}`),
           id: `[${title} | Ep ${ep} Adegan ${i + 1}/${sceneLines.length} | ${shot}]\nAksi: ${act}${parsedDlg.text ? `\nYang bicara: ${parsedDlg.speaker || "Pemeran utama"}\nDialog: "${parsedDlg.text}"` : ""}\nKontinuitas: wajah, kostum, moodboard, lokasi, dan arah pandang saling berhadapan dikunci.`
         };
       });
@@ -1667,7 +1677,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       const castInfo = `
 - Pemeran Utama 1 (${cast.l1.roleType.id}): ${refImages.lead1 ? "lihat foto referensi 1" : (cast.l1.name || "karakter utama 1")} (${cast.l1.gender.id}), kostum: ${refImages.lead1 ? "sesuai foto" : (cast.l1.outfit || "tetap")}.
 - Pemeran Utama 2 (${cast.l2.roleType.id}): ${refImages.lead2 ? "lihat foto referensi 2" : (cast.l2.name || "opsional / tentukan jika ada")} (${cast.l2.gender.id}), kostum: ${refImages.lead2 ? "sesuai foto" : (cast.l2.outfit || "tetap")}.
-- Pemeran Utama 3 / Antagonis (${cast.l3.roleType.id}): ${refImages.lead3 ? "lihat foto referensi 3" : (cast.l3.name || "opsional / penjahat utama")} (${cast.l3.gender.id}), kostum: ${refImages.lead3 ? "sesuai foto" : (cast.l3.outfit || "tetap")}.
+- Pemeran Utama 3 / Antagonis (${cast.l3.roleType.id}): ${refImages.lead3 ? "lihat foto referensi 3" : (cast.l3.name || "opsional / antagonis utama")} (${cast.l3.gender.id}), kostum: ${refImages.lead3 ? "sesuai foto" : (cast.l3.outfit || "tetap")}.
 - Pemain Pembantu / Figuran: ${cast.support.length > 0 ? cast.support.map(c => `${c.name} (${c.role}, ${c.outfit})`).join(", ") : "tambahkan reaksi figuran yang relevan di latar bila perlu"}.`;
 
       const sys = `Kamu adalah sutradara drama pendek viral (sekelas Stardust TV / ReelShort).
@@ -1678,14 +1688,11 @@ Tingkat Emosi & Akting WAJIB (${emo.label}): ${emo.rule}
 ${hasRef ? "PENTING: Pengguna melampirkan FOTO REFERENSI. Ikuti wujud asli pemeran & lokasi dari foto." : `Lokasi utama: ${loc}.`}
 Daftar Pemeran:${castInfo}
 Dialog bahasa Indonesia alami, tajam, emosional, dan singkat (10–18 kata agar pas ${duration}).
-ATURAN PENTING DIALOG, ARAH PANDANG (EYE-LINE), FIGURAN & AKSI FISIK:
+ATURAN PENTING DIALOG, ARAH PANDANG (EYE-LINE), FIGURAN & KEAMANAN FILTER:
 1. WAJIB tentukan dengan TEPAT siapa SATU karakter yang berbicara di kolom "speaker".
-2. Jika adegan berisi penganiayaan, tamparan, tarikan paksa, menyeret, mencengkeram, perlawanan, atau kepanikan:
-  - Gunakan tipe kamera "Intense handheld medium shot" atau "Dynamic side-angle medium shot (3/4 view)".
-  - Jelaskan di "action_en" agar aksi fisik/cengkeraman & ekspresi wajah intens berlangsung sampai akhir klip (DO NOT soften, DO NOT walk calmly).
-  - Isi "motion_style" dengan "raw intense fast-paced struggling motion, handheld camera urgency".
+2. DILARANG menggunakan kata kekerasan grafis berbahasa Inggris seperti: blood, bleeding, bruise, abuse, torture, mistreatment, slap, hit, violently, brutal, cruel. Ganti dengan tensi dramatis, konfrontasi, tatapan tajam, ekspresi terkejut, mata berkaca-kaca, dan posisi bertahan.
 3. WAJIB kunci arah pandang (eye-line) dan posisi kiri-kanan (spatial blocking) agar karakter SALING BERHADAPAN dan TIDAK melihat ke kamera (NO ONE looks at the camera, DO NOT line up facing forward).
-4. Berikan arahan akting reaktif untuk figuran/pemain pembantu (mis: satpam mencengkeram paksa dengan wajah tegas dingin, atau orang di sekitar terkejut panik).
+4. Berikan arahan akting reaktif untuk figuran/pemain pembantu (mis: satpam mengawal tegas dengan wajah dingin, atau orang di sekitar terkejut panik).
 WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing comma:
 {
   "scenes": [
@@ -1693,8 +1700,8 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       "shot": "tipe kamera singkat Inggris",
       "cast_in_scene": "nama pemeran yang muncul di adegan ini",
       "action_id": "arahan akting emosional, posisi kiri-kanan, arah pandang & reaksi figuran dalam bahasa Indonesia",
-      "action_en": "concise English description of exact left-right spatial blocking, eye-line facing each other (NO ONE looks at the camera), intense micro-expressions, villain cruelty/victim dignity/extra reaction, physical continuity until end of clip",
-      "motion_style": "expressive natural cinematic motion ATAU raw intense fast-paced struggling motion, handheld camera urgency",
+      "action_en": "concise English description of exact left-right spatial blocking, eye-line facing each other (NO ONE looks at the camera), intense micro-expressions, antagonist arrogance/protagonist dignity/extra reaction, completely safe from violence filter",
+      "motion_style": "expressive natural cinematic motion ATAU intense dramatic handheld camera movement, urgent tense pacing",
       "speaker": "nama SATU karakter yang mengucapkan dialog ini (kosongkan jika tanpa dialog)",
       "dialogue_id": "dialog singkat bahasa Indonesia (kosongkan jika tanpa dialog)"
     }
@@ -1750,7 +1757,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
             : "";
           return {
             shot,
-            en: `[Series: ${title} | Ep ${ep} Scene ${i + 1}/${parsed.scenes.length} | ${ratio} | ${duration}] Camera: ${shot}. ${consistencyEn} Active cast: ${s.cast_in_scene || "main cast"}. Action & blocking: ${s.action_en || s.action_id}.${dlgEn} ${lockEn}`,
+            en: sanitizeFilterWords(`[Series: ${title} | Ep ${ep} Scene ${i + 1}/${parsed.scenes.length} | ${ratio} | ${duration}] Camera: ${shot}. ${consistencyEn} Active cast: ${s.cast_in_scene || "main cast"}. Action & blocking: ${s.action_en || s.action_id}.${dlgEn} ${lockEn}`),
             id: `[${title} | Ep ${ep} Adegan ${i + 1}/${parsed.scenes.length} | ${shot}]\nPemeran di adegan: ${s.cast_in_scene || "pemeran utama"}\nAksi & akting: ${s.action_id}${dlg ? `\nYang bicara: ${speaker || "Pemeran utama"}\nDialog: "${dlg}"` : ""}`
           };
         });
