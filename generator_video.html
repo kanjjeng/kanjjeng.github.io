@@ -334,7 +334,7 @@
 
     <header>
       <h1>🎬 Studio Film &amp; Series AI Profesional</h1>
-      <p>Rancang <strong>Film / Dracin / Drakor / CEO Modern / Klasik</strong> lengkap dengan <strong>Auto-Series Ep 1–12</strong>, <strong>Simpan &amp; Lanjutkan Proyek</strong>, <strong>2 Pemeran Utama</strong>, <strong>Pemain Pembantu</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
+      <p>Rancang <strong>Film / Dracin / Drakor / CEO Modern / Klasik</strong> lengkap dengan <strong>Auto-Series Ep 1–12</strong>, <strong>Pengunci Pembicara &amp; Aksi Fisik</strong>, <strong>Simpan Proyek</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
     </header>
 
     <!-- Simpan & Lanjutkan Proyek Series -->
@@ -400,7 +400,7 @@
             ✨ Rekomendasi Judul, Genre &amp; Alur Ep 1–Tamat (AI)
           </button>
         </div>
-        <div class="hint">AI sekarang <strong>menyesuaikan konflik dengan Genre</strong> (tidak lagi selalu muncul sekte iblis/aura hitam). Untuk genre CEO/Modern, ceritanya seputar bisnis, warisan, keluarga, atau romansa.</div>
+        <div class="hint">AI sekarang <strong>mengunci siapa yang berbicara</strong> di tiap dialog dan <strong>menyesuaikan intensitas gerakan</strong> (aksi paksa/tarikan tidak dilunakkan jadi jalan santai).</div>
 
         <div id="epPlanBox" class="ep-plan-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -543,7 +543,7 @@
         <div class="grid-3" id="lead1-text-wrap">
           <div>
             <label for="l1Name">Nama &amp; Peran</label>
-            <input id="l1Name" type="text" placeholder="Contoh: Mei Lin (wanita karier / istri)" />
+            <input id="l1Name" type="text" placeholder="Contoh: Mau Lan (wanita karier / istri)" />
           </div>
           <div>
             <label for="l1Gender">Jenis Kelamin</label>
@@ -623,8 +623,8 @@
         <textarea id="scenes" rows="5" placeholder="Tulis 1 adegan per baris (tekan Enter untuk adegan baru), atau gunakan tombol Sutradara AI di atas."></textarea>
       </div>
       <div>
-        <label for="dialogues">Dialog per Adegan (Opsional — sesuaikan urutan baris)</label>
-        <textarea id="dialogues" rows="3" placeholder="Tulis dialog singkat (12–18 kata agar pas 8 detik)."></textarea>
+        <label for="dialogues">Dialog per Adegan (Opsional — format: <code>Nama: Dialog</code> agar pembicara terkunci)</label>
+        <textarea id="dialogues" rows="3" placeholder="Contoh: Mau Lan: Jangan pernah menyerah, Alan!"></textarea>
       </div>
       <div class="btn-row">
         <button class="btn-primary" onclick="generateManualSeries()">⚡ Buat Prompt Series Manual</button>
@@ -778,6 +778,18 @@
       "l1Name", "l1Gender", "l1OutfitPreset", "l1Outfit", "l2Name", "l2Gender", "l2OutfitPreset", "l2Outfit",
       "scenes", "dialogues"
     ];
+
+    const TENSE_ACTION_REGEX = /(paksa|seret|tarik|cengkeram|ronta|berontak|melawan|bentrok|serang|dorong|hancur|meledak|terjatuh|panik|lari|kabur|tahan|forceful|grab|drag|yank|struggle|resist|fight|attack|smash|explode|shatter)/i;
+
+    function detectMotionInstruction(text, aiMotionStyle) {
+      if (aiMotionStyle && aiMotionStyle.trim()) {
+        return aiMotionStyle.trim();
+      }
+      if (TENSE_ACTION_REGEX.test(text || "")) {
+        return "fast tense struggling motion; DO NOT soften physical conflict or let go prematurely, DO NOT walk calmly side by side";
+      }
+      return "smooth natural motion";
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       const savedKey = localStorage.getItem("gemini_video_api_key");
@@ -968,7 +980,6 @@
     function updateRefUiState() {
       const hasAny = Boolean(refImages.lead1 || refImages.lead2 || refImages.loc);
       const banner = document.getElementById("ref-mode-banner");
-      // Dropdown genre tetap BISA diubah meskipun Mode Foto Asli aktif agar alur cerita tidak terpaku pada satu genre
       document.getElementById("lead1-text-wrap").classList.toggle("dimmed", Boolean(refImages.lead1));
       document.getElementById("lead2-text-wrap").classList.toggle("dimmed", Boolean(refImages.lead2));
       document.getElementById("loc-text-wrap").classList.toggle("dimmed", Boolean(refImages.loc));
@@ -1296,9 +1307,9 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
         "Jilong membuka pintu ruang kantor dengan ekspresi tegas melihat mereka berdua berdebat."
       ].join("\n");
       document.getElementById("dialogues").value = [
-        "Kalau kamu menandatangani ini, keluargamu tidak akan kehilangan rumah.",
-        "Kenapa harus aku? Bukankah masih banyak wanita di luar sana?",
-        "Alan, rapat dewan direksi dimulai lima menit lagi!"
+        "Alan: Kalau kamu menandatangani ini, keluargamu tidak akan kehilangan rumah.",
+        "Mau Lan: Kenapa harus aku? Bukankah masih banyak wanita di luar sana?",
+        "Jilong: Alan, rapat dewan direksi dimulai lima menit lagi!"
       ].join("\n");
       scheduleAutoSave();
       showToast("Contoh CEO Modern dimuat!");
@@ -1393,6 +1404,19 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       document.getElementById("resultCard").scrollIntoView({ behavior: "smooth" });
     }
 
+    function parseManualDialogue(rawLine) {
+      const line = (rawLine || "").trim();
+      if (!line) return { speaker: "", text: "" };
+      const idx = line.indexOf(":");
+      if (idx > 0 && idx < 40) {
+        return {
+          speaker: line.slice(0, idx).trim(),
+          text: line.slice(idx + 1).trim()
+        };
+      }
+      return { speaker: "", text: line };
+    }
+
     function generateManualSeries() {
       const sceneLines = document.getElementById("scenes").value.split("\n").map(s => s.trim()).filter(Boolean);
       const dialogLines = document.getElementById("dialogues").value.split("\n").map(s => s.trim());
@@ -1412,15 +1436,23 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       const cast = getCastSummary();
       const loc = document.getElementById("location").value.trim() || "consistent main film location";
       const consistencyEn = buildConsistencyEn(cast, loc, style, moodEn, hasRef);
-      const lockEn = lockFace ? "Maintain strict continuity across scenes: identical faces, body proportions, outfits, and lighting from the previous scene, smooth natural motion." : "";
 
       const items = sceneLines.map((act, i) => {
         const shot = SHOT_TYPES[i % SHOT_TYPES.length];
-        const dlg = dialogLines[i] || "";
+        const parsedDlg = parseManualDialogue(dialogLines[i] || "");
+        const motionEn = detectMotionInstruction(act, "");
+        const lockEn = lockFace
+          ? `Maintain strict continuity across scenes: identical faces, body proportions, outfits, and lighting from the previous scene, ${motionEn}.`
+          : motionEn + ".";
+        const dlgEn = parsedDlg.text
+          ? (parsedDlg.speaker
+              ? ` Spoken dialogue (Indonesian) — ONLY ${parsedDlg.speaker} speaks with visible mouth movement: "${parsedDlg.text}" All other characters stay silent and react silently.`
+              : ` Spoken dialogue (Indonesian): "${parsedDlg.text}"`)
+          : "";
         return {
           shot,
-          en: `[Series: ${title} | Ep ${ep} Scene ${i + 1}/${sceneLines.length} | ${ratio} | ${duration}] Camera: ${shot}. ${consistencyEn} Action: ${act}${dlg ? ` Spoken dialogue (Indonesian): "${dlg}"` : ""} ${lockEn}`,
-          id: `[${title} | Ep ${ep} Adegan ${i + 1}/${sceneLines.length} | ${shot}]\nAksi: ${act}${dlg ? `\nDialog: "${dlg}"` : ""}\nKontinuitas: wajah, kostum, dan lokasi dikunci sama seperti adegan sebelumnya.`
+          en: `[Series: ${title} | Ep ${ep} Scene ${i + 1}/${sceneLines.length} | ${ratio} | ${duration}] Camera: ${shot}. ${consistencyEn} Action: ${act}.${dlgEn} ${lockEn}`,
+          id: `[${title} | Ep ${ep} Adegan ${i + 1}/${sceneLines.length} | ${shot}]\nAksi: ${act}${parsedDlg.text ? `\nYang bicara: ${parsedDlg.speaker || "Pemeran utama"}\nDialog: "${parsedDlg.text}"` : ""}\nKontinuitas: wajah, kostum, dan lokasi dikunci sama seperti adegan sebelumnya.`
         };
       });
 
@@ -1472,14 +1504,22 @@ Aturan Dunia Cerita (WAJIB DIPATUHI): ${style.rule}
 ${hasRef ? "PENTING: Pengguna melampirkan FOTO REFERENSI. Ikuti wujud asli pemeran & lokasi dari foto." : `Lokasi utama: ${loc}.`}
 Daftar Pemeran:${castInfo}
 Dialog bahasa Indonesia alami dan singkat (12–18 kata agar pas ${duration}).
+ATURAN PENTING DIALOG & AKSI FISIK:
+1. WAJIB tentukan dengan TEPAT siapa SATU karakter yang berbicara di kolom "speaker" (jangan sampai karakter menyebut namanya sendiri sebagai lawan bicara).
+2. Jika adegan berisi tarikan paksa, menyeret, mencengkeram, perlawanan, atau kepanikan:
+   - Gunakan tipe kamera "Medium tracking shot" atau "Wide dynamic shot" (JANGAN pakai close-up yang menyembunyikan tangan/tubuh).
+   - Jelaskan di "action_en" agar cengkeraman/aksi fisik tetap berlangsung sampai akhir klip (mis: "Throughout the entire clip, keeps a tight forceful grip, visibly resisting, DO NOT let go, DO NOT walk calmly side by side").
+   - Isi "motion_style" dengan "fast tense struggling motion" (bukan smooth natural motion).
 WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing comma:
 {
   "scenes": [
     {
-      "shot": "tipe kamera singkat Inggris (mis: Wide establishing shot / Over-the-shoulder shot / Dramatic close-up)",
+      "shot": "tipe kamera singkat Inggris (mis: Wide establishing shot / Dynamic medium tracking shot / Over-the-shoulder shot)",
       "cast_in_scene": "nama pemeran yang muncul di adegan ini",
       "action_id": "arahan akting, ekspresi & transisi bahasa Indonesia",
-      "action_en": "concise English description of exact action, blocking, facial expression, and camera movement",
+      "action_en": "concise English description of exact action, blocking, physical continuity until the end of the clip, facial expression, and camera movement",
+      "motion_style": "smooth natural motion (untuk adegan tenang) ATAU fast tense struggling motion (untuk aksi paksa/tarikan/panik/laga)",
+      "speaker": "nama SATU karakter yang mengucapkan dialog ini (kosongkan jika tanpa dialog)",
       "dialogue_id": "dialog singkat bahasa Indonesia (kosongkan jika tanpa dialog)"
     }
   ]
@@ -1509,18 +1549,31 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
         if (!parsed.scenes || !Array.isArray(parsed.scenes)) throw new Error("Format respons AI tidak lengkap.");
 
         document.getElementById("scenes").value = parsed.scenes.map(s => s.action_id || "").join("\n");
-        document.getElementById("dialogues").value = parsed.scenes.map(s => s.dialogue_id || "").join("\n");
+        document.getElementById("dialogues").value = parsed.scenes.map(s => {
+          const sp = (s.speaker || "").trim();
+          const dg = (s.dialogue_id || "").trim();
+          return dg ? (sp ? `${sp}: ${dg}` : dg) : "";
+        }).join("\n");
 
         const consistencyEn = buildConsistencyEn(cast, loc, style, moodEn, hasRef);
-        const lockEn = lockFace ? "Maintain strict continuity across scenes: identical faces, body proportions, outfits, and lighting, smooth natural motion." : "";
 
         const items = parsed.scenes.map((s, i) => {
           const shot = s.shot || SHOT_TYPES[i % SHOT_TYPES.length];
+          const speaker = (s.speaker || "").trim();
           const dlg = (s.dialogue_id || "").trim();
+          const motionEn = detectMotionInstruction((s.action_id || "") + " " + (s.action_en || ""), s.motion_style);
+          const lockEn = lockFace
+            ? `Maintain strict continuity across scenes: identical faces, body proportions, outfits, and lighting, ${motionEn}.`
+            : motionEn + ".";
+          const dlgEn = dlg
+            ? (speaker
+                ? ` Spoken dialogue (Indonesian) — ONLY ${speaker} speaks with visible mouth movement: "${dlg}" All other characters stay silent and react silently.`
+                : ` Spoken dialogue (Indonesian): "${dlg}"`)
+            : "";
           return {
             shot,
-            en: `[Series: ${title} | Ep ${ep} Scene ${i + 1}/${parsed.scenes.length} | ${ratio} | ${duration}] Camera: ${shot}. ${consistencyEn} Active cast: ${s.cast_in_scene || "main cast"}. Action & blocking: ${s.action_en || s.action_id}.${dlg ? ` Spoken dialogue (Indonesian): "${dlg}"` : ""} ${lockEn}`,
-            id: `[${title} | Ep ${ep} Adegan ${i + 1}/${parsed.scenes.length} | ${shot}]\nPemeran di adegan: ${s.cast_in_scene || "pemeran utama"}\nAksi & akting: ${s.action_id}${dlg ? `\nDialog: "${dlg}"` : ""}`
+            en: `[Series: ${title} | Ep ${ep} Scene ${i + 1}/${parsed.scenes.length} | ${ratio} | ${duration}] Camera: ${shot}. ${consistencyEn} Active cast: ${s.cast_in_scene || "main cast"}. Action & blocking: ${s.action_en || s.action_id}.${dlgEn} ${lockEn}`,
+            id: `[${title} | Ep ${ep} Adegan ${i + 1}/${parsed.scenes.length} | ${shot}]\nPemeran di adegan: ${s.cast_in_scene || "pemeran utama"}\nAksi & akting: ${s.action_id}${dlg ? `\nYang bicara: ${speaker || "Pemeran utama"}\nDialog: "${dlg}"` : ""}`
           };
         });
 
