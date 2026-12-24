@@ -54,12 +54,12 @@
     header {
       text-align: center;
       padding: 20px 14px;
-      background: linear-gradient(135deg, #172554 0%, #1e1b4b 100%);
-      border: 1px solid #3b82f655;
+      background: linear-gradient(135deg, #172554 0%, #3b0764 100%);
+      border: 1px solid #a855f766;
       border-radius: 16px;
       margin-bottom: 18px;
     }
-    header h1 { margin: 0 0 6px; font-size: 1.65rem; color: #bae6fd; }
+    header h1 { margin: 0 0 6px; font-size: 1.65rem; color: #e9d5ff; }
     header p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
     .card {
       background: var(--card);
@@ -126,6 +126,10 @@
       margin-bottom: 12px;
       transition: border-color 0.3s ease, box-shadow 0.3s ease;
     }
+    .cast-block.villain {
+      border-color: #ef444466;
+      background: linear-gradient(180deg, #2b1116 0%, var(--card-2) 100%);
+    }
     .cast-block.highlight-new {
       border-color: var(--accent-2);
       box-shadow: 0 0 0 2px #22c55e66;
@@ -169,8 +173,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .cast-title.lead { color: #7dd3fc; }
+    .cast-title.villain-title { color: #fca5a5; }
     .ref-preview-wrap {
       display: none;
       position: relative;
@@ -279,6 +286,7 @@
     }
     .badge-amber { background: #f59e0b22; color: #fcd34d; border-color: #f59e0b55; }
     .badge-green { background: #22c55e22; color: #86efac; border-color: #22c55e55; }
+    .badge-red { background: #ef444422; color: #fca5a5; border-color: #ef444455; }
     .prompt-box {
       background: #020617;
       border: 1px solid #1e293b;
@@ -333,8 +341,8 @@
     </div>
 
     <header>
-      <h1>🎬 Studio Film &amp; Series AI Profesional</h1>
-      <p>Rancang <strong>Film / Dracin / Drakor / CEO Modern / Klasik</strong> lengkap dengan <strong>Auto-Series Ep 1–12</strong>, <strong>Kunci Moodboard</strong>, <strong>Pengunci Pembicara, Arah Pandang &amp; Aksi Fisik</strong>, <strong>Simpan Proyek</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
+      <h1>🎬 Studio Film &amp; Series AI — Full Emosi &amp; Multi-Pemeran</h1>
+      <p>Dilengkapi <strong>3 Pemeran Utama (2 Baik + 1 Penjahat/Antagonis dengan Foto Referensi)</strong>, <strong>Akting Full Emosional &amp; Figuran Reaktif</strong>, <strong>Kunci Moodboard</strong>, <strong>Auto-Series Ep 1–12</strong>, &amp; <strong>Pengunci Dialog / Eye-line</strong>.</p>
     </header>
 
     <!-- Simpan & Lanjutkan Proyek Series -->
@@ -344,7 +352,7 @@
         <span class="save-status" id="autoSaveLabel">Otomatis tersimpan di browser</span>
       </h2>
       <p class="hint" style="margin-top:0; margin-bottom:10px;">
-        Kalau hari ini baru selesai <strong>Episode 1–4</strong>, klik <strong>Simpan File Proyek (.json)</strong> agar seluruh alur 12 episode, moodboard, karakter, lokasi, dan tanda progres tersimpan di laptop. Besok tinggal klik <strong>Buka File Proyek (.json)</strong> untuk lanjut dari Episode 5 tanpa mengulang.
+        Kalau hari ini baru selesai <strong>Episode 1–4</strong>, klik <strong>Simpan File Proyek (.json)</strong> agar seluruh alur 12 episode, moodboard, 3 pemeran utama, pemain pembantu, lokasi, dan tanda progres tersimpan di laptop.
       </p>
       <div class="btn-row" style="margin-top:0;">
         <button type="button" class="btn-success btn-sm" onclick="exportProjectFile()">💾 Simpan File Proyek (.json)</button>
@@ -356,15 +364,15 @@
 
     <!-- 0. Pengaturan AI & Episode -->
     <div class="card card-ai">
-      <h2>✨ Sutradara AI (Auto-Series Ep 1–Tamat &amp; Adegan Berseri)</h2>
-      <div class="grid">
+      <h2>✨ Sutradara AI (Full Emosi, Konflik Tajam &amp; Auto-Series)</h2>
+      <div class="grid-3">
         <div>
           <label for="apiKey">Gemini API Key (Google AI Studio)</label>
           <div class="pill-row">
             <input id="apiKey" type="password" placeholder="Tempel API Key (AIza...)" />
             <button class="btn-outline btn-sm" type="button" onclick="toggleKeyVisibility()">Lihat</button>
           </div>
-          <div class="hint">Tersimpan aman hanya di browser Anda (localStorage).</div>
+          <div class="hint">Tersimpan aman di browser Anda.</div>
         </div>
         <div>
           <label for="modelName">Model Gemini</label>
@@ -372,6 +380,14 @@
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Cepat &amp; Kuota Lega)</option>
             <option value="gemini-3.8-flash">gemini-3.8-flash (Lebih Kreatif)</option>
             <option value="gemini-3.6-flash">gemini-3.6-flash (Alternatif)</option>
+          </select>
+        </div>
+        <div>
+          <label for="emotionLevel">🔥 Tingkat Emosi &amp; Akting</label>
+          <select id="emotionLevel">
+            <option value="extreme" selected>Full Emosional &amp; Ekstrem (Tegang, Jahat Full, Tangis/Luka)</option>
+            <option value="high">Tinggi / Dramatis (Konflik Tajam &amp; Ekspresif)</option>
+            <option value="natural">Natural / Hangat (Romantis &amp; Keluarga)</option>
           </select>
         </div>
       </div>
@@ -382,7 +398,7 @@
         <div class="grid-3">
           <div style="grid-column: span 2;">
             <label for="bigIdea">Ide Besar Cerita (Opsional — kosongkan agar AI rekomendasikan sendiri)</label>
-            <input id="bigIdea" type="text" placeholder="Contoh: CEO dingin menikah kontrak dengan gadis sederhana, atau intrik keluarga kerajaan klasik" />
+            <input id="bigIdea" type="text" placeholder="Contoh: Istri sah difitnah dan dianiaya penjahat utama lalu bangkit membalas" />
           </div>
           <div>
             <label for="totalEpisodes">Total Episode</label>
@@ -400,7 +416,7 @@
             ✨ Rekomendasi Judul, Genre &amp; Alur Ep 1–Tamat (AI)
           </button>
         </div>
-        <div class="hint">AI otomatis mengunci <strong>siapa yang berbicara</strong>, <strong>arah pandang saling berhadapan</strong> (tidak melihat ke kamera), dan <strong>intensitas gerakan fisik</strong> di setiap adegan.</div>
+        <div class="hint">AI otomatis memaksimalkan <strong>ekspresi wajah, emosi penjahat, penderitaan korban, dan reaksi figuran</strong> serta mengunci <strong>pembicara &amp; arah pandang</strong>.</div>
 
         <div id="epPlanBox" class="ep-plan-box">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -414,7 +430,7 @@
       <div class="grid-3" style="margin-top:12px;">
         <div>
           <label for="seriesTitle">Judul Film / Series</label>
-          <input id="seriesTitle" type="text" placeholder="Contoh: Pernikahan Kontrak CEO / Rahasia Hujan Seoul" />
+          <input id="seriesTitle" type="text" placeholder="Contoh: Rahasia Istri Seiji / Janji CEO" />
         </div>
         <div>
           <label for="episodeNum">Nomor Episode</label>
@@ -477,7 +493,7 @@
           <label for="ratio">Rasio Layar</label>
           <select id="ratio">
             <option value="16:9">16:9 (Landscape / Film / YouTube)</option>
-            <option value="9:16">9:16 (Vertikal / Shorts / Reels / TikTok)</option>
+            <option value="9:16" selected>9:16 (Vertikal / Shorts / Reels / TikTok)</option>
             <option value="1:1">1:1 (Persegi)</option>
           </select>
         </div>
@@ -493,18 +509,18 @@
 
       <div id="customGenreWrap" style="display:none; margin-top:12px;">
         <label for="customGenre">Tulis Genre / Gaya Visual Sendiri</label>
-        <input id="customGenre" type="text" placeholder="Contoh: Film horor misteri desa Indonesia, atau komedi hewan realistis" />
+        <input id="customGenre" type="text" placeholder="Contoh: Film thriller balas dendam keluarga kaya" />
       </div>
 
       <div class="grid" style="margin-top:12px;">
         <div id="loc-text-wrap">
           <label for="location">Lokasi Utama / Latar Tempat</label>
-          <input id="location" type="text" placeholder="Contoh: ruang kantor mewah CEO / mansion keluarga / halaman rumah" />
+          <input id="location" type="text" placeholder="Contoh: halaman luar gedung kantor mewah / mansion keluarga" />
         </div>
         <div id="mood-wrap">
           <label for="mood">Suasana &amp; Tata Cahaya</label>
           <select id="mood">
-            <option value="dramatic cinematic lighting, refined atmosphere">Dramatis &amp; Sinematik</option>
+            <option value="dramatic cinematic lighting, high emotional tension, crisp realism">Dramatis &amp; Tegang (Full Emosi)</option>
             <option value="warm golden morning sunlight, peaceful mood">Pagi Hangat &amp; Damai</option>
             <option value="dark moody night lighting, city lights or moonlight">Malam Elegan &amp; Tegang</option>
             <option value="bright vibrant lighting, clear natural mood">Terang, Jelas &amp; Natural</option>
@@ -522,6 +538,7 @@
             <label for="moodboardPreset">Preset Moodboard Cepat</label>
             <select id="moodboardPreset" onchange="applyMoodboardPreset()">
               <option value="">-- Ketik Manual / Bebas --</option>
+              <option value="raw high-tension short drama cinematography, handheld camera urgency, shallow depth of field, cool natural daylight, intense micro-expressions, sweat and tears realism, crisp skin texture, Stardust/ReelShort vertical drama look">Drama Pendek Intens (Ala Stardust/ReelShort — Tegang &amp; Realistis)</option>
               <option value="warm luxury color grading, soft golden highlights, shallow depth of field, 35mm anamorphic lens, glossy modern drama look">CEO Mewah (Hangat &amp; Tajam)</option>
               <option value="dreamy pastel color palette, soft diffused backlight, gentle bokeh, 50mm lens, romantic K-drama film grain">Drakor Romantis (Lembut &amp; Bokeh)</option>
               <option value="cool slate blue shadows, high contrast corporate tones, crisp reflections, dramatic thriller atmosphere">Tegang &amp; Konflik Bisnis (Gelap/Dingin)</option>
@@ -531,7 +548,7 @@
           </div>
           <div>
             <label for="moodboardLock">Detail Moodboard (Otomatis dikunci di setiap prompt)</label>
-            <input id="moodboardLock" type="text" placeholder="Mis: warm luxury color grading, 35mm lens, moody contrast..." />
+            <input id="moodboardLock" type="text" placeholder="Mis: raw high-tension short drama cinematography, handheld urgency..." />
           </div>
         </div>
         <div class="check-row" style="margin-top:6px;">
@@ -554,26 +571,33 @@
       <div class="check-row">
         <input type="checkbox" id="lockFace" checked />
         <label for="lockFace" style="margin:0; font-weight:500; cursor:pointer;">
-          Aktifkan Pengunci Kontinuitas Film (wajah, tubuh, kostum, dan lokasi dijaga sama di semua adegan)
+          Aktifkan Pengunci Kontinuitas Film (wajah, tubuh, kostum, luka/ekspresi, dan lokasi dijaga sama di semua adegan)
         </label>
       </div>
       <div class="mode-info" id="ref-mode-banner"></div>
     </div>
 
-    <!-- 2. Manajemen Pemeran Lengkap (2 Pemeran Utama + Pemain Pembantu) -->
+    <!-- 2. Manajemen Pemeran Lengkap (3 Pemeran Utama + Pemain Pembantu) -->
     <div class="card card-cast">
       <h2>
-        <span>👥 2. Pemeran Film (2 Pemeran Utama + Pemain Pembantu)</span>
-        <button type="button" class="btn-amber btn-sm" id="btnAddSupportTop" onclick="addSupportingCast(true)">+ Tambah Pemain Pembantu</button>
+        <span>👥 2. Pemeran Film (3 Pemeran Utama + Pemain Pembantu)</span>
+        <button type="button" class="btn-amber btn-sm" id="btnAddSupportTop" onclick="addSupportingCast(true)">+ Tambah Pemain Pembantu / Figuran</button>
       </h2>
 
-      <!-- Pemeran Utama 1 -->
+      <!-- Pemeran Utama 1 (Baik / Korban) -->
       <div class="cast-block">
-        <div class="cast-title lead">⭐ Pemeran Utama 1 (Main Lead 1)</div>
+        <div class="cast-title lead">
+          <span>⭐ Pemeran Utama 1 (Main Lead 1)</span>
+          <select id="l1RoleType" style="width:auto; padding:4px 8px; font-size:0.78rem;">
+            <option value="good_lead" selected>😊 Karakter Baik / Protagonis</option>
+            <option value="victim_lead">😢 Karakter Baik / Korban Teraniaya</option>
+            <option value="villain_lead">😈 Penjahat / Antagonis Utama</option>
+          </select>
+        </div>
         <div class="grid-3" id="lead1-text-wrap">
           <div>
             <label for="l1Name">Nama &amp; Peran</label>
-            <input id="l1Name" type="text" placeholder="Contoh: Mau Lan (wanita karier / istri)" />
+            <input id="l1Name" type="text" placeholder="Contoh: Ibu / Istri Seiji" />
           </div>
           <div>
             <label for="l1Gender">Jenis Kelamin</label>
@@ -589,7 +613,7 @@
               <option value="">-- Ketik Sendiri --</option>
               <option value="sesuai foto referensi (jangan ubah kostum)">Sesuai Foto / Referensi</option>
             </select>
-            <input id="l1Outfit" type="text" placeholder="Contoh: gaun elegan putih / jas kantor rapi" />
+            <input id="l1Outfit" type="text" placeholder="Contoh: blazer putih krem elegan, anting mutiara" />
           </div>
         </div>
         <div style="margin-top:8px;">
@@ -602,19 +626,26 @@
         </div>
       </div>
 
-      <!-- Pemeran Utama 2 -->
+      <!-- Pemeran Utama 2 (Baik / Pelindung) -->
       <div class="cast-block">
-        <div class="cast-title lead">⭐ Pemeran Utama 2 (Main Lead 2 / Lawan Main)</div>
+        <div class="cast-title lead">
+          <span>⭐ Pemeran Utama 2 (Main Lead 2 / Pelindung / Pasangan)</span>
+          <select id="l2RoleType" style="width:auto; padding:4px 8px; font-size:0.78rem;">
+            <option value="good_lead" selected>😊 Karakter Baik / Pelindung</option>
+            <option value="victim_lead">😢 Karakter Baik / Korban</option>
+            <option value="villain_lead">😈 Penjahat / Antagonis</option>
+          </select>
+        </div>
         <div class="grid-3" id="lead2-text-wrap">
           <div>
             <label for="l2Name">Nama &amp; Peran</label>
-            <input id="l2Name" type="text" placeholder="Contoh: Alan (CEO muda / suami)" />
+            <input id="l2Name" type="text" placeholder="Contoh: Putri / Asisten Muda" />
           </div>
           <div>
             <label for="l2Gender">Jenis Kelamin</label>
             <select id="l2Gender">
-              <option value="pria">Pria</option>
               <option value="wanita">Wanita</option>
+              <option value="pria">Pria</option>
               <option value="sesuai">Sesuai Foto / Hewan</option>
             </select>
           </div>
@@ -624,7 +655,7 @@
               <option value="">-- Ketik Sendiri --</option>
               <option value="sesuai foto referensi (jangan ubah kostum)">Sesuai Foto / Referensi</option>
             </select>
-            <input id="l2Outfit" type="text" placeholder="Contoh: setelan jas hitam mewah / kemeja rapi" />
+            <input id="l2Outfit" type="text" placeholder="Contoh: blazer biru dongker, kemeja putih" />
           </div>
         </div>
         <div style="margin-top:8px;">
@@ -637,12 +668,54 @@
         </div>
       </div>
 
-      <!-- Daftar Pemain Pembantu -->
+      <!-- Pemeran Utama 3 (PENJAHAT / ANTAGONIS UTAMA) -->
+      <div class="cast-block villain">
+        <div class="cast-title villain-title">
+          <span>😈 Pemeran Utama 3 (Main Lead 3 / Antagonis Utama)</span>
+          <select id="l3RoleType" style="width:auto; padding:4px 8px; font-size:0.78rem; border-color:#ef444466;">
+            <option value="villain_lead" selected>😈 Penjahat Kejam / Antagonis Full</option>
+            <option value="good_lead">😊 Karakter Baik / Protagonis</option>
+            <option value="victim_lead">😢 Karakter Baik / Korban</option>
+          </select>
+        </div>
+        <div class="grid-3" id="lead3-text-wrap">
+          <div>
+            <label for="l3Name">Nama &amp; Peran</label>
+            <input id="l3Name" type="text" placeholder="Contoh: Pak Kuroda (Antagonis Kejam)" />
+          </div>
+          <div>
+            <label for="l3Gender">Jenis Kelamin</label>
+            <select id="l3Gender">
+              <option value="pria" selected>Pria</option>
+              <option value="wanita">Wanita</option>
+              <option value="sesuai">Sesuai Foto / Hewan</option>
+            </select>
+          </div>
+          <div>
+            <label for="l3Outfit">Kostum / Ciri Tetap</label>
+            <select id="l3OutfitPreset" onchange="applyOutfitPreset('l3')" style="margin-bottom:6px;">
+              <option value="">-- Ketik Sendiri --</option>
+              <option value="sesuai foto referensi (jangan ubah kostum)">Sesuai Foto / Referensi</option>
+            </select>
+            <input id="l3Outfit" type="text" placeholder="Contoh: jas gelap mewah, kacamata dingin" />
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <label for="refLead3">Upload Foto / Sheet Pemeran Utama 3 / Penjahat (Opsional)</label>
+          <input id="refLead3" type="file" accept="image/*" onchange="handleRefUpload('lead3', this)" />
+          <div class="ref-preview-wrap" id="prev-wrap-lead3">
+            <img id="prev-img-lead3" alt="Preview Pemeran Utama 3" />
+            <button type="button" class="ref-remove" onclick="removeRef('lead3')">Hapus</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar Pemain Pembantu / Figuran -->
       <div id="supportingCastList"></div>
       <div class="btn-row" style="margin-top:6px;">
-        <button type="button" class="btn-amber btn-sm" onclick="addSupportingCast(true)">+ Tambah Pemain Pembantu</button>
+        <button type="button" class="btn-amber btn-sm" onclick="addSupportingCast(true)">+ Tambah Pemain Pembantu / Figuran</button>
       </div>
-      <div class="hint">Klik <strong>+ Tambah Pemain Pembantu</strong> jika cerita membutuhkan ayah, mertua, sekretaris, sahabat, pengawal, guru, atau saingan bisnis.</div>
+      <div class="hint">Pemain pembantu/figuran (misalnya: <strong>Satpam / Pengawal / Pelayan / Warga</strong>) akan otomatis diberi arahan akting reaktif dan intens oleh AI sesuai tingkat emosi adegan.</div>
     </div>
 
     <!-- 3. Mode Manual Adegan & Dialog -->
@@ -654,11 +727,11 @@
       </div>
       <div>
         <label for="dialogues">Dialog per Adegan (Opsional — format: <code>Nama: Dialog</code> agar pembicara terkunci)</label>
-        <textarea id="dialogues" rows="3" placeholder="Contoh: Mau Lan: Jangan pernah menyerah, Alan!"></textarea>
+        <textarea id="dialogues" rows="3" placeholder="Contoh: Ibu: Aku istri Seiji! Beraninya kalian memperlakukanku seperti ini!"></textarea>
       </div>
       <div class="btn-row">
         <button class="btn-primary" onclick="generateManualSeries()">⚡ Buat Prompt Series Manual</button>
-        <button class="btn-outline" onclick="loadExample()">✨ Muat Contoh CEO Modern</button>
+        <button class="btn-outline" onclick="loadExample()">✨ Muat Contoh Full Emosi (3 Utama + Satpam)</button>
         <button class="btn-outline" onclick="clearAll()">🗑️ Kosongkan</button>
       </div>
     </div>
@@ -673,15 +746,15 @@
     </div>
 
     <footer>
-      Tips Series Panjang (12 Episode): Simpan file proyek <strong>.json</strong> &amp; bank foto sheet di 1 folder khusus. Saat kredit tersedia lagi, buka file <strong>.json</strong> dan lanjutkan dari episode yang belum ditandai <strong>✅ Selesai</strong>.
+      Tips Google Flow AI: Jika menggunakan 3 Pemeran Utama + 1 Lokasi, pastikan unggah semua foto referensi yang sesuai urutan (Foto 1 = Utama 1, Foto 2 = Utama 2, Foto 3 = Utama 3/Penjahat).
     </footer>
   </div>
 
   <div class="toast" id="toast">Berhasil disalin!</div>
 
   <script>
-    const PROJECT_STORAGE_KEY = "studio_series_ai_project_v1";
-    const refImages = { lead1: null, lead2: null, loc: null };
+    const PROJECT_STORAGE_KEY = "studio_series_ai_project_v2";
+    const refImages = { lead1: null, lead2: null, lead3: null, loc: null };
     let supportingCounter = 0;
     let supportingCast = [];
     let episodePlan = [];
@@ -693,6 +766,27 @@
       wanita: { en: "woman / female", id: "wanita" },
       pria: { en: "man / male", id: "pria" },
       sesuai: { en: "character matching uploaded reference photo", id: "sesuai foto" }
+    };
+
+    const ROLE_TYPE_MAP = {
+      good_lead: { en: "good protagonist (sincere, protective, emotionally expressive)", id: "Baik / Protagonis" },
+      victim_lead: { en: "innocent victim protagonist (fierce dignity despite suffering, tearful/injured realism when mistreated)", id: "Baik / Korban" },
+      villain_lead: { en: "ruthless main villain/antagonist (cold-hearted, cruel smirks, menacing glare, full intimidation)", id: "Penjahat / Antagonis Full" }
+    };
+
+    const EMOTION_LEVEL_MAP = {
+      extreme: {
+        label: "Full Emosional & Ekstrem",
+        rule: "WAJIB full akting ekstrem ala drama pendek viral (Stardust/ReelShort). Tulis detail ekspresi mikro wajah yang tajam di 'action_en' (mis: trembling lips, bulging furious eyes, tears brimming, jaw clenched, veins tensed, stumbling backward in pain, bruising/redness or faint blood at corner of lip ONLY if the scene involves physical mistreatment). Karakter penjahat WAJIB terlihat 100% kejam, dingin, dan mengintimidasi; korban terlihat benar-benar tersakiti namun tetap bermartabat; figuran/satpam harus berakting agresif menahan atau terkejut panik (bukan berdiri kaku)."
+      },
+      high: {
+        label: "Tinggi / Dramatis",
+        rule: "Tampilkan emosi tinggi dan ekspresif di wajah, sorot mata, dan bahasa tubuh. Penjahat tampil tegas dan mengancam, pemeran baik tampil penuh semangat dan emosi tajam, figuran ikut bereaksi aktif."
+      },
+      natural: {
+        label: "Natural / Hangat",
+        rule: "Tampilkan emosi hangat, tulus, dan realistis sesuai drama keluarga/romantis sehari-hari."
+      }
     };
 
     const GENRE_STYLES = {
@@ -798,28 +892,30 @@
       "Wide establishing shot",
       "Dynamic side-angle two-shot (3/4 view)",
       "Over-the-shoulder shot",
-      "Dramatic medium shot",
-      "Slow tracking side shot"
+      "Intense handheld medium shot",
+      "Dramatic close-up reaction shot"
     ];
 
     const AUTO_SAVE_FIELDS = [
-      "bigIdea", "totalEpisodes", "seriesTitle", "episodeNum", "sceneCount", "storyIdea",
+      "bigIdea", "totalEpisodes", "emotionLevel", "seriesTitle", "episodeNum", "sceneCount", "storyIdea",
       "genre", "ratio", "duration", "customGenre", "location", "mood",
       "moodboardPreset", "moodboardLock",
-      "l1Name", "l1Gender", "l1OutfitPreset", "l1Outfit", "l2Name", "l2Gender", "l2OutfitPreset", "l2Outfit",
+      "l1RoleType", "l1Name", "l1Gender", "l1OutfitPreset", "l1Outfit",
+      "l2RoleType", "l2Name", "l2Gender", "l2OutfitPreset", "l2Outfit",
+      "l3RoleType", "l3Name", "l3Gender", "l3OutfitPreset", "l3Outfit",
       "scenes", "dialogues"
     ];
 
-    const TENSE_ACTION_REGEX = /(paksa|seret|tarik|cengkeram|ronta|berontak|melawan|bentrok|serang|dorong|dobrak|tendang|hancur|meledak|terjatuh|panik|lari|kabur|tahan|forceful|grab|drag|yank|struggle|resist|fight|attack|burst|kick|smash|explode|shatter)/i;
+    const TENSE_ACTION_REGEX = /(paksa|seret|tarik|cengkeram|ronta|berontak|melawan|bentrok|serang|dorong|dobrak|tendang|tampar|aniaya|darah|luka|hancur|meledak|terjatuh|panik|lari|kabur|tahan|forceful|grab|drag|yank|slap|abuse|blood|bruise|struggle|resist|fight|attack|burst|kick|smash|explode|shatter|shove)/i;
 
     function detectMotionInstruction(text, aiMotionStyle) {
       if (aiMotionStyle && aiMotionStyle.trim()) {
         return aiMotionStyle.trim();
       }
       if (TENSE_ACTION_REGEX.test(text || "")) {
-        return "fast tense struggling motion; DO NOT soften physical conflict or let go prematurely, DO NOT walk calmly side by side";
+        return "raw intense fast-paced struggling motion, handheld camera urgency; DO NOT soften physical conflict, DO NOT let go prematurely, full dramatic facial intensity";
       }
-      return "smooth natural motion";
+      return "expressive natural cinematic motion";
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -874,7 +970,7 @@
         if (el) fields[id] = el.value;
       });
       return {
-        version: 1,
+        version: 2,
         savedAt: new Date().toISOString(),
         fields,
         lockFace: document.getElementById("lockFace").checked,
@@ -893,7 +989,7 @@
           if (el && data.fields[id] !== undefined) el.value = data.fields[id];
         });
       }
-      ["l1", "l2"].forEach(lead => {
+      ["l1", "l2", "l3"].forEach(lead => {
         const presetEl = document.getElementById(lead + "OutfitPreset");
         const inputEl = document.getElementById(lead + "Outfit");
         if (presetEl && inputEl) {
@@ -986,7 +1082,7 @@
       const base = GENRE_STYLES[key] || GENRE_STYLES.modern;
       if (key === "custom") {
         const txt = document.getElementById("customGenre").value.trim();
-        if (txt) return { ...base, label: txt, en: `${txt}, cinematic 4k film style, smooth natural motion`, id: `${txt}, sinematik 4K` };
+        if (txt) return { ...base, label: txt, en: `${txt}, cinematic 4k film style, expressive motion`, id: `${txt}, sinematik 4K` };
       }
       return base;
     }
@@ -1023,19 +1119,21 @@
     }
 
     function updateRefUiState() {
-      const hasAny = Boolean(refImages.lead1 || refImages.lead2 || refImages.loc);
+      const hasAny = Boolean(refImages.lead1 || refImages.lead2 || refImages.lead3 || refImages.loc);
       const banner = document.getElementById("ref-mode-banner");
       document.getElementById("lead1-text-wrap").classList.toggle("dimmed", Boolean(refImages.lead1));
       document.getElementById("lead2-text-wrap").classList.toggle("dimmed", Boolean(refImages.lead2));
+      document.getElementById("lead3-text-wrap").classList.toggle("dimmed", Boolean(refImages.lead3));
       document.getElementById("loc-text-wrap").classList.toggle("dimmed", Boolean(refImages.loc));
 
       if (hasAny) {
         const list = [
-          refImages.lead1 ? "Pemeran Utama 1" : "",
-          refImages.lead2 ? "Pemeran Utama 2" : "",
+          refImages.lead1 ? "Utama 1" : "",
+          refImages.lead2 ? "Utama 2" : "",
+          refImages.lead3 ? "Utama 3 (Penjahat)" : "",
           refImages.loc ? "Lokasi" : ""
         ].filter(Boolean).join(", ");
-        banner.textContent = `✅ Mode Foto Asli Aktif (${list}): wajah & lokasi murni mengikuti foto referensi, sementara Genre & Moodboard tetap bebas Anda kunci.`;
+        banner.textContent = `✅ Mode Foto Asli Aktif (${list}): wajah & lokasi mengikuti foto referensi, sementara Genre, Emosi Full, & Moodboard tetap terkunci.`;
         banner.style.display = "block";
       } else {
         banner.style.display = "none";
@@ -1059,8 +1157,8 @@
 
     function removeRef(slot) {
       refImages[slot] = null;
-      const id = slot === "lead1" ? "refLead1" : slot === "lead2" ? "refLead2" : "refLoc";
-      document.getElementById(id).value = "";
+      const map = { lead1: "refLead1", lead2: "refLead2", lead3: "refLead3", loc: "refLoc" };
+      document.getElementById(map[slot]).value = "";
       document.getElementById(`prev-img-${slot}`).src = "";
       document.getElementById(`prev-wrap-${slot}`).style.display = "none";
       updateRefUiState();
@@ -1092,7 +1190,7 @@
           if (nameInput) nameInput.focus({ preventScroll: true });
           setTimeout(() => el.classList.remove("highlight-new"), 1800);
         }
-        showToast(`Pemain Pembantu #${supportingCast.length} ditambahkan!`);
+        showToast(`Pemain Pembantu / Figuran #${supportingCast.length} ditambahkan!`);
       }
     }
 
@@ -1115,17 +1213,17 @@
       wrap.innerHTML = supportingCast.map((c, idx) => `
         <div class="cast-block" id="support-card-${c.id}">
           <div class="cast-title">
-            <span>🎭 Pemain Pembantu #${idx + 1}</span>
+            <span>🎭 Pemain Pembantu / Figuran #${idx + 1}</span>
             <button type="button" class="btn-danger btn-sm" onclick="removeSupportingCast(${c.id})">Hapus</button>
           </div>
           <div class="grid-4">
             <div>
               <label>Nama</label>
-              <input type="text" value="${escapeHtml(c.name)}" placeholder="Mis: Jilong" oninput="updateSupportingField(${c.id}, 'name', this.value)" />
+              <input type="text" value="${escapeHtml(c.name)}" placeholder="Mis: Satpam Kenji" oninput="updateSupportingField(${c.id}, 'name', this.value)" />
             </div>
             <div>
-              <label>Peran</label>
-              <input type="text" value="${escapeHtml(c.role)}" placeholder="Mis: Mertua / Sekretaris" oninput="updateSupportingField(${c.id}, 'role', this.value)" />
+              <label>Peran / Sikap</label>
+              <input type="text" value="${escapeHtml(c.role)}" placeholder="Mis: Satpam tegas / Warga kaget" oninput="updateSupportingField(${c.id}, 'role', this.value)" />
             </div>
             <div>
               <label>Gender</label>
@@ -1137,7 +1235,7 @@
             </div>
             <div>
               <label>Kostum Tetap</label>
-              <input type="text" value="${escapeHtml(c.outfit)}" placeholder="Mis: jas rapi / hanfu tua" oninput="updateSupportingField(${c.id}, 'outfit', this.value)" />
+              <input type="text" value="${escapeHtml(c.outfit)}" placeholder="Mis: seragam satpam biru gelap" oninput="updateSupportingField(${c.id}, 'outfit', this.value)" />
             </div>
           </div>
         </div>
@@ -1222,12 +1320,34 @@
       scheduleAutoSave();
     }
 
+    function getCastSummary() {
+      const getLead = (prefix) => ({
+        roleType: ROLE_TYPE_MAP[document.getElementById(prefix + "RoleType").value] || ROLE_TYPE_MAP.good_lead,
+        name: document.getElementById(prefix + "Name").value.trim(),
+        gender: GENDER_MAP[document.getElementById(prefix + "Gender").value],
+        outfit: document.getElementById(prefix + "Outfit").value.trim()
+      });
+      const l1 = getLead("l1");
+      const l2 = getLead("l2");
+      const l3 = getLead("l3");
+      const support = supportingCast
+        .filter(c => c.name.trim() || c.role.trim())
+        .map(c => ({
+          name: c.name.trim() || "Supporting Character",
+          role: c.role.trim() || "supporting role",
+          gender: GENDER_MAP[c.gender],
+          outfit: c.outfit.trim() || "consistent genre-appropriate outfit"
+        }));
+      return { l1, l2, l3, support };
+    }
+
     async function generateSeriesOutline() {
       const apiKey = document.getElementById("apiKey").value.trim();
       const model = document.getElementById("modelName").value;
       const totalEp = parseInt(document.getElementById("totalEpisodes").value, 10);
       const bigIdea = document.getElementById("bigIdea").value.trim();
       const style = getActiveStyle();
+      const emo = EMOTION_LEVEL_MAP[document.getElementById("emotionLevel").value] || EMOTION_LEVEL_MAP.extreme;
       const selectedGenreKey = document.getElementById("genre").value;
       const cast = getCastSummary();
 
@@ -1239,28 +1359,30 @@
 
       const btn = document.getElementById("btnAutoSeries");
       btn.disabled = true;
-      setAiStatus(`Merancang judul & kerangka Episode 1–${totalEp} sesuai genre "${style.label}"...`, "loading");
+      setAiStatus(`Merancang judul & kerangka Episode 1–${totalEp} (Emosi: ${emo.label})...`, "loading");
 
-      const prompt = `Kamu adalah showrunner/penulis skenario film & series profesional.
+      const prompt = `Kamu adalah showrunner/penulis skenario drama pendek viral (Stardust/ReelShort/Dracin).
 Buatkan kerangka cerita berseri lengkap dari Episode 1 sampai Episode ${totalEp} (Tamat) yang saling menyambung ketat.
 Genre WAJIB: ${style.label} (key: ${selectedGenreKey}).
-Aturan Dunia Cerita (SANGAT PENTING): ${style.rule}
-Ide awal pengguna: "${bigIdea || `Buatkan cerita ${style.label} yang segar, emosional, dan menarik`}"
-Pemeran yang sudah diisi (jika ada):
-- Utama 1: ${cast.l1.name || "tentukan"} (${cast.l1.gender.id})
-- Utama 2: ${cast.l2.name || "tentukan"} (${cast.l2.gender.id})
-- Pembantu: ${cast.support.length ? cast.support.map(c => c.name + " (" + c.role + ")").join(", ") : "tentukan jika perlu"}
+Aturan Dunia Cerita: ${style.rule}
+Tingkat Emosi: ${emo.label} — ${emo.rule}
+Ide awal pengguna: "${bigIdea || `Buatkan cerita ${style.label} yang penuh twist emosional, pengkhianatan, dan pembalasan`}"
+Pemeran:
+- Utama 1 (${cast.l1.roleType.id}): ${cast.l1.name || "tentukan"} (${cast.l1.gender.id})
+- Utama 2 (${cast.l2.roleType.id}): ${cast.l2.name || "tentukan"} (${cast.l2.gender.id})
+- Utama 3 / Antagonis (${cast.l3.roleType.id}): ${cast.l3.name || "tentukan"} (${cast.l3.gender.id})
+- Pembantu / Figuran: ${cast.support.length ? cast.support.map(c => c.name + " (" + c.role + ")").join(", ") : "tambahkan bila perlu untuk menaikkan ketegangan"}
 
 WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing comma:
 {
-  "series_title": "Judul Series menarik sesuai genre",
-  "main_location": "lokasi utama cerita sesuai genre dalam bahasa Indonesia",
+  "series_title": "Judul Series menarik dan dramatis",
+  "main_location": "lokasi utama cerita dalam bahasa Indonesia",
   "episodes": [
     {
       "ep": 1,
       "subtitle": "subjudul singkat episode",
-      "synopsis": "ringkasan kejadian utama episode 1 dalam 2-3 kalimat bahasa Indonesia",
-      "cliffhanger": "kejadian penutup 1 kalimat yang menyambung ke episode berikutnya (atau penutup tamat untuk episode terakhir)"
+      "synopsis": "ringkasan kejadian emosional utama episode 1 dalam 2-3 kalimat bahasa Indonesia",
+      "cliffhanger": "kejadian penutup 1 kalimat yang bikin penasaran & menyambung ke episode berikutnya"
     }
   ]
 }`;
@@ -1298,7 +1420,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
 
         useEpisodeFromPlan(0);
         saveToBrowser(false);
-        setAiStatus(`Rekomendasi "${parsed.series_title || "Series"}" (${style.label}, Episode 1–${episodePlan.length}) siap!`, "ok");
+        setAiStatus(`Rekomendasi "${parsed.series_title || "Series"}" (Episode 1–${episodePlan.length}) siap!`, "ok");
       } catch (err) {
         setAiStatus("Gagal merancang series: " + err.message, "error");
       } finally {
@@ -1306,60 +1428,51 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       }
     }
 
-    function getCastSummary() {
-      const l1 = {
-        name: document.getElementById("l1Name").value.trim(),
-        gender: GENDER_MAP[document.getElementById("l1Gender").value],
-        outfit: document.getElementById("l1Outfit").value.trim()
-      };
-      const l2 = {
-        name: document.getElementById("l2Name").value.trim(),
-        gender: GENDER_MAP[document.getElementById("l2Gender").value],
-        outfit: document.getElementById("l2Outfit").value.trim()
-      };
-      const support = supportingCast
-        .filter(c => c.name.trim() || c.role.trim())
-        .map(c => ({
-          name: c.name.trim() || "Supporting Character",
-          role: c.role.trim() || "supporting role",
-          gender: GENDER_MAP[c.gender],
-          outfit: c.outfit.trim() || "consistent genre-appropriate outfit"
-        }));
-      return { l1, l2, support };
-    }
-
     function loadExample() {
-      document.getElementById("seriesTitle").value = "Janji di Atas Kontrak CEO";
+      document.getElementById("seriesTitle").value = "Aku Istri Seiji";
       document.getElementById("episodeNum").value = "1";
       document.getElementById("genre").value = "ceo";
+      document.getElementById("emotionLevel").value = "extreme";
       toggleCustomGenre();
-      document.getElementById("location").value = "ruang kantor mewah di lantai 30 gedung pencakar langit";
-      document.getElementById("moodboardPreset").value = "warm luxury color grading, soft golden highlights, shallow depth of field, 35mm anamorphic lens, glossy modern drama look";
+      document.getElementById("location").value = "halaman depan gedung perusahaan besar dengan mobil hitam di latar belakang";
+      document.getElementById("moodboardPreset").value = "raw high-tension short drama cinematography, handheld camera urgency, shallow depth of field, cool natural daylight, intense micro-expressions, sweat and tears realism, crisp skin texture, Stardust/ReelShort vertical drama look";
       applyMoodboardPreset();
-      document.getElementById("l1Name").value = "Mau Lan (asisten pribadi)";
+
+      document.getElementById("l1RoleType").value = "victim_lead";
+      document.getElementById("l1Name").value = "Istri Seiji";
       document.getElementById("l1Gender").value = "wanita";
       document.getElementById("l1OutfitPreset").value = "";
       document.getElementById("l1Outfit").readOnly = false;
-      document.getElementById("l1Outfit").value = "blazer krem modern dan rok kerja rapi";
-      document.getElementById("l2Name").value = "Alan (CEO muda)";
-      document.getElementById("l2Gender").value = "pria";
+      document.getElementById("l1Outfit").value = "blazer putih krem elegan, anting mutiara kecil";
+
+      document.getElementById("l2RoleType").value = "good_lead";
+      document.getElementById("l2Name").value = "Asisten Muda";
+      document.getElementById("l2Gender").value = "wanita";
       document.getElementById("l2OutfitPreset").value = "";
       document.getElementById("l2Outfit").readOnly = false;
-      document.getElementById("l2Outfit").value = "setelan jas hitam mewah dan dasi perak";
+      document.getElementById("l2Outfit").value = "blazer biru dongker rapi, kemeja putih";
+
+      document.getElementById("l3RoleType").value = "villain_lead";
+      document.getElementById("l3Name").value = "Pak Kuroda";
+      document.getElementById("l3Gender").value = "pria";
+      document.getElementById("l3OutfitPreset").value = "";
+      document.getElementById("l3Outfit").readOnly = false;
+      document.getElementById("l3Outfit").value = "jas hitam mewah, kacamata dingin";
+
       supportingCast = [];
-      addSupportingCast(false, { name: "Jilong", role: "mertua / pemilik perusahaan", gender: "pria", outfit: "jas abu-abu klasik" });
+      addSupportingCast(false, { name: "Satpam Berkacamata", role: "satpam tegas yang menahan korban", gender: "pria", outfit: "seragam satpam biru gelap dengan lencana" });
       document.getElementById("scenes").value = [
-        "Alan berdiri di sisi kanan ruang kerja menatap kontrak pernikahan di tangannya.",
-        "Mau Lan masuk dari kiri menghadap Alan dan terkejut saat surat perjanjian itu diserahkan.",
-        "Jilong mendobrak pintu dari sisi kiri ruangan, Alan dan Mau Lan langsung menoleh menghadap Jilong dengan tegang."
+        "Pak Kuroda di sisi kanan menatap dingin dan meremehkan; Istri Seiji di sisi kiri tersungkur menahan sakit dengan sudut bibir berdarah tipis namun menatap tajam ke arah Pak Kuroda.",
+        "Asisten Muda langsung berlari memeluk dan menopang tubuh Istri Seiji sambil menatap panik dan marah ke arah Pak Kuroda.",
+        "Satpam Berkacamata melangkah maju menarik paksa lengan Asisten Muda dan Istri Seiji, sementara Istri Seiji tetap menegakkan kepala dengan penuh harga diri."
       ].join("\n");
       document.getElementById("dialogues").value = [
-        "Alan: Kalau kamu menandatangani ini, keluargamu tidak akan kehilangan rumah.",
-        "Mau Lan: Kenapa harus aku? Bukankah masih banyak wanita di luar sana?",
-        "Jilong: Alan, rapat dewan direksi dimulai lima menit lagi!"
+        "Istri Seiji: Aku istri Seiji! Beraninya kalian memperlakukanku seperti ini!",
+        "Asisten Muda: Pak Kuroda, hentikan! Dia bukan orang yang bisa kalian hinakan!",
+        "Pak Kuroda: Seret mereka keluar sekarang juga!"
       ].join("\n");
       scheduleAutoSave();
-      showToast("Contoh CEO Modern dimuat!");
+      showToast("Contoh Full Emosi (3 Utama + Satpam) dimuat!");
     }
 
     function clearAll() {
@@ -1370,20 +1483,18 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       document.getElementById("location").value = "";
       document.getElementById("moodboardPreset").value = "";
       document.getElementById("moodboardLock").value = "";
-      document.getElementById("l1Name").value = "";
-      document.getElementById("l1OutfitPreset").value = "";
-      document.getElementById("l1Outfit").readOnly = false;
-      document.getElementById("l1Outfit").value = "";
-      document.getElementById("l2Name").value = "";
-      document.getElementById("l2OutfitPreset").value = "";
-      document.getElementById("l2Outfit").readOnly = false;
-      document.getElementById("l2Outfit").value = "";
+      ["l1", "l2", "l3"].forEach(lead => {
+        document.getElementById(lead + "Name").value = "";
+        document.getElementById(lead + "OutfitPreset").value = "";
+        document.getElementById(lead + "Outfit").readOnly = false;
+        document.getElementById(lead + "Outfit").value = "";
+      });
       document.getElementById("scenes").value = "";
       document.getElementById("dialogues").value = "";
       supportingCast = [];
       renderSupportingCast();
       clearEpisodePlan();
-      removeRef("lead1"); removeRef("lead2"); removeRef("loc");
+      removeRef("lead1"); removeRef("lead2"); removeRef("lead3"); removeRef("loc");
       document.getElementById("resultCard").style.display = "none";
       document.getElementById("aiStatus").style.display = "none";
       localStorage.removeItem(PROJECT_STORAGE_KEY);
@@ -1393,18 +1504,20 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
 
     function buildConsistencyEn(cast, loc, style, moodEn, hasRef) {
       const blocks = [];
-      if (refImages.lead1) {
-        blocks.push("Main Lead 1 strictly matches uploaded reference photo 1 (preserve exact face/body/original outfit).");
-      } else if (cast.l1.name) {
-        blocks.push(`Main Lead 1 (${cast.l1.gender.en}): ${cast.l1.name}${cast.l1.outfit ? `, wearing ${cast.l1.outfit}` : ""}.`);
-      }
-      if (refImages.lead2) {
-        blocks.push("Main Lead 2 strictly matches uploaded reference photo 2 (preserve exact face/body/original outfit).");
-      } else if (cast.l2.name) {
-        blocks.push(`Main Lead 2 (${cast.l2.gender.en}): ${cast.l2.name}${cast.l2.outfit ? `, wearing ${cast.l2.outfit}` : ""}.`);
-      }
+      const addLeadBlock = (lead, refKey, num) => {
+        if (refImages[refKey]) {
+          blocks.push(`Main Lead ${num} (${lead.roleType.en}) strictly matches uploaded reference photo ${num} (preserve exact face/body/original outfit).`);
+        } else if (lead.name) {
+          blocks.push(`Main Lead ${num} (${lead.roleType.en}, ${lead.gender.en}): ${lead.name}${lead.outfit ? `, wearing ${lead.outfit}` : ""}.`);
+        }
+      };
+
+      addLeadBlock(cast.l1, "lead1", 1);
+      addLeadBlock(cast.l2, "lead2", 2);
+      addLeadBlock(cast.l3, "lead3", 3);
+
       if (cast.support.length > 0) {
-        blocks.push("Supporting cast: " + cast.support.map(c => `${c.name} (${c.role}, ${c.gender.en}, wearing ${c.outfit})`).join("; ") + ".");
+        blocks.push("Supporting cast / extras (active expressive acting): " + cast.support.map(c => `${c.name} (${c.role}, ${c.gender.en}, wearing ${c.outfit})`).join("; ") + ".");
       }
       if (refImages.loc) {
         blocks.push("Setting strictly matches uploaded location reference photo.");
@@ -1422,7 +1535,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       }
 
       if (mbLocked && mbText) {
-        blocks.push(`Moodboard lock (keep exact palette & lighting across all clips): ${mbText}.`);
+        blocks.push(`Moodboard lock (keep exact palette, lens & tension across all clips): ${mbText}.`);
       }
       return blocks.join(" ");
     }
@@ -1478,7 +1591,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       const sceneLines = document.getElementById("scenes").value.split("\n").map(s => s.trim()).filter(Boolean);
       const dialogLines = document.getElementById("dialogues").value.split("\n").map(s => s.trim());
       if (sceneLines.length === 0) {
-        alert("Isi minimal 1 adegan dulu, klik 'Muat Contoh CEO Modern', atau gunakan Sutradara AI di atas.");
+        alert("Isi minimal 1 adegan dulu, klik 'Muat Contoh Full Emosi', atau gunakan Sutradara AI di atas.");
         return;
       }
 
@@ -1489,7 +1602,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       const style = getActiveStyle();
       const moodEn = document.getElementById("mood").value;
       const lockFace = document.getElementById("lockFace").checked;
-      const hasRef = Boolean(refImages.lead1 || refImages.lead2 || refImages.loc);
+      const hasRef = Boolean(refImages.lead1 || refImages.lead2 || refImages.lead3 || refImages.loc);
       const cast = getCastSummary();
       const loc = document.getElementById("location").value.trim() || "consistent main film location";
       const consistencyEn = buildConsistencyEn(cast, loc, style, moodEn, hasRef);
@@ -1500,7 +1613,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
         const motionEn = detectMotionInstruction(act, "");
         const eyeLineEn = "Characters interact naturally facing each other across the frame; NO ONE looks at the camera, DO NOT stand side by side facing forward.";
         const lockEn = lockFace
-          ? `Maintain strict continuity across scenes: identical faces, body proportions, outfits, and lighting from the previous scene. ${eyeLineEn} ${motionEn}.`
+          ? `Maintain strict continuity across scenes: identical faces, body proportions, outfits, and lighting. ${eyeLineEn} ${motionEn}.`
           : `${eyeLineEn} ${motionEn}.`;
         const dlgEn = parsedDlg.text
           ? (parsedDlg.speaker
@@ -1540,44 +1653,48 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       const ratio = document.getElementById("ratio").value;
       const duration = document.getElementById("duration").value;
       const style = getActiveStyle();
+      const emo = EMOTION_LEVEL_MAP[document.getElementById("emotionLevel").value] || EMOTION_LEVEL_MAP.extreme;
       const moodEn = document.getElementById("mood").value;
       const lockFace = document.getElementById("lockFace").checked;
-      const hasRef = Boolean(refImages.lead1 || refImages.lead2 || refImages.loc);
+      const hasRef = Boolean(refImages.lead1 || refImages.lead2 || refImages.lead3 || refImages.loc);
       const cast = getCastSummary();
       const loc = document.getElementById("location").value.trim() || "lokasi utama konsisten";
 
       const btn = document.getElementById("btnAiGenerate");
       btn.disabled = true;
-      setAiStatus(`Sutradara AI sedang menyusun Episode ${ep} (${sceneCount} adegan, genre ${style.label})...`, "loading");
+      setAiStatus(`Sutradara AI sedang menyusun Episode ${ep} (${sceneCount} adegan, Emosi: ${emo.label})...`, "loading");
 
       const castInfo = `
-- Pemeran Utama 1: ${refImages.lead1 ? "lihat foto referensi 1" : (cast.l1.name || "tentukan 1 karakter utama")} (${cast.l1.gender.id}), kostum: ${refImages.lead1 ? "sesuai foto" : (cast.l1.outfit || "tetap")}.
-- Pemeran Utama 2: ${refImages.lead2 ? "lihat foto referensi 2" : (cast.l2.name || "opsional / tentukan jika ada")} (${cast.l2.gender.id}), kostum: ${refImages.lead2 ? "sesuai foto" : (cast.l2.outfit || "tetap")}.
-- Pemain Pembantu: ${cast.support.length > 0 ? cast.support.map(c => `${c.name} (${c.role}, ${c.outfit})`).join(", ") : "tidak ada / tambahkan figuran singkat bila perlu"}.`;
+- Pemeran Utama 1 (${cast.l1.roleType.id}): ${refImages.lead1 ? "lihat foto referensi 1" : (cast.l1.name || "karakter utama 1")} (${cast.l1.gender.id}), kostum: ${refImages.lead1 ? "sesuai foto" : (cast.l1.outfit || "tetap")}.
+- Pemeran Utama 2 (${cast.l2.roleType.id}): ${refImages.lead2 ? "lihat foto referensi 2" : (cast.l2.name || "opsional / tentukan jika ada")} (${cast.l2.gender.id}), kostum: ${refImages.lead2 ? "sesuai foto" : (cast.l2.outfit || "tetap")}.
+- Pemeran Utama 3 / Antagonis (${cast.l3.roleType.id}): ${refImages.lead3 ? "lihat foto referensi 3" : (cast.l3.name || "opsional / penjahat utama")} (${cast.l3.gender.id}), kostum: ${refImages.lead3 ? "sesuai foto" : (cast.l3.outfit || "tetap")}.
+- Pemain Pembantu / Figuran: ${cast.support.length > 0 ? cast.support.map(c => `${c.name} (${c.role}, ${c.outfit})`).join(", ") : "tambahkan reaksi figuran yang relevan di latar bila perlu"}.`;
 
-      const sys = `Kamu adalah sutradara film & series profesional.
-Pecah sinopsis berikut menjadi tepat ${sceneCount} adegan BERURUTAN yang membentuk alur episode utuh (pembukaan -> konflik -> puncak/cliffhanger) untuk "${title}" Episode ${ep}.
+      const sys = `Kamu adalah sutradara drama pendek viral (sekelas Stardust TV / ReelShort).
+Pecah sinopsis berikut menjadi tepat ${sceneCount} adegan BERURUTAN yang membentuk alur episode utuh (pembukaan -> konflik memuncak -> cliffhanger) untuk "${title}" Episode ${ep}.
 Genre WAJIB: ${style.label}.
-Aturan Dunia Cerita (WAJIB DIPATUHI): ${style.rule}
+Aturan Dunia Cerita: ${style.rule}
+Tingkat Emosi & Akting WAJIB (${emo.label}): ${emo.rule}
 ${hasRef ? "PENTING: Pengguna melampirkan FOTO REFERENSI. Ikuti wujud asli pemeran & lokasi dari foto." : `Lokasi utama: ${loc}.`}
 Daftar Pemeran:${castInfo}
-Dialog bahasa Indonesia alami dan singkat (12–18 kata agar pas ${duration}).
-ATURAN PENTING DIALOG, ARAH PANDANG (EYE-LINE) & AKSI FISIK:
-1. WAJIB tentukan dengan TEPAT siapa SATU karakter yang berbicara di kolom "speaker" (jangan sampai karakter menyebut namanya sendiri sebagai lawan bicara).
-2. Jika adegan berisi tarikan paksa, menyeret, mencengkeram, mendobrak pintu, perlawanan, atau kepanikan:
-  - Gunakan tipe kamera "Dynamic side-angle medium shot (3/4 view)" atau "Medium tracking shot" (JANGAN pakai close-up yang menyembunyikan tangan/tubuh).
-  - Jelaskan di "action_en" agar cengkeraman/aksi fisik tetap berlangsung sampai akhir klip (mis: "Throughout the entire clip, keeps a tight forceful grip, visibly resisting, DO NOT let go, DO NOT walk calmly side by side").
-  - Isi "motion_style" dengan "fast tense struggling motion" (bukan smooth natural motion).
-3. WAJIB kunci arah pandang (eye-line) dan posisi kiri-kanan (spatial blocking) agar karakter SALING BERHADAPAN dan TIDAK melihat ke kamera (tulis jelas di "action_en": misalnya karakter A on the LEFT facing RIGHT, karakter B on the RIGHT facing LEFT, staring directly at each other, NO ONE looks at the camera, DO NOT line up facing forward).
+Dialog bahasa Indonesia alami, tajam, emosional, dan singkat (10–18 kata agar pas ${duration}).
+ATURAN PENTING DIALOG, ARAH PANDANG (EYE-LINE), FIGURAN & AKSI FISIK:
+1. WAJIB tentukan dengan TEPAT siapa SATU karakter yang berbicara di kolom "speaker".
+2. Jika adegan berisi penganiayaan, tamparan, tarikan paksa, menyeret, mencengkeram, perlawanan, atau kepanikan:
+  - Gunakan tipe kamera "Intense handheld medium shot" atau "Dynamic side-angle medium shot (3/4 view)".
+  - Jelaskan di "action_en" agar aksi fisik/cengkeraman & ekspresi wajah intens berlangsung sampai akhir klip (DO NOT soften, DO NOT walk calmly).
+  - Isi "motion_style" dengan "raw intense fast-paced struggling motion, handheld camera urgency".
+3. WAJIB kunci arah pandang (eye-line) dan posisi kiri-kanan (spatial blocking) agar karakter SALING BERHADAPAN dan TIDAK melihat ke kamera (NO ONE looks at the camera, DO NOT line up facing forward).
+4. Berikan arahan akting reaktif untuk figuran/pemain pembantu (mis: satpam mencengkeram paksa dengan wajah tegas dingin, atau orang di sekitar terkejut panik).
 WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing comma:
 {
   "scenes": [
     {
-      "shot": "tipe kamera singkat Inggris (mis: Dynamic wide-to-medium side-angle shot (3/4 view) / Over-the-shoulder shot)",
+      "shot": "tipe kamera singkat Inggris",
       "cast_in_scene": "nama pemeran yang muncul di adegan ini",
-      "action_id": "arahan akting, posisi kiri-kanan, arah pandang & transisi bahasa Indonesia",
-      "action_en": "concise English description of exact left-right spatial blocking, eye-line facing each other (NO ONE looks at the camera), physical continuity until the end of the clip, facial expression, and camera movement",
-      "motion_style": "smooth natural motion (untuk adegan tenang) ATAU fast tense struggling motion (untuk aksi paksa/tarikan/panik/laga)",
+      "action_id": "arahan akting emosional, posisi kiri-kanan, arah pandang & reaksi figuran dalam bahasa Indonesia",
+      "action_en": "concise English description of exact left-right spatial blocking, eye-line facing each other (NO ONE looks at the camera), intense micro-expressions, villain cruelty/victim dignity/extra reaction, physical continuity until end of clip",
+      "motion_style": "expressive natural cinematic motion ATAU raw intense fast-paced struggling motion, handheld camera urgency",
       "speaker": "nama SATU karakter yang mengucapkan dialog ini (kosongkan jika tanpa dialog)",
       "dialogue_id": "dialog singkat bahasa Indonesia (kosongkan jika tanpa dialog)"
     }
@@ -1587,6 +1704,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       const parts = [{ text: `${sys}\n\nSinopsis Episode ${ep}: ${idea}` }];
       if (refImages.lead1) parts.push({ inline_data: { mime_type: refImages.lead1.mimeType, data: refImages.lead1.base64 } });
       if (refImages.lead2) parts.push({ inline_data: { mime_type: refImages.lead2.mimeType, data: refImages.lead2.base64 } });
+      if (refImages.lead3) parts.push({ inline_data: { mime_type: refImages.lead3.mimeType, data: refImages.lead3.base64 } });
       if (refImages.loc) parts.push({ inline_data: { mime_type: refImages.loc.mimeType, data: refImages.loc.base64 } });
 
       try {
@@ -1596,7 +1714,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts }],
-            generationConfig: { temperature: 0.75, responseMimeType: "application/json" }
+            generationConfig: { temperature: 0.78, responseMimeType: "application/json" }
           })
         });
         const data = await resp.json();
@@ -1639,7 +1757,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
 
         renderResults(items, title, ep, ratio, duration, hasRef);
         saveToBrowser(false);
-        setAiStatus(`Berhasil menyutradarai ${items.length} adegan (${style.label}) untuk "${title}" Episode ${ep}!`, "ok");
+        setAiStatus(`Berhasil menyutradarai ${items.length} adegan (${style.label} • ${emo.label}) untuk "${title}" Episode ${ep}!`, "ok");
       } catch (err) {
         setAiStatus("Gagal: " + err.message, "error");
       } finally {
