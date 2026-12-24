@@ -334,7 +334,7 @@
 
     <header>
       <h1>🎬 Studio Film &amp; Series AI Profesional</h1>
-      <p>Rancang <strong>Film / Dracin / Drakor / CEO Modern / Klasik</strong> lengkap dengan <strong>Auto-Series Ep 1–12</strong>, <strong>Pengunci Pembicara, Arah Pandang &amp; Aksi Fisik</strong>, <strong>Simpan Proyek</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
+      <p>Rancang <strong>Film / Dracin / Drakor / CEO Modern / Klasik</strong> lengkap dengan <strong>Auto-Series Ep 1–12</strong>, <strong>Kunci Moodboard</strong>, <strong>Pengunci Pembicara, Arah Pandang &amp; Aksi Fisik</strong>, <strong>Simpan Proyek</strong>, &amp; <strong>Mode Foto Asli</strong>.</p>
     </header>
 
     <!-- Simpan & Lanjutkan Proyek Series -->
@@ -344,7 +344,7 @@
         <span class="save-status" id="autoSaveLabel">Otomatis tersimpan di browser</span>
       </h2>
       <p class="hint" style="margin-top:0; margin-bottom:10px;">
-        Kalau hari ini baru selesai <strong>Episode 1–4</strong>, klik <strong>Simpan File Proyek (.json)</strong> agar seluruh alur 12 episode, karakter, lokasi, dan tanda progres tersimpan di laptop. Besok tinggal klik <strong>Buka File Proyek (.json)</strong> untuk lanjut dari Episode 5 tanpa mengulang.
+        Kalau hari ini baru selesai <strong>Episode 1–4</strong>, klik <strong>Simpan File Proyek (.json)</strong> agar seluruh alur 12 episode, moodboard, karakter, lokasi, dan tanda progres tersimpan di laptop. Besok tinggal klik <strong>Buka File Proyek (.json)</strong> untuk lanjut dari Episode 5 tanpa mengulang.
       </p>
       <div class="btn-row" style="margin-top:0;">
         <button type="button" class="btn-success btn-sm" onclick="exportProjectFile()">💾 Simpan File Proyek (.json)</button>
@@ -450,7 +450,7 @@
 
     <!-- 1. Genre, Lokasi & Teknis Kamera -->
     <div class="card">
-      <h2>🎥 1. Genre Film, Lokasi &amp; Standar Kamera</h2>
+      <h2>🎥 1. Genre Film, Lokasi, Moodboard &amp; Standar Kamera</h2>
       <div class="grid-3">
         <div id="genre-wrap">
           <label for="genre">Genre / Dunia Cerita</label>
@@ -509,6 +509,36 @@
             <option value="dark moody night lighting, city lights or moonlight">Malam Elegan &amp; Tegang</option>
             <option value="bright vibrant lighting, clear natural mood">Terang, Jelas &amp; Natural</option>
           </select>
+        </div>
+      </div>
+
+      <!-- Pengunci Moodboard Global -->
+      <div class="cast-block" style="margin-top:12px; border-color:#a78bfa66; background:#141730;">
+        <div class="cast-title" style="color:#c4b5fd;">
+          <span>🎨 Kunci Moodboard / Gaya Visual (Berlaku ke Semua Adegan)</span>
+        </div>
+        <div class="grid">
+          <div>
+            <label for="moodboardPreset">Preset Moodboard Cepat</label>
+            <select id="moodboardPreset" onchange="applyMoodboardPreset()">
+              <option value="">-- Ketik Manual / Bebas --</option>
+              <option value="warm luxury color grading, soft golden highlights, shallow depth of field, 35mm anamorphic lens, glossy modern drama look">CEO Mewah (Hangat &amp; Tajam)</option>
+              <option value="dreamy pastel color palette, soft diffused backlight, gentle bokeh, 50mm lens, romantic K-drama film grain">Drakor Romantis (Lembut &amp; Bokeh)</option>
+              <option value="cool slate blue shadows, high contrast corporate tones, crisp reflections, dramatic thriller atmosphere">Tegang &amp; Konflik Bisnis (Gelap/Dingin)</option>
+              <option value="rich amber candlelight tones, misty atmospheric depth, painterly cinema framing, warm nostalgic film look">Klasik / Kerajaan (Hangat &amp; Epik)</option>
+              <option value="bright vibrant Pixar-like colors, smooth soft subsurface shading, clean global illumination, lively family-friendly look">Animasi 3D Cerah (Halus Ala Pixar)</option>
+            </select>
+          </div>
+          <div>
+            <label for="moodboardLock">Detail Moodboard (Otomatis dikunci di setiap prompt)</label>
+            <input id="moodboardLock" type="text" placeholder="Mis: warm luxury color grading, 35mm lens, moody contrast..." />
+          </div>
+        </div>
+        <div class="check-row" style="margin-top:6px;">
+          <input type="checkbox" id="lockMoodboard" checked />
+          <label for="lockMoodboard" style="margin:0; font-weight:500; cursor:pointer;">
+            Kunci Moodboard ini di setiap adegan &amp; episode (agar warna/nuansa sama di Google Flow)
+          </label>
         </div>
       </div>
 
@@ -775,6 +805,7 @@
     const AUTO_SAVE_FIELDS = [
       "bigIdea", "totalEpisodes", "seriesTitle", "episodeNum", "sceneCount", "storyIdea",
       "genre", "ratio", "duration", "customGenre", "location", "mood",
+      "moodboardPreset", "moodboardLock",
       "l1Name", "l1Gender", "l1OutfitPreset", "l1Outfit", "l2Name", "l2Gender", "l2OutfitPreset", "l2Outfit",
       "scenes", "dialogues"
     ];
@@ -809,6 +840,7 @@
         }
       });
       document.getElementById("lockFace").addEventListener("change", scheduleAutoSave);
+      document.getElementById("lockMoodboard").addEventListener("change", scheduleAutoSave);
       toggleCustomGenre();
     });
 
@@ -826,6 +858,15 @@
       scheduleAutoSave();
     }
 
+    function applyMoodboardPreset() {
+      const preset = document.getElementById("moodboardPreset").value;
+      const input = document.getElementById("moodboardLock");
+      if (preset) {
+        input.value = preset;
+      }
+      scheduleAutoSave();
+    }
+
     function collectProjectData() {
       const fields = {};
       AUTO_SAVE_FIELDS.forEach(id => {
@@ -837,6 +878,7 @@
         savedAt: new Date().toISOString(),
         fields,
         lockFace: document.getElementById("lockFace").checked,
+        lockMoodboard: document.getElementById("lockMoodboard").checked,
         supportingCast,
         episodePlan,
         activeEpisodeIndex
@@ -860,6 +902,9 @@
       });
       if (typeof data.lockFace === "boolean") {
         document.getElementById("lockFace").checked = data.lockFace;
+      }
+      if (typeof data.lockMoodboard === "boolean") {
+        document.getElementById("lockMoodboard").checked = data.lockMoodboard;
       }
       supportingCast = Array.isArray(data.supportingCast) ? data.supportingCast : [];
       supportingCounter = supportingCast.reduce((max, c) => Math.max(max, Number(c.id) || 0), 0);
@@ -990,7 +1035,7 @@
           refImages.lead2 ? "Pemeran Utama 2" : "",
           refImages.loc ? "Lokasi" : ""
         ].filter(Boolean).join(", ");
-        banner.textContent = `✅ Mode Foto Asli Aktif (${list}): wajah & lokasi murni mengikuti foto referensi, sementara Genre tetap bebas Anda pilih untuk arah cerita.`;
+        banner.textContent = `✅ Mode Foto Asli Aktif (${list}): wajah & lokasi murni mengikuti foto referensi, sementara Genre & Moodboard tetap bebas Anda kunci.`;
         banner.style.display = "block";
       } else {
         banner.style.display = "none";
@@ -1289,6 +1334,8 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       document.getElementById("genre").value = "ceo";
       toggleCustomGenre();
       document.getElementById("location").value = "ruang kantor mewah di lantai 30 gedung pencakar langit";
+      document.getElementById("moodboardPreset").value = "warm luxury color grading, soft golden highlights, shallow depth of field, 35mm anamorphic lens, glossy modern drama look";
+      applyMoodboardPreset();
       document.getElementById("l1Name").value = "Mau Lan (asisten pribadi)";
       document.getElementById("l1Gender").value = "wanita";
       document.getElementById("l1OutfitPreset").value = "";
@@ -1321,6 +1368,8 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       document.getElementById("seriesTitle").value = "";
       document.getElementById("storyIdea").value = "";
       document.getElementById("location").value = "";
+      document.getElementById("moodboardPreset").value = "";
+      document.getElementById("moodboardLock").value = "";
       document.getElementById("l1Name").value = "";
       document.getElementById("l1OutfitPreset").value = "";
       document.getElementById("l1Outfit").readOnly = false;
@@ -1362,10 +1411,18 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
       } else {
         blocks.push(`Setting: ${loc}.`);
       }
+
+      const mbLocked = document.getElementById("lockMoodboard")?.checked;
+      const mbText = document.getElementById("moodboardLock")?.value.trim() || "";
+
       if (!hasRef) {
         blocks.push(`Visual style: ${style.en}, ${moodEn}.`);
       } else {
-        blocks.push("Visual style: realistic natural video strictly preserving the colors, lighting, and identity from the uploaded reference photo(s).");
+        blocks.push("Visual style: realistic natural video strictly preserving the identity and details from the uploaded reference photo(s).");
+      }
+
+      if (mbLocked && mbText) {
+        blocks.push(`Moodboard lock (keep exact palette & lighting across all clips): ${mbText}.`);
       }
       return blocks.join(" ");
     }
@@ -1453,7 +1510,7 @@ WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing com
         return {
           shot,
           en: `[Series: ${title} | Ep ${ep} Scene ${i + 1}/${sceneLines.length} | ${ratio} | ${duration}] Camera: ${shot}. ${consistencyEn} Action: ${act}.${dlgEn} ${lockEn}`,
-          id: `[${title} | Ep ${ep} Adegan ${i + 1}/${sceneLines.length} | ${shot}]\nAksi: ${act}${parsedDlg.text ? `\nYang bicara: ${parsedDlg.speaker || "Pemeran utama"}\nDialog: "${parsedDlg.text}"` : ""}\nKontinuitas: wajah, kostum, lokasi, dan arah pandang saling berhadapan dikunci.`
+          id: `[${title} | Ep ${ep} Adegan ${i + 1}/${sceneLines.length} | ${shot}]\nAksi: ${act}${parsedDlg.text ? `\nYang bicara: ${parsedDlg.speaker || "Pemeran utama"}\nDialog: "${parsedDlg.text}"` : ""}\nKontinuitas: wajah, kostum, moodboard, lokasi, dan arah pandang saling berhadapan dikunci.`
         };
       });
 
@@ -1508,9 +1565,9 @@ Dialog bahasa Indonesia alami dan singkat (12–18 kata agar pas ${duration}).
 ATURAN PENTING DIALOG, ARAH PANDANG (EYE-LINE) & AKSI FISIK:
 1. WAJIB tentukan dengan TEPAT siapa SATU karakter yang berbicara di kolom "speaker" (jangan sampai karakter menyebut namanya sendiri sebagai lawan bicara).
 2. Jika adegan berisi tarikan paksa, menyeret, mencengkeram, mendobrak pintu, perlawanan, atau kepanikan:
-   - Gunakan tipe kamera "Dynamic side-angle medium shot (3/4 view)" atau "Medium tracking shot" (JANGAN pakai close-up yang menyembunyikan tangan/tubuh).
-   - Jelaskan di "action_en" agar cengkeraman/aksi fisik tetap berlangsung sampai akhir klip (mis: "Throughout the entire clip, keeps a tight forceful grip, visibly resisting, DO NOT let go, DO NOT walk calmly side by side").
-   - Isi "motion_style" dengan "fast tense struggling motion" (bukan smooth natural motion).
+  - Gunakan tipe kamera "Dynamic side-angle medium shot (3/4 view)" atau "Medium tracking shot" (JANGAN pakai close-up yang menyembunyikan tangan/tubuh).
+  - Jelaskan di "action_en" agar cengkeraman/aksi fisik tetap berlangsung sampai akhir klip (mis: "Throughout the entire clip, keeps a tight forceful grip, visibly resisting, DO NOT let go, DO NOT walk calmly side by side").
+  - Isi "motion_style" dengan "fast tense struggling motion" (bukan smooth natural motion).
 3. WAJIB kunci arah pandang (eye-line) dan posisi kiri-kanan (spatial blocking) agar karakter SALING BERHADAPAN dan TIDAK melihat ke kamera (tulis jelas di "action_en": misalnya karakter A on the LEFT facing RIGHT, karakter B on the RIGHT facing LEFT, staring directly at each other, NO ONE looks at the camera, DO NOT line up facing forward).
 WAJIB keluarkan HANYA JSON valid tanpa markdown backticks dan tanpa trailing comma:
 {
