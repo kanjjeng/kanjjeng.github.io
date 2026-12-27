@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COVER STUDIO AI</title>
+<meta name="theme-color" content="#11111b">
+<style>
+:root{--bg:#0d0e16;--panel:#171925;--panel2:#202333;--line:#303449;--text:#f4f4fb;--muted:#a7abc0;--gold:#e9bd68;--pink:#d66a9a;--green:#58c7a4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#292039 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Segoe UI,sans-serif}
+header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:#10111bdc;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#f4d38b,#a45c9c);display:grid;place-items:center;color:#17111d;font-weight:900;font-size:20px}.brand h1{font-size:16px;letter-spacing:1.3px;margin:0}.brand small{color:var(--muted)}
+button,.btn,select,input,textarea{font:inherit}button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:9px;cursor:pointer}button:hover,.btn:hover{border-color:var(--gold)}button.primary{background:linear-gradient(120deg,#b77a43,#e2b966);color:#21180f;border:0;font-weight:800}button.danger{color:#ff9b9b}
+.layout{display:grid;grid-template-columns:340px minmax(300px,1fr) 300px;gap:14px;padding:14px;max-width:1600px;margin:auto}.panel{background:linear-gradient(180deg,#191b29,#141622);border:1px solid var(--line);border-radius:14px;overflow:hidden}.panel h2{font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);margin:0;padding:14px 15px;border-bottom:1px solid var(--line)}.inside{padding:14px;display:grid;gap:11px}
+label{display:grid;gap:5px;color:#c9cadd;font-size:12px;font-weight:650}input,select,textarea{width:100%;background:#0f111b;color:var(--text);border:1px solid #363a50;border-radius:8px;padding:9px;outline:none}textarea{min-height:76px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0;flex:1}.muted{color:var(--muted);font-size:11px}.upload{border:1px dashed #555b76;border-radius:9px;padding:12px;text-align:center;background:#11131e;color:var(--muted)}.upload input{border:0;padding:4px;background:transparent}.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.thumb{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0c0d14}.thumb img{width:100%;height:82px;object-fit:cover;display:block}.thumb span{display:block;padding:4px;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thumb button{position:absolute;right:3px;top:3px;padding:2px 6px;background:#17111dcc}
+.stage{padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:650px}.stagebar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.canvas-wrap{width:min(100%,510px);padding:10px;background:#090a10;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px #0008}.canvas-container{margin:auto!important}.canvas-container canvas{border-radius:2px}.canvas-note{font-size:11px;color:var(--muted);text-align:center}.toolgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.toolgrid button{font-size:12px}.status{padding:9px;border-radius:8px;background:#101d1a;color:#8ee1c4;font-size:11px;white-space:pre-wrap}.status.err{background:#2a1519;color:#ffb0b0}.right .inside{gap:13px}.section{border-bottom:1px solid var(--line);padding-bottom:12px}.section:last-child{border:0;padding:0}.section h3{font-size:12px;margin:0 0 9px;color:#e7d4b0}.footer{color:var(--muted);font-size:11px;text-align:center;padding:18px}
+@media(max-width:1100px){.layout{grid-template-columns:300px minmax(280px,1fr)}.right{grid-column:1/-1}.right .inside{grid-template-columns:repeat(3,1fr)}}@media(max-width:720px){header{padding:12px}.layout{display:flex;flex-direction:column;padding:8px}.stage{order:-1;min-height:0;padding:10px}.canvas-wrap{width:min(100%,390px)}.right .inside{grid-template-columns:1fr}.brand h1{font-size:13px}}
+</style>
+</head>// Cloudflare Worker proxy untuk endpoint gambar yang kompatibel dengan format OpenAI Images API.
+// Atur IMAGE_API_URL, IMAGE_API_KEY, dan DEFAULT_MODEL sebagai Worker secrets/variables.
+// Jangan pernah menaruh API key rahasia di index.html atau repository publik.
+export default {
+  async fetch(request, env) {
+    const cors = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization"
+    };
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
+    if (!env.IMAGE_API_URL || !env.IMAGE_API_KEY) {
+      return Response.json({ error: "IMAGE_API_URL atau IMAGE_API_KEY belum diatur." }, { status: 500, headers: cors });
+    }
+    try {
+      const input = await request.json();
+      const prompt = String(input.prompt || "").trim();
+      if (!prompt) return Response.json({ error: "Prompt wajib diisi." }, { status: 400, headers: cors });
+      // Adapter dasar: penyedia harus menerima JSON {model,prompt,size} dan mengembalikan
+      // data[0].url atau data[0].b64_json (atau url / image_url / image).
+      const payload = {
+        model: input.model || env.DEFAULT_MODEL || undefined,
+        prompt,
+        size: input.size || "1024x1792",
+        n: 1
+      };
+      const upstream = await fetch(env.IMAGE_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${env.IMAGE_API_KEY}`
+        },
+        body: JSON.stringify(payload)
+      });
+      const body = await upstream.text();
+      return new Response(body, {
+        status: upstream.status,
+        headers: { ...cors, "Content-Type": upstream.headers.get("Content-Type") || "application/json" }
+      });
+    } catch (error) {
+      return Response.json({ error: error.message || "Worker error" }, { status: 500, headers: cors });
+    }
+  }
+};
+
+<body>
+<header><div class="brand"><div class="logo">N</div><div><h1>COVER STUDIO AI</h1><small>Hybrid drama cover creator · Reels 9:16</small></div></div><div class="row" style="flex:0 0 auto"><button id="saveProject">Simpan proyek</button><button id="loadProject">Buka proyek</button></div></header>
+<main class="layout">
+<section class="panel">
+<h2>01 · Cerita & referensi</h2><div class="inside">
+<label>Judul drama<input id="title" value="ISTRI YANG DIBUANG"></label>
+<label>Subjudul / tagline<input id="tagline" value="Pengorbanan yang tak pernah dihargai"></label>
+<label>Sinopsis / ide cerita<textarea id="story" placeholder="Tuliskan konflik utama, hubungan tokoh, dan suasana cerita..."></textarea></label>
+<div class="row"><label>Genre<select id="genre"><option>Drama keluarga</option><option>Romansa CEO</option><option>Pengkhianatan</option><option>Balas dendam</option><option>Perjuangan hidup</option><option>Komedi romantis</option></select></label><label>Nuansa<select id="mood"><option>Emosional dan dramatis</option><option>Mewah dan elegan</option><option>Gelap dan misterius</option><option>Romantis dan hangat</option><option>Menegangkan</option></select></label></div>
+<label>Foto referensi karakter <span class="muted">Unggah foto tokoh satu per satu. Foto akan dipakai sebagai acuan visual.</span><div class="upload">Pilih foto karakter<input id="refs" type="file" accept="image/*" multiple></div></label>
+<div id="thumbs" class="thumbs"></div>
+<label>Catatan komposisi AI<textarea id="composition" placeholder="Contoh: wanita utama di depan, pria CEO di belakang kanan, ibu mertua di kiri. Pertahankan ciri wajah dari referensi."></textarea></label>
+<button class="primary" id="buildPrompt">Susun prompt AI otomatis</button>
+<label>Prompt gambar<textarea id="prompt" placeholder="Prompt gambar akan disusun di sini. Anda dapat mengeditnya."></textarea></label>
+<div class="row"><button class="primary" id="generate">Generate gambar AI</button><button id="copyPrompt">Salin prompt</button></div>
+<div class="muted">Generator AI memerlukan endpoint API yang kompatibel. Atur endpoint melalui panel Pengaturan AI di sebelah kanan. Jika belum terhubung, prompt dapat disalin ke layanan gambar AI pilihan Anda lalu hasilnya diunggah ke editor.</div>
+<div id="aiStatus" class="status">Siap. Unggah referensi, susun prompt, lalu generate.</div>
+</div></section>
+<section class="panel"><h2>02 · Kanvas cover — 9:16</h2><div class="stage">
+<div class="stagebar"><div><b>Editor visual</b><div class="muted">Klik elemen untuk memilih · seret untuk memindahkan</div></div><div class="row" style="flex:0 0 auto"><button id="undo">↶</button><button id="redo">↷</button><button id="clear">Reset</button></div></div>
+<div class="canvas-wrap"><canvas id="cover" width="900" height="1600"></canvas></div>
+<div class="toolgrid" style="width:min(100%,510px)"><button id="addTitle">+ Judul</button><button id="addTagline">+ Tagline</button><button id="addText">+ Teks bebas</button><button id="addImage">+ Foto / background</button><button id="front">Ke depan</button><button id="back">Ke belakang</button><button id="delete">Hapus elemen</button><button id="fit">Sesuaikan kanvas</button></div>
+<div class="canvas-note">Desain 900 × 1600 px · Rasio 9:16 · hasil ekspor dapat diunduh dalam PNG/JPG.</div>
+</div></section>
+<section class="panel right"><h2>03 · Edit & ekspor</h2><div class="inside">
+<div class="section"><h3>Elemen terpilih</h3><label>Teks<input id="editText" placeholder="Pilih elemen teks"></label><div class="row"><label>Ukuran font<input id="fontSize" type="number" min="8" max="220" value="64"></label><label>Warna<input id="fill" type="color" value="#ffffff"></label></div><label>Jenis font<select id="fontFamily"><option>Georgia</option><option>Arial</option><option>Impact</option><option>Trebuchet MS</option><option>Times New Roman</option></select></label><div class="row"><button id="bold">Tebal</button><button id="shadow">Bayangan</button></div></div>
+<div class="section"><h3>Latar & dekorasi</h3><label>Warna latar<input id="bgColor" type="color" value="#211b29"></label><label>Unggah background<input id="background" type="file" accept="image/*"></label><label>Overlay gelap <input id="overlay" type="range" min="0" max="80" value="20"></label><div class="row"><button id="addFrame">Bingkai emas</button><button id="addBadge">Label episode</button></div></div>
+<div class="section"><h3>Template cepat</h3><div class="toolgrid"><button data-template="romance">Romansa</button><button data-template="betrayal">Pengkhianatan</button><button data-template="family">Keluarga</button><button data-template="revenge">Balas dendam</button></div></div>
+<div class="section"><h3>Ekspor cover</h3><label>Format<select id="format"><option value="png">PNG kualitas tinggi</option><option value="jpeg">JPG</option></select></label><button class="primary" id="download">⬇ Download cover</button><button id="exportJson">Ekspor proyek JSON</button><label>Impor proyek JSON<input id="importJson" type="file" accept=".json,application/json"></label></div>
+<div class="section"><h3>Pengaturan AI</h3><label>URL endpoint API / Worker<input id="apiUrl" placeholder="https://worker-domain.workers.dev/generate"></label><label>Nama model (opsional)<input id="model" placeholder="Model sesuai penyedia API"></label><label>Rasio gambar<select id="aiSize"><option value="1024x1792">Portrait 9:16 (jika didukung)</option><option value="1024x1536">Portrait</option><option value="1024x1024">Square</option></select></label><div class="muted">Kunci API tidak disimpan di halaman ini. Gunakan Worker proxy dan simpan kunci sebagai secret di dashboard penyedia Worker.</div><button id="saveSettings">Simpan pengaturan</button></div>
+</div></section>
+</main>
+<div class="footer">COVER STUDIO AI · Simpan hasil dan proyek secara berkala. Foto referensi diproses di browser sampai Anda menekan Generate.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const canvas=new fabric.Canvas('cover',{preserveObjectStacking:true,selection:true});
+canvas.setBackgroundColor('#211b29',canvas.renderAll.bind(canvas));
+let refs=[], history=[], histIndex=-1, restoring=false;
+function snapshot(){if(restoring)return;const s=JSON.stringify(canvas.toJSON());history=history.slice(0,histIndex+1);history.push(s);if(history.length>40)history.shift();histIndex=history.length-1}
+function restore(i){if(i<0||i>=history.length)return;restoring=true;canvas.loadFromJSON(history[i],()=>{canvas.renderAll();restoring=false;histIndex=i;syncSelected()})}
+canvas.on('object:added',snapshot);canvas.on('object:modified',snapshot);canvas.on('object:removed',snapshot);
+function addText(text,opts={}){const t=new fabric.Textbox(text,{left:opts.left??70,top:opts.top??1250,width:760,fontFamily:opts.fontFamily||'Georgia',fontSize:opts.fontSize||76,fill:opts.fill||'#fff',fontWeight:opts.fontWeight||'bold',textAlign:opts.textAlign||'center',stroke:opts.stroke||'#2b1720',strokeWidth:opts.strokeWidth??1,shadow:opts.shadow?new fabric.Shadow({color:'#000',blur:16,offsetX:2,offsetY:5}):null,lineHeight:0.95,editable:true,...opts});canvas.add(t);canvas.setActiveObject(t);canvas.renderAll();return t}
+function addImageFromURL(url,cb){fabric.Image.fromURL(url,img=>{if(!img)return;const scale=Math.max(900/img.width,1600/img.height);img.set({left:0,top:0,scaleX:scale,scaleY:scale,selectable:true});canvas.add(img);img.sendToBack();canvas.renderAll();if(cb)cb(img)},{crossOrigin:'anonymous'})}
+function fileURL(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file)})}
+$('refs').addEventListener('change',async e=>{for(const f of e.target.files){const url=await fileURL(f);refs.push({name:f.name,url});const d=document.createElement('div');d.className='thumb';d.innerHTML=`<img src="${url}"><span></span><button title="Hapus">×</button>`;d.querySelector('span').textContent=f.name;d.querySelector('button').onclick=()=>{refs=refs.filter(x=>x.url!==url);d.remove()};$('thumbs').appendChild(d)}e.target.value=''});
+function buildPrompt(){const title=$('title').value,story=$('story').value,genre=$('genre').value,mood=$('mood').value,tag=$('tagline').value,composition=$('composition').value;return `Create a premium vertical 9:16 Indonesian short-drama poster/cover. Genre: ${genre}. Mood: ${mood}. Main title text concept: "${title}". Tagline: "${tag}". Story context: ${story||'Emotional dramatic relationship conflict.'}. Character composition: ${composition||'Arrange the main characters in a layered cinematic ensemble, protagonist prominent in foreground, supporting characters behind.'}. Use uploaded character reference photos as strict visual identity references: preserve each person's recognizable facial identity, age, hairstyle and key features; do not merge identities. Premium hyper-realistic cinematic photography, expressive faces, rich dramatic lighting, detailed wardrobe, polished color grading, strong foreground-background separation, elegant gold and ivory poster typography area, professional social-media drama cover design. Keep title area readable and uncluttered. No watermark, no logos, no extra fingers, no duplicated faces. Vertical 9:16 composition.`}
+$('buildPrompt').onclick=()=>{$('prompt').value=buildPrompt();status('Prompt otomatis dibuat. Periksa dan edit prompt sebelum generate.')};
+function status(s,err=false){$('aiStatus').textContent=s;$('aiStatus').className='status'+(err?' err':'')}
+$('copyPrompt').onclick=async()=>{if(!$('prompt').value)$('prompt').value=buildPrompt();await navigator.clipboard.writeText($('prompt').value);status('Prompt disalin. Tempelkan ke layanan AI gambar jika belum mengatur endpoint.')};
+$('generate').onclick=async()=>{const endpoint=$('apiUrl').value.trim();if(!endpoint){$('prompt').value=$('prompt').value||buildPrompt();await navigator.clipboard.writeText($('prompt').value).catch(()=>{});status('Endpoint AI belum diatur. Prompt sudah disiapkan; salin prompt dan generate di layanan AI Anda, lalu unggah hasilnya ke kanvas.',true);return}
+try{status('Menghubungi layanan AI…');const prompt=$('prompt').value||buildPrompt();$('prompt').value=prompt;const body={prompt,model:$('model').value.trim(),size:$('aiSize').value,reference_images:refs.map(r=>r.url)};const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!response.ok)throw new Error('HTTP '+response.status+' — '+(await response.text()).slice(0,300));const data=await response.json();let image=data.image||data.image_url||data.url||data.data?.[0]?.url;const b64=data.b64_json||data.data?.[0]?.b64_json;if(b64)image='data:image/png;base64,'+b64;if(!image)throw new Error('Respons API tidak berisi image, image_url, url, atau data[0].b64_json. Sesuaikan Worker dengan format penyedia.');addImageFromURL(image);status('Gambar AI diterima dan ditambahkan ke kanvas. Anda dapat mengedit serta menambahkan judul.') }catch(e){status('Generate gagal: '+e.message,true)}};
+$('background').onchange=async e=>{const f=e.target.files[0];if(!f)return;const url=await fileURL(f);addImageFromURL(url);e.target.value=''};
+$('addImage').onclick=()=>$('background').click();
+$('addTitle').onclick=()=>addText($('title').value||'JUDUL DRAMA',{top:1180,fontSize:105,shadow:true});
+$('addTagline').onclick=()=>addText($('tagline').value||'Tagline cerita',{top:1320,fontSize:38,fill:'#f2d28b',shadow:true});
+$('addText').onclick=()=>addText('Teks baru',{top:1450,fontSize:40});
+$('addFrame').onclick=()=>{const r=new fabric.Rect({left:24,top:24,width:852,height:1552,fill:'transparent',stroke:'#e9bd68',strokeWidth:5,selectable:true});canvas.add(r);canvas.setActiveObject(r)};
+$('addBadge').onclick=()=>{const b=new fabric.Group([new fabric.Rect({width:210,height:58,rx:12,ry:12,fill:'#e9bd68'}),new fabric.Text('EPISODE 1',{left:105,top:29,originX:'center',originY:'center',fontSize:27,fontWeight:'bold',fill:'#21180f'})],{left:345,top:1480});canvas.add(b);canvas.setActiveObject(b)};
+$('bgColor').oninput=e=>{canvas.setBackgroundColor(e.target.value,canvas.renderAll.bind(canvas))};
+$('overlay').oninput=e=>{let o=canvas.getObjects().find(x=>x._overlay);if(o)canvas.remove(o);const rect=new fabric.Rect({left:0,top:0,width:900,height:1600,fill:`rgba(0,0,0,${e.target.value/100})`,selectable:false,evented:false});rect._overlay=true;canvas.add(rect);rect.sendToBack();canvas.renderAll()};
+function syncSelected(){const o=canvas.getActiveObject();const isText=o&&(o.type==='textbox'||o.type==='text'||o.type==='i-text');$('editText').value=isText?o.text:'';$('fontSize').value=isText?o.fontSize:64;$('fill').value=isText&&typeof o.fill==='string'&&o.fill[0]==='#'?o.fill:'#ffffff';$('fontFamily').value=isText?o.fontFamily:'Georgia'}
+canvas.on('selection:created',syncSelected);canvas.on('selection:updated',syncSelected);canvas.on('selection:cleared',syncSelected);
+$('editText').oninput=e=>{const o=canvas.getActiveObject();if(o&&'text'in o){o.set('text',e.target.value);canvas.requestRenderAll()}};
+$('fontSize').onchange=e=>{const o=canvas.getActiveObject();if(o&&'fontSize'in o){o.set('fontSize',+e.target.value);canvas.requestRenderAll()}};
+$('fill').oninput=e=>{const o=canvas.getActiveObject();if(o&&'fill'in o){o.set('fill',e.target.value);canvas.requestRenderAll()}};
+$('fontFamily').onchange=e=>{const o=canvas.getActiveObject();if(o&&'fontFamily'in o){o.set('fontFamily',e.target.value);canvas.requestRenderAll()}};
+$('bold').onclick=()=>{const o=canvas.getActiveObject();if(o&&'fontWeight'in o){o.set('fontWeight',o.fontWeight==='bold'?'normal':'bold');canvas.requestRenderAll()}};
+$('shadow').onclick=()=>{const o=canvas.getActiveObject();if(o&&'shadow'in o){o.set('shadow',o.shadow?null:new fabric.Shadow({color:'#000',blur:18,offsetX:2,offsetY:5}));canvas.requestRenderAll()}};
+$('delete').onclick=()=>{const o=canvas.getActiveObject();if(o){canvas.remove(o);canvas.discardActiveObject();canvas.renderAll()}};
+$('front').onclick=()=>{const o=canvas.getActiveObject();if(o)o.bringToFront()};
+$('back').onclick=()=>{const o=canvas.getActiveObject();if(o)o.sendToBack()};
+$('undo').onclick=()=>restore(histIndex-1);$('redo').onclick=()=>restore(histIndex+1);
+$('clear').onclick=()=>{if(confirm('Kosongkan semua elemen kanvas?')){canvas.clear();canvas.setBackgroundColor($('bgColor').value,canvas.renderAll.bind(canvas));snapshot()}};
+$('fit').onclick=()=>{canvas.setZoom(1);canvas.setViewportTransform([1,0,0,1,0,0]);canvas.renderAll()};
+$('download').onclick=()=>{const fmt=$('format').value;const url=canvas.toDataURL({format:fmt==='jpeg'?'jpeg':'png',quality:0.95,multiplier:1});const a=document.createElement('a');a.href=url;a.download=(($('title').value||'cover-studio').toLowerCase().replace(/[^a-z0-9]+/g,'-'))+'.'+(fmt==='jpeg'?'jpg':'png');a.click()};
+function project(){return {version:1,title:$('title').value,tagline:$('tagline').value,story:$('story').value,genre:$('genre').value,mood:$('mood').value,composition:$('composition').value,prompt:$('prompt').value,canvas:canvas.toJSON(),settings:{apiUrl:$('apiUrl').value,model:$('model').value,aiSize:$('aiSize').value,bgColor:$('bgColor').value}}}
+$('saveProject').onclick=()=>{localStorage.setItem('cover-studio-project',JSON.stringify(project()));status('Proyek tersimpan di browser ini.')};
+$('loadProject').onclick=()=>{const p=localStorage.getItem('cover-studio-project');if(!p){alert('Belum ada proyek tersimpan.');return}loadP(JSON.parse(p))};
+function loadP(p){['title','tagline','story','genre','mood','composition','prompt'].forEach(k=>{if(p[k]!==undefined)$(k).value=p[k]});if(p.settings)Object.entries(p.settings).forEach(([k,v])=>{if($(k))$(k).value=v});canvas.loadFromJSON(p.canvas,()=>{canvas.renderAll();snapshot();status('Proyek berhasil dibuka.')})}
+$('exportJson').onclick=()=>{const blob=new Blob([JSON.stringify(project())],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cover-studio-project.json';a.click();URL.revokeObjectURL(a.href)};
+$('importJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{loadP(JSON.parse(await f.text()))}catch(err){alert('File proyek tidak valid: '+err.message)}e.target.value=''};
+$('saveSettings').onclick=()=>{localStorage.setItem('cover-studio-ai-settings',JSON.stringify({apiUrl:$('apiUrl').value,model:$('model').value,aiSize:$('aiSize').value}));status('Pengaturan AI disimpan di browser.')};
+try{const s=JSON.parse(localStorage.getItem('cover-studio-ai-settings')||'{}');Object.entries(s).forEach(([k,v])=>{if($(k))$(k).value=v})}catch(e){}
+document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{canvas.clear();const t=b.dataset.template;const themes={romance:['#211b29','#f2d28b'],betrayal:['#211017','#f1c0c5'],family:['#17232b','#f5dba5'],revenge:['#190f18','#d9a1a1']};$('bgColor').value=themes[t][0];canvas.setBackgroundColor(themes[t][0],canvas.renderAll.bind(canvas));addText($('title').value||({romance:'CINTA SEJATI',betrayal:'PENGKHIANATAN',family:'KELUARGA',revenge:'BALAS DENDAM'}[t]),{top:1180,fontSize:96,fill:themes[t][1],shadow:true});addText($('tagline').value,{top:1325,fontSize:38,fill:'#fff',shadow:true});const r=new fabric.Rect({left:24,top:24,width:852,height:1552,fill:'transparent',stroke:themes[t][1],strokeWidth:5});canvas.add(r);snapshot()});
+canvas.add(new fabric.Rect({left:0,top:0,width:900,height:1600,fill:'rgba(0,0,0,0)',selectable:false,evented:false}));canvas.clear();canvas.setBackgroundColor('#211b29',canvas.renderAll.bind(canvas));addText('JUDUL DRAMA',{top:1190,fontSize:104,fill:'#f2d28b',shadow:true});addText('Tagline cerita',{top:1330,fontSize:38,fill:'#fff',shadow:true});snapshot();
+</script># COVER STUDIO AI
+
+Aplikasi pembuat cover drama vertikal 9:16 dengan alur hybrid:
+1. Susun prompt gambar AI dari judul, sinopsis, genre, mood, komposisi dan foto referensi.
+2. Generate melalui endpoint AI yang kompatibel, atau salin prompt dan generate di layanan pilihan lalu unggah hasilnya.
+3. Edit hasil di kanvas Fabric.js: pindah/ubah ukuran elemen, teks, font, warna, bingkai, label episode, overlay.
+4. Ekspor PNG/JPG 900 × 1600 atau simpan proyek JSON untuk diedit lagi.
+
+## Publikasi ke GitHub Pages
+1. Buat repository baru, misalnya `cover-studio-ai`.
+2. Unggah `index.html`, `worker.js` (opsional), dan `README.md` ke root repository.
+3. Buka **Settings → Pages**.
+4. Pada **Build and deployment**, pilih **Deploy from a branch**, branch `main`, folder `/ (root)`, lalu Save.
+5. Tunggu URL GitHub Pages muncul.
+
+## Mengaktifkan Generate AI
+Aplikasi editor tetap bisa dipakai tanpa API. Tombol Generate AI memerlukan endpoint HTTP POST yang menerima:
+```json
+{"prompt":"...","model":"nama-model","size":"1024x1792","reference_images":["data:image/..."]}
+```
+Endpoint dapat berupa Cloudflare Worker atau backend sendiri. Respons gambar yang didukung frontend:
+- `{ "url": "https://..." }`
+- `{ "image_url": "https://..." }`
+- `{ "image": "data:image/png;base64,..." }`
+- `{ "b64_json": "..." }`
+- `{ "data": [{ "url": "..." }] }`
+- `{ "data": [{ "b64_json": "..." }] }`
+
+### Cloudflare Worker (adapter dasar)
+`worker.js` adalah proxy dasar untuk penyedia yang kompatibel dengan format OpenAI Images API:
+- Deploy Worker dari dashboard Cloudflare.
+- Tambahkan Worker variables/secrets:
+  - `IMAGE_API_URL` = URL endpoint image generation provider
+  - `IMAGE_API_KEY` = API key rahasia (gunakan **Secret**, jangan Variable biasa jika tersedia)
+  - `DEFAULT_MODEL` = nama model (opsional)
+- Di aplikasi, isi URL Worker pada **Pengaturan AI**, lalu simpan.
+- Worker meneruskan `{model,prompt,size,n}` dan mengembalikan respons upstream.
+
+**Penting:** API gambar memiliki format, parameter ukuran, dan dukungan foto referensi yang berbeda-beda. Worker contoh ini adalah adapter generik untuk API yang menerima format tersebut. Bila provider membutuhkan format multipart, field referensi khusus, atau struktur respons berbeda, sesuaikan `worker.js`. Pada versi dasar, foto referensi disertakan ke frontend request tetapi belum diteruskan oleh Worker ke provider karena implementasi upload referensi berbeda antar-provider. Agar AI benar-benar menjaga identitas wajah, adapter perlu disesuaikan dengan provider yang mendukung image-to-image/reference input.
+
+## Catatan privasi & batasan
+- Foto referensi tetap berada di browser sampai pengguna menekan Generate.
+- Proyek tersimpan di LocalStorage browser atau file JSON yang diekspor.
+- Jangan masukkan API key ke file HTML publik.
+- Fabric.js dan font eksternal dimuat dari CDN, sehingga koneksi internet diperlukan.
+- Gunakan foto yang Anda miliki hak atau izinnya.
+
+</body></html>
