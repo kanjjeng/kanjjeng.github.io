@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Film &amp; Series AI — Multi-Lokasi Sinetron Dinamis</title>
+  <title>Studio Film &amp; Series AI — Multi-Lokasi &amp; Video Reference Lock</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -355,7 +355,7 @@
 
     <header>
       <h1>🎬 Studio Film &amp; Series AI — Multi-Lokasi Sinetron</h1>
-      <p>Form Cepat <strong>4 Langkah</strong> • <strong>Pindah Lokasi Dinamis (Rumah → Pasar → Kantor)</strong> • <strong>Hyper-Realistic 3D Indonesian Drama (Extreme Glossy Wax Porcelain CGI)</strong> • <strong>Simpan &amp; Hapus Manual Foto Referensi</strong>.</p>
+      <p>Form Cepat <strong>4 Langkah</strong> • <strong>Pindah Lokasi Dinamis (Rumah → Pasar → Kantor)</strong> • <strong>Video Reference Lock</strong> • <strong>Hyper-Realistic 3D Indonesian Drama (Extreme Glossy Wax Porcelain CGI)</strong>.</p>
     </header>
 
     <!-- Simpan & Lanjutkan Proyek -->
@@ -506,10 +506,16 @@
       <p class="hint" style="margin-top:0; margin-bottom:10px;">
         AI akan <strong>memindahkan lokasi antar adegan secara alami</strong> seperti sinetron resmi (contoh: adegan 1 di <strong>Rumah</strong>, adegan 2 di <strong>Pasar</strong>, adegan 3–4 di <strong>Kantor</strong>). Anda juga bebas menambahkan foto referensi untuk tiap lokasi.
       </p>
-      <div class="check-row" style="margin-top:0; margin-bottom:12px;">
+      <div class="check-row" style="margin-top:0; margin-bottom:10px;">
         <input type="checkbox" id="dynamicLocationFlow" checked />
         <label for="dynamicLocationFlow" style="margin:0; font-weight:600; color:#7dd3fc; cursor:pointer;">
           Wajib ganti lokasi mengikuti alur cerita sinetron resmi (jangan diam di 1 lokasi saja)
+        </label>
+      </div>
+      <div class="check-row" style="margin-top:0; margin-bottom:12px;">
+        <input type="checkbox" id="videoRefLock" checked />
+        <label for="videoRefLock" style="margin:0; font-weight:600; color:#86efac; cursor:pointer;">
+          Kunci Mode Foto Referensi Video (Google Flow / Kling / Runway) — tetap konsisten sesuai foto yang Anda lampirkan saat generate video, meski tanpa upload foto di storyboard ini
         </label>
       </div>
       <div id="locationRefList"></div>
@@ -559,7 +565,7 @@
           </div>
         </div>
         <div style="margin-top:8px;">
-          <label for="refLead1">Upload Foto Pemeran Utama 1 (Opsional)</label>
+          <label for="refLead1">Upload Foto Pemeran Utama 1 (Opsional — atau lampirkan langsung di generator video)</label>
           <input id="refLead1" type="file" accept="image/*" onchange="handleLeadRefUpload('lead1', this)" />
           <div class="ref-preview-wrap" id="prev-wrap-lead1">
             <img id="prev-img-lead1" alt="Preview Utama 1" />
@@ -597,7 +603,7 @@
           </div>
         </div>
         <div style="margin-top:8px;">
-          <label for="refLead2">Upload Foto Pemeran Utama 2 (Opsional)</label>
+          <label for="refLead2">Upload Foto Pemeran Utama 2 (Opsional — atau lampirkan langsung di generator video)</label>
           <input id="refLead2" type="file" accept="image/*" onchange="handleLeadRefUpload('lead2', this)" />
           <div class="ref-preview-wrap" id="prev-wrap-lead2">
             <img id="prev-img-lead2" alt="Preview Utama 2" />
@@ -635,7 +641,7 @@
           </div>
         </div>
         <div style="margin-top:8px;">
-          <label for="refLead3">Upload Foto Pemeran Utama 3 (Opsional)</label>
+          <label for="refLead3">Upload Foto Pemeran Utama 3 (Opsional — atau lampirkan langsung di generator video)</label>
           <input id="refLead3" type="file" accept="image/*" onchange="handleLeadRefUpload('lead3', this)" />
           <div class="ref-preview-wrap" id="prev-wrap-lead3">
             <img id="prev-img-lead3" alt="Preview Utama 3" />
@@ -658,15 +664,16 @@
     </div>
 
     <footer>
-      Tips Google Flow AI: Setiap adegan berdurasi <strong>10 detik</strong> dengan perpindahan lokasi alami seperti sinetron resmi dan gaya terkunci <em>Hyper-Realistic 3D Indonesian Drama — Extreme Glossy Wax Porcelain CGI</em>.
+      Tips Google Flow AI: Jika tidak mengunggah foto di storyboard, aktifkan <strong>Kunci Mode Foto Referensi Video</strong> lalu lampirkan foto pemeran/lokasi langsung saat generate video agar wajah &amp; kostum tetap konsisten.
     </footer>
   </div>
 
   <div class="toast" id="toast">Berhasil disalin!</div>
 
   <script>
-    const PROJECT_STORAGE_KEY = "studio_series_ai_quickform_v5";
+    const PROJECT_STORAGE_KEY = "studio_series_ai_quickform_v6";
     const PREMIUM_STYLE_LOCK = "Hyper-Realistic 3D Indonesian Drama — Extreme Glossy Wax Porcelain CGI, lifelike authentic Indonesian cinema & sinetron look, ultra-detailed porcelain-gloss skin micro-texture, cinematic subsurface scattering, dramatic shallow depth of field, authentic natural facial micro-expressions, high-end broadcast camera lens clarity, 4k photorealistic polish";
+    const VIDEO_REF_LOCK_EN = "Video Reference Lock: strictly preserve the exact face, facial bone structure, eye shape, skin tone, hair, body proportions, and outfit from the user-attached reference photo(s) in the video generator with zero AI modification or identity drift.";
 
     const IDEAS = {
       1: "Menantu miskin dihina mertua saat makan malam, ternyata pemilik perusahaan keluarga itu",
@@ -782,7 +789,7 @@
       updateStyleDesc();
       updateCopyFormPreview();
 
-      ["storyIdea", "seriesTitle", "episodeNum", "ratio", "l1Name", "l1Gender", "l1Outfit", "l1RoleType", "l2Name", "l2Gender", "l2Outfit", "l2RoleType", "l3Name", "l3Gender", "l3Outfit", "l3RoleType", "lockPremiumStyle", "dynamicLocationFlow"].forEach(id => {
+      ["storyIdea", "seriesTitle", "episodeNum", "ratio", "l1Name", "l1Gender", "l1Outfit", "l1RoleType", "l2Name", "l2Gender", "l2Outfit", "l2RoleType", "l3Name", "l3Gender", "l3Outfit", "l3RoleType", "lockPremiumStyle", "dynamicLocationFlow", "videoRefLock"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.addEventListener("input", () => { updateCopyFormPreview(); scheduleAutoSave(); });
@@ -1137,7 +1144,7 @@
     // SIMPAN / BUKA PROYEK
     function collectProjectData(includeImages = false) {
       return {
-        version: 5,
+        version: 6,
         storyIdea: document.getElementById("storyIdea").value,
         styleChoice: document.getElementById("styleChoice").value,
         sceneCount: document.getElementById("sceneCount").value,
@@ -1147,6 +1154,7 @@
         ratio: document.getElementById("ratio").value,
         lockPremiumStyle: document.getElementById("lockPremiumStyle").checked,
         dynamicLocationFlow: document.getElementById("dynamicLocationFlow").checked,
+        videoRefLock: document.getElementById("videoRefLock").checked,
         leads: {
           l1: { role: document.getElementById("l1RoleType").value, name: document.getElementById("l1Name").value, gender: document.getElementById("l1Gender").value, outfit: document.getElementById("l1Outfit").value },
           l2: { role: document.getElementById("l2RoleType").value, name: document.getElementById("l2Name").value, gender: document.getElementById("l2Gender").value, outfit: document.getElementById("l2Outfit").value },
@@ -1185,6 +1193,7 @@
       if (d.ratio) document.getElementById("ratio").value = d.ratio;
       if (typeof d.lockPremiumStyle === "boolean") document.getElementById("lockPremiumStyle").checked = d.lockPremiumStyle;
       if (typeof d.dynamicLocationFlow === "boolean") document.getElementById("dynamicLocationFlow").checked = d.dynamicLocationFlow;
+      if (typeof d.videoRefLock === "boolean") document.getElementById("videoRefLock").checked = d.videoRefLock;
       if (d.leads) {
         ["l1", "l2", "l3"].forEach(k => {
           if (!d.leads[k]) return;
@@ -1311,6 +1320,7 @@
       const ep = document.getElementById("episodeNum").value || "1";
       const lockPremium = document.getElementById("lockPremiumStyle").checked;
       const dynamicLoc = document.getElementById("dynamicLocationFlow").checked;
+      const useVideoRefLock = document.getElementById("videoRefLock").checked;
       const rawTitle = document.getElementById("seriesTitle").value.trim();
 
       const getLead = (k) => ({
@@ -1426,6 +1436,7 @@ Aturan wajib lainnya:
 
           const locLabel = s.selected_location || "Lokasi sesuai alur";
           const locDetail = s.location_detail_en ? ` (${s.location_detail_en})` : "";
+          const refLockLine = useVideoRefLock ? ` ${VIDEO_REF_LOCK_EN}` : "";
 
           const promptEn = sanitizeFilterWords(
             `[${finalTitle} | Ep ${ep} Scene ${num}/${parsed.scenes.length} | ${ratio} | ${duration}] ` +
@@ -1433,10 +1444,10 @@ Aturan wajib lainnya:
             `Setting/Location (match reference photo if provided): ${locLabel}${locDetail}. ` +
             `Active cast (strictly preserve face, body & outfit consistency): ${s.cast_in_scene || "main cast"}. ` +
             `Action & blocking: ${s.action_en || s.action_id}.${voiceLine} ` +
-            `Moodboard & visual lock: ${moodEn} ` +
+            `Moodboard & visual lock: ${moodEn}${refLockLine} ` +
             `Strict continuity: identical faces, outfits, CGI texture, lighting grade, and tone across scene transitions; NO ONE looks at the camera.`
           );
-          const descId = `📍 Lokasi Adegan: ${locLabel}\nPemeran: ${s.cast_in_scene || "-"}\nAksi: ${s.action_id || "-"}${dlg ? `\nSuara/Dialog: "${dlg}"` : ""}`;
+          const descId = `📍 Lokasi Adegan: ${locLabel}\nPemeran: ${s.cast_in_scene || "-"}\nAksi: ${s.action_id || "-"}${dlg ? `\nSuara/Dialog: "${dlg}"` : ""}${useVideoRefLock ? `\n🔒 Video Reference Lock: Aktif (siap dipakai dengan foto referensi di generator video)` : ""}`;
 
           allArr.push(`=== ${finalTitle} EP${ep} - SCENE ${num} [${locLabel}] (${duration}) ===\n${promptEn}`);
 
