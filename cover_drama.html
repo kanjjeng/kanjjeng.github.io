@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pembuat Cover Drama Reels - kanjjeng.github.io</title>
+  <title>Pembuat Cover Drama Reels (Multi-Foto) - kanjjeng.github.io</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
@@ -12,11 +12,11 @@
     body { background: #0f172a; color: #f1f5f9; min-height: 100vh; padding: 16px; }
 
     .topbar {
-      max-width: 1180px; margin: 0 auto 16px auto;
+      max-width: 1220px; margin: 0 auto 16px auto;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
       background: #1e293b; padding: 12px 18px; border-radius: 14px; border: 1px solid #334155;
     }
-    .topbar h1 { font-size: 1.2rem; color: #fbbf24; }
+    .topbar h1 { font-size: 1.15rem; color: #fbbf24; }
     .topbar a {
       background: #334155; color: #f8fafc; text-decoration: none; font-size: 0.85rem;
       font-weight: 600; padding: 8px 14px; border-radius: 8px;
@@ -24,24 +24,27 @@
     .topbar a:hover { background: #475569; }
 
     .workspace {
-      max-width: 1180px; margin: 0 auto;
-      display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start;
+      max-width: 1220px; margin: 0 auto;
+      display: grid; grid-template-columns: 400px 1fr; gap: 20px; align-items: start;
     }
-    @media (max-width: 900px) { .workspace { grid-template-columns: 1fr; } }
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
 
     .panel {
       background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px;
       display: flex; flex-direction: column; gap: 14px;
+      max-height: calc(100vh - 100px); overflow-y: auto;
     }
+    @media (max-width: 920px) { .panel { max-height: none; } }
+
     .section-title {
-      font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
-      color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 6px;
+      font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+      color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 6px; margin-top: 4px;
     }
 
-    label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
-    input[type="text"], select, textarea {
+    label { display: block; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+    input[type="text"], select {
       width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569;
-      border-radius: 8px; padding: 9px 11px; font-size: 0.9rem; outline: none;
+      border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; outline: none;
     }
     input[type="text"]:focus, select:focus { border-color: #fbbf24; }
     input[type="file"] {
@@ -49,9 +52,25 @@
       border-radius: 8px; padding: 10px; font-size: 0.82rem; cursor: pointer;
     }
     input[type="range"] { width: 100%; accent-color: #fbbf24; cursor: pointer; }
-    input[type="color"] { width: 100%; height: 36px; border: none; border-radius: 6px; cursor: pointer; background: transparent; }
+    input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 6px; cursor: pointer; background: transparent; }
 
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .layer-list {
+      display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto;
+    }
+    .layer-item {
+      display: flex; align-items: center; gap: 8px; background: #0f172a; border: 1px solid #334155;
+      border-radius: 8px; padding: 6px 8px; cursor: pointer; transition: 0.15s;
+    }
+    .layer-item.active { border-color: #fbbf24; background: #1e293b; }
+    .layer-thumb { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; background: #334155; }
+    .layer-info { flex: 1; font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .layer-actions button {
+      background: #334155; color: #fff; border: none; border-radius: 5px;
+      padding: 3px 6px; font-size: 0.72rem; cursor: pointer; margin-left: 2px;
+    }
+    .layer-actions button.del { background: #dc2626; }
 
     .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .preset-btn {
@@ -60,19 +79,26 @@
     }
     .preset-btn:hover, .preset-btn.active { background: #b45309; border-color: #fbbf24; color: #fff; }
 
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .edit-box {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .edit-box.hidden { display: none; }
+
     .btn {
-      flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 0.92rem;
+      width: 100%; padding: 11px; border: none; border-radius: 10px; font-size: 0.9rem;
       font-weight: 700; cursor: pointer; transition: 0.2s;
     }
     .btn-auto { background: #0ea5e9; color: #fff; }
     .btn-auto:hover { background: #0284c7; }
     .btn-dl { background: #059669; color: #fff; }
     .btn-dl:hover { background: #047857; }
+    .btn-clear { background: #475569; color: #f8fafc; font-size: 0.78rem; padding: 7px; }
 
     .preview-box {
       background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px;
       display: flex; flex-direction: column; align-items: center; gap: 12px;
+      position: sticky; top: 16px;
     }
     .canvas-wrap {
       width: 100%; max-width: 405px; aspect-ratio: 9 / 16;
@@ -86,30 +112,56 @@
 <body>
 
   <div class="topbar">
-    <h1>🎬 Pembuat Cover Drama Reels (9:16)</h1>
+    <h1>🎬 Pembuat Cover Drama Reels (Multi-Foto 9:16)</h1>
     <a href="index.html">← Kembali ke Portal</a>
   </div>
 
   <div class="workspace">
     <!-- PANEL KONTROL -->
     <div class="panel">
-      <div class="section-title">1. Referensi Foto</div>
+      <div class="section-title">1. Upload Banyak Foto (Kolase Poster)</div>
       <div>
-        <label>Upload Foto Utama (Wajah / Poster)</label>
-        <input type="file" id="photoInput" accept="image/*">
-      </div>
-      <div class="row2">
-        <div>
-          <label>Zoom Foto (<span id="valZoom">1.0</span>x)</label>
-          <input type="range" id="photoZoom" min="1" max="2.5" step="0.02" value="1">
-        </div>
-        <div>
-          <label>Geser Vertikal (<span id="valY">0</span>)</label>
-          <input type="range" id="photoY" min="-300" max="300" step="5" value="0">
-        </div>
+        <label>Pilih 1 atau banyak foto sekaligus</label>
+        <input type="file" id="photoInput" accept="image/*" multiple>
       </div>
 
-      <div class="section-title">2. Gaya Otomatis (Seperti Contoh)</div>
+      <div class="presets">
+        <button class="preset-btn" onclick="autoLayout(1)">1️⃣ Penuh (1 Foto)</button>
+        <button class="preset-btn" onclick="autoLayout(2)">2️⃣ Kiri–Kanan (2)</button>
+        <button class="preset-btn" onclick="autoLayout(3)">3️⃣ Atas–Bawah (3)</button>
+        <button class="preset-btn" onclick="autoLayout(4)">4️⃣ Poster Drama (4)</button>
+      </div>
+
+      <div class="layer-list" id="layerList">
+        <div style="font-size:0.78rem; color:#64748b; text-align:center; padding:8px;">Belum ada foto. Upload foto di atas.</div>
+      </div>
+
+      <div class="edit-box hidden" id="selectedEditBox">
+        <div style="font-size:0.78rem; font-weight:700; color:#fbbf24;">Atur Foto Terpilih: <span id="selName"></span></div>
+        <div class="row2">
+          <div>
+            <label>Zoom (<span id="valZoom">1.00</span>x)</label>
+            <input type="range" id="selZoom" min="0.3" max="2.5" step="0.02" value="1">
+          </div>
+          <div>
+            <label>Lembut Tepi (<span id="valSoft">20</span>)</label>
+            <input type="range" id="selSoft" min="0" max="100" step="2" value="20">
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label>Geser Kiri–Kanan (<span id="valX">0</span>)</label>
+            <input type="range" id="selX" min="-540" max="540" step="5" value="0">
+          </div>
+          <div>
+            <label>Geser Atas–Bawah (<span id="valY">0</span>)</label>
+            <input type="range" id="selY" min="-960" max="960" step="5" value="0">
+          </div>
+        </div>
+        <button class="btn btn-clear" onclick="clearAllPhotos()">🗑️ Hapus Semua Foto</button>
+      </div>
+
+      <div class="section-title">2. Gaya Teks &amp; Warna (Seperti Contoh)</div>
       <div class="presets">
         <button class="preset-btn active" onclick="applyPreset('gold', this)">👑 Emas Elegan</button>
         <button class="preset-btn" onclick="applyPreset('warm', this)">🍞 Hangat Script</button>
@@ -137,8 +189,8 @@
           <input type="text" id="episode" value="Episode 1">
         </div>
         <div>
-          <label>Ukuran Judul (<span id="valSize">135</span>)</label>
-          <input type="range" id="fontSize" min="70" max="200" step="2" value="135">
+          <label>Ukuran Judul (<span id="valSize">145</span>)</label>
+          <input type="range" id="fontSize" min="70" max="200" step="2" value="145">
         </div>
       </div>
 
@@ -165,17 +217,15 @@
         </div>
         <div>
           <label>Warna Gradasi Bawah</label>
-          <input type="color" id="gradColor" value="#2b0a0a">
+          <input type="color" id="gradColor" value="#2b0909">
         </div>
       </div>
       <div>
-        <label>Kepekatan Gradasi Bawah (<span id="valGrad">0.85</span>)</label>
-        <input type="range" id="gradOpacity" min="0.2" max="1" step="0.05" value="0.85">
+        <label>Kepekatan Gradasi Bawah (<span id="valGrad">0.88</span>)</label>
+        <input type="range" id="gradOpacity" min="0.2" max="1" step="0.05" value="0.88">
       </div>
 
-      <div class="btn-row">
-        <button class="btn btn-dl" onclick="downloadCover()">⬇️ Unduh PNG HD (1080×1920)</button>
-      </div>
+      <button class="btn btn-dl" onclick="downloadCover()">⬇️ Unduh PNG HD (1080×1920)</button>
     </div>
 
     <!-- PREVIEW -->
@@ -183,60 +233,23 @@
       <div class="canvas-wrap">
         <canvas id="coverCanvas" width="1080" height="1920"></canvas>
       </div>
-      <div class="hint">Resolusi hasil unduhan: <b>1080 × 1920 px (9:16)</b> — siap pakai untuk Reels Facebook, TikTok, dan YouTube Shorts.</div>
+      <div class="hint">Resolusi hasil: <b>1080 × 1920 px (9:16)</b>. Tips: klik <b>Poster Drama (4)</b> atau <b>Atas–Bawah (3)</b> setelah upload banyak foto.</div>
     </div>
   </div>
 
   <script>
     const canvas = document.getElementById('coverCanvas');
     const ctx = canvas.getContext('2d');
-    let uploadedImg = null;
+
+    // Array penyimpanan banyak foto
+    let layers = [];
+    let selectedIndex = -1;
 
     const presets = {
-      gold: {
-        mainFont: "'Playfair Display', serif",
-        titleColor: "#facc15",
-        gradColor: "#2b0909",
-        gradOpacity: 0.88,
-        fontSize: 145,
-        textPosY: 80,
-        episode: "Episode 1",
-        badgeBg: "#fef3c7",
-        badgeText: "#451a03"
-      },
-      warm: {
-        mainFont: "'Great Vibes', cursive",
-        titleColor: "#fde047",
-        gradColor: "#3b1d06",
-        gradOpacity: 0.82,
-        fontSize: 155,
-        textPosY: 81,
-        episode: "",
-        badgeBg: "#fff7ed",
-        badgeText: "#431407"
-      },
-      dark: {
-        mainFont: "'Cinzel', serif",
-        titleColor: "#fef08a",
-        gradColor: "#09090b",
-        gradOpacity: 0.92,
-        fontSize: 120,
-        textPosY: 80,
-        episode: "",
-        badgeBg: "#f8fafc",
-        badgeText: "#0f172a"
-      },
-      maroon: {
-        mainFont: "'Great Vibes', cursive",
-        titleColor: "#fde68a",
-        gradColor: "#4c0519",
-        gradOpacity: 0.9,
-        fontSize: 140,
-        textPosY: 79,
-        episode: "Episode 1",
-        badgeBg: "#fce7f3",
-        badgeText: "#500724"
-      }
+      gold: { mainFont: "'Playfair Display', serif", titleColor: "#facc15", gradColor: "#2b0909", gradOpacity: 0.88, fontSize: 145, textPosY: 80, badgeBg: "#fef3c7", badgeText: "#451a03" },
+      warm: { mainFont: "'Great Vibes', cursive", titleColor: "#fde047", gradColor: "#3b1d06", gradOpacity: 0.82, fontSize: 155, textPosY: 81, badgeBg: "#fff7ed", badgeText: "#431407" },
+      dark: { mainFont: "'Cinzel', serif", titleColor: "#fef08a", gradColor: "#09090b", gradOpacity: 0.92, fontSize: 120, textPosY: 80, badgeBg: "#f8fafc", badgeText: "#0f172a" },
+      maroon: { mainFont: "'Great Vibes', cursive", titleColor: "#fde68a", gradColor: "#4c0519", gradOpacity: 0.9, fontSize: 140, textPosY: 79, badgeBg: "#fce7f3", badgeText: "#500724" }
     };
     let currentBadgeBg = "#fef3c7";
     let currentBadgeText = "#451a03";
@@ -248,8 +261,146 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
+    // Upload banyak foto sekaligus
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      let loaded = 0;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            layers.push({
+              name: file.name,
+              img: img,
+              src: ev.target.result,
+              zoom: 1,
+              x: 0,
+              y: 0,
+              soft: 18
+            });
+            loaded++;
+            if (loaded === files.length) {
+              selectedIndex = layers.length - 1;
+              autoLayout(Math.min(layers.length, 4));
+              renderLayerList();
+              syncSelectedControls();
+              drawCover();
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    });
+
+    function autoLayout(mode) {
+      if (!layers.length) return;
+      if (mode === 1 || layers.length === 1) {
+        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = 0; l.soft = 0; });
+      } else if (mode === 2) {
+        if (layers[0]) { layers[0].zoom = 0.72; layers[0].x = -250; layers[0].y = -120; layers[0].soft = 35; }
+        if (layers[1]) { layers[1].zoom = 0.72; layers[1].x = 250; layers[1].y = -120; layers[1].soft = 35; }
+      } else if (mode === 3) {
+        if (layers[0]) { layers[0].zoom = 0.65; layers[0].x = -270; layers[0].y = -280; layers[0].soft = 35; }
+        if (layers[1]) { layers[1].zoom = 0.65; layers[1].x = 270; layers[1].y = -280; layers[1].soft = 35; }
+        if (layers[2]) { layers[2].zoom = 0.85; layers[2].x = 0; layers[2].y = 180; layers[2].soft = 40; }
+      } else if (mode === 4) {
+        if (layers[0]) { layers[0].zoom = 0.58; layers[0].x = -330; layers[0].y = -340; layers[0].soft = 30; }
+        if (layers[1]) { layers[1].zoom = 0.62; layers[1].x = 0; layers[1].y = -380; layers[1].soft = 30; }
+        if (layers[2]) { layers[2].zoom = 0.58; layers[2].x = 330; layers[2].y = -340; layers[2].soft = 30; }
+        if (layers[3]) { layers[3].zoom = 0.92; layers[3].x = 0; layers[3].y = 210; layers[3].soft = 40; }
+      }
+      syncSelectedControls();
+      drawCover();
+    }
+
+    function renderLayerList() {
+      const list = document.getElementById('layerList');
+      if (!layers.length) {
+        list.innerHTML = '<div style="font-size:0.78rem; color:#64748b; text-align:center; padding:8px;">Belum ada foto. Upload foto di atas.</div>';
+        document.getElementById('selectedEditBox').classList.add('hidden');
+        return;
+      }
+      list.innerHTML = layers.map((l, i) => `
+        <div class="layer-item ${i === selectedIndex ? 'active' : ''}" onclick="selectLayer(${i})">
+          <img class="layer-thumb" src="${l.src}">
+          <div class="layer-info">${i + 1}. ${l.name}</div>
+          <div class="layer-actions">
+            <button title="Naikkan Layer" onclick="event.stopPropagation(); moveLayer(${i}, 1)">▲</button>
+            <button title="Turunkan Layer" onclick="event.stopPropagation(); moveLayer(${i}, -1)">▼</button>
+            <button class="del" title="Hapus" onclick="event.stopPropagation(); removeLayer(${i})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectLayer(i) {
+      selectedIndex = i;
+      renderLayerList();
+      syncSelectedControls();
+    }
+
+    function moveLayer(i, dir) {
+      const target = i + dir;
+      if (target < 0 || target >= layers.length) return;
+      [layers[i], layers[target]] = [layers[target], layers[i]];
+      selectedIndex = target;
+      renderLayerList();
+      drawCover();
+    }
+
+    function removeLayer(i) {
+      layers.splice(i, 1);
+      selectedIndex = layers.length ? Math.min(i, layers.length - 1) : -1;
+      renderLayerList();
+      syncSelectedControls();
+      drawCover();
+    }
+
+    function clearAllPhotos() {
+      layers = [];
+      selectedIndex = -1;
+      renderLayerList();
+      drawCover();
+    }
+
+    function syncSelectedControls() {
+      const box = document.getElementById('selectedEditBox');
+      if (selectedIndex < 0 || !layers[selectedIndex]) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const l = layers[selectedIndex];
+      document.getElementById('selName').textContent = l.name;
+      document.getElementById('selZoom').value = l.zoom;
+      document.getElementById('selX').value = l.x;
+      document.getElementById('selY').value = l.y;
+      document.getElementById('selSoft').value = l.soft;
+      document.getElementById('valZoom').textContent = l.zoom.toFixed(2);
+      document.getElementById('valX').textContent = l.x;
+      document.getElementById('valY').textContent = l.y;
+      document.getElementById('valSoft').textContent = l.soft;
+    }
+
+    ['selZoom', 'selX', 'selY', 'selSoft'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        if (selectedIndex < 0 || !layers[selectedIndex]) return;
+        const l = layers[selectedIndex];
+        l.zoom = parseFloat(document.getElementById('selZoom').value);
+        l.x = parseInt(document.getElementById('selX').value, 10);
+        l.y = parseInt(document.getElementById('selY').value, 10);
+        l.soft = parseInt(document.getElementById('selSoft').value, 10);
+        syncSelectedControls();
+        drawCover();
+      });
+    });
+
     function applyPreset(name, btn) {
-      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.presets .preset-btn').forEach(b => b.classList.remove('active'));
       if (btn) btn.classList.add('active');
       const p = presets[name];
       document.getElementById('mainFont').value = p.mainFont;
@@ -266,24 +417,10 @@
     function randomizeStyle() {
       const keys = Object.keys(presets);
       const pick = keys[Math.floor(Math.random() * keys.length)];
-      const buttons = document.querySelectorAll('.preset-btn');
-      applyPreset(pick, buttons[keys.indexOf(pick)]);
+      applyPreset(pick, null);
     }
 
-    document.getElementById('photoInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => { uploadedImg = img; drawCover(); };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    const inputs = ['photoZoom', 'photoY', 'topTag', 'line1', 'line2', 'episode', 'fontSize', 'mainFont', 'textPosY', 'titleColor', 'gradColor', 'gradOpacity'];
-    inputs.forEach(id => {
+    ['topTag', 'line1', 'line2', 'episode', 'fontSize', 'mainFont', 'textPosY', 'titleColor', 'gradColor', 'gradOpacity'].forEach(id => {
       document.getElementById(id).addEventListener('input', drawCover);
     });
 
@@ -295,17 +432,15 @@
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 1080, 1920);
 
-      ctx.fillStyle = 'rgba(255,255,255,0.25)';
-      ctx.font = 'bold 42px Poppins, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.font = 'bold 40px Poppins, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('Upload Foto Referensi', 540, 820);
-      ctx.font = '28px Poppins, sans-serif';
-      ctx.fillText('di panel kiri untuk mulai', 540, 875);
+      ctx.fillText('Upload Banyak Foto', 540, 820);
+      ctx.font = '26px Poppins, sans-serif';
+      ctx.fillText('di panel kiri untuk membuat kolase poster', 540, 875);
     }
 
     function drawCover() {
-      const zoom = parseFloat(document.getElementById('photoZoom').value);
-      const offsetY = parseInt(document.getElementById('photoY').value, 10);
       const topTag = document.getElementById('topTag').value.trim();
       const line1 = document.getElementById('line1').value;
       const line2 = document.getElementById('line2').value;
@@ -317,44 +452,57 @@
       const gradColor = document.getElementById('gradColor').value;
       const gradOpacity = parseFloat(document.getElementById('gradOpacity').value);
 
-      // Update label nilai slider
-      document.getElementById('valZoom').textContent = zoom.toFixed(2);
-      document.getElementById('valY').textContent = offsetY;
       document.getElementById('valSize').textContent = fontSize;
       document.getElementById('valPos').textContent = posYPercent;
       document.getElementById('valGrad').textContent = gradOpacity.toFixed(2);
 
       ctx.clearRect(0, 0, 1080, 1920);
+      ctx.fillStyle = gradColor;
+      ctx.fillRect(0, 0, 1080, 1920);
 
-      // 1. Gambar Foto (object-fit: cover + zoom + geser)
-      if (uploadedImg) {
-        const cw = 1080, ch = 1920;
-        const imgRatio = uploadedImg.width / uploadedImg.height;
-        const canvasRatio = cw / ch;
-        let drawW, drawH;
-        if (imgRatio > canvasRatio) {
-          drawH = ch * zoom;
-          drawW = drawH * imgRatio;
-        } else {
-          drawW = cw * zoom;
-          drawH = drawW / imgRatio;
-        }
-        const dx = (cw - drawW) / 2;
-        const dy = (ch - drawH) / 2 + offsetY;
-        ctx.drawImage(uploadedImg, dx, dy, drawW, drawH);
-      } else {
+      // 1. Gambar semua layer foto
+      if (layers.length === 0) {
         drawPlaceholderBg();
+      } else {
+        layers.forEach((l) => {
+          const cw = 1080, ch = 1920;
+          const imgRatio = l.img.width / l.img.height;
+          const canvasRatio = cw / ch;
+          let drawW, drawH;
+          if (imgRatio > canvasRatio) {
+            drawH = ch * l.zoom;
+            drawW = drawH * imgRatio;
+          } else {
+            drawW = cw * l.zoom;
+            drawH = drawW / imgRatio;
+          }
+          const dx = (cw - drawW) / 2 + l.x;
+          const dy = (ch - drawH) / 2 + l.y;
+
+          ctx.save();
+          if (l.soft > 0) {
+            // Efek vignette halus / sudut membulat agar menyatu
+            const rad = Math.min(drawW, drawH) * 0.14;
+            ctx.beginPath();
+            ctx.roundRect(dx, dy, drawW, drawH, rad);
+            ctx.shadowColor = 'rgba(0,0,0,0.65)';
+            ctx.shadowBlur = l.soft;
+            ctx.clip();
+          }
+          ctx.drawImage(l.img, dx, dy, drawW, drawH);
+          ctx.restore();
+        });
       }
 
       // 2. Gradasi Bawah Dramatis
-      const grad = ctx.createLinearGradient(0, 1920 * 0.48, 0, 1920);
+      const grad = ctx.createLinearGradient(0, 1920 * 0.45, 0, 1920);
       grad.addColorStop(0, hexToRgba(gradColor, 0));
-      grad.addColorStop(0.55, hexToRgba(gradColor, gradOpacity * 0.72));
+      grad.addColorStop(0.58, hexToRgba(gradColor, gradOpacity * 0.72));
       grad.addColorStop(1, hexToRgba(gradColor, gradOpacity));
       ctx.fillStyle = grad;
       ctx.fillRect(0, 1920 * 0.45, 1080, 1920 * 0.55);
 
-      // 3. Tagline Atas (Opsional)
+      // 3. Tagline Atas
       if (topTag) {
         ctx.save();
         ctx.textAlign = 'left';
@@ -368,7 +516,7 @@
 
       const baseY = (posYPercent / 100) * 1920;
 
-      // 4. Judul Baris 1 (Putih / Krem Elegan)
+      // 4. Judul Baris 1
       if (line1) {
         ctx.save();
         ctx.textAlign = 'center';
@@ -383,7 +531,7 @@
         ctx.restore();
       }
 
-      // 5. Judul Utama (Besar, Emas / Warna Pilihan)
+      // 5. Judul Utama
       if (line2) {
         ctx.save();
         ctx.textAlign = 'center';
@@ -398,7 +546,6 @@
         ctx.shadowOffsetY = 6;
         ctx.strokeText(line2, 540, baseY);
 
-        // Efek gradasi kilau pada teks judul
         const tg = ctx.createLinearGradient(0, baseY - fontSize, 0, baseY + 20);
         tg.addColorStop(0, '#fff7d6');
         tg.addColorStop(0.5, titleColor);
@@ -408,7 +555,7 @@
         ctx.restore();
       }
 
-      // 6. Pita / Badge Episode
+      // 6. Pita Episode
       if (episode) {
         ctx.save();
         const epY = baseY + 95;
@@ -419,7 +566,6 @@
         const boxH = 68;
         const boxX = (1080 - boxW) / 2;
 
-        // Garis ornamen kiri & kanan
         ctx.strokeStyle = titleColor;
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -429,7 +575,6 @@
         ctx.lineTo(940, epY);
         ctx.stroke();
 
-        // Kotak Pita
         ctx.fillStyle = currentBadgeBg;
         ctx.shadowColor = 'rgba(0,0,0,0.6)';
         ctx.shadowBlur = 12;
@@ -454,7 +599,6 @@
       link.click();
     }
 
-    // Gambar ulang setelah Google Fonts selesai dimuat
     document.fonts.ready.then(drawCover);
     drawCover();
   </script>
