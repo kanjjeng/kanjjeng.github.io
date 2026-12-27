@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Studio Film &amp; Series AI — Quick Form 4 Langkah &amp; Multi-Lokasi</title>
+  <title>Studio Film &amp; Series AI — Multi-Lokasi Sinetron Dinamis</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -354,8 +354,8 @@
     </div>
 
     <header>
-      <h1>🎬 Studio Film &amp; Series AI — Konsisten 100%</h1>
-      <p>Form Cepat <strong>4 Langkah</strong> • <strong>Hyper-Realistic 3D Indonesian Drama (Extreme Glossy Wax Porcelain CGI)</strong> • <strong>Multi-Referensi Lokasi &amp; Pemeran Otomatis</strong> • <strong>Simpan &amp; Hapus Manual Foto Referensi</strong>.</p>
+      <h1>🎬 Studio Film &amp; Series AI — Multi-Lokasi Sinetron</h1>
+      <p>Form Cepat <strong>4 Langkah</strong> • <strong>Pindah Lokasi Dinamis (Rumah → Pasar → Kantor)</strong> • <strong>Hyper-Realistic 3D Indonesian Drama (Extreme Glossy Wax Porcelain CGI)</strong> • <strong>Simpan &amp; Hapus Manual Foto Referensi</strong>.</p>
     </header>
 
     <!-- Simpan & Lanjutkan Proyek -->
@@ -486,7 +486,7 @@
 4. Suara (1-4): 1</div>
       <div class="btn-row">
         <button type="button" class="btn-ai" id="btnAiGenerate" onclick="generateSeriesWithAI()" style="flex:1;">
-          🎬 Buat Moodboard + Storyboard Konsisten (10 dtk / adegan)
+          🎬 Buat Moodboard + Storyboard Multi-Lokasi (10 dtk / adegan)
         </button>
         <button type="button" class="btn-outline" onclick="copyQuickForm()">📋 Salin Form 1-4</button>
         <button type="button" class="btn-outline" onclick="fillRandomTerserah()">🎲 Terserah (Isi Otomatis)</button>
@@ -497,18 +497,27 @@
     <!-- MULTI-REFERENSI LOKASI -->
     <div class="card">
       <h2>
-        <span>📍 Referensi Lokasi (Bisa Banyak — AI Pilih Otomatis Sesuai Alur)</span>
-        <button type="button" class="btn-primary btn-sm" onclick="addLocationRef()">+ Tambah Lokasi Referensi</button>
+        <span>📍 Referensi Lokasi (Pindah Otomatis Sesuai Alur Sinetron)</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-amber btn-sm" onclick="loadSinetronLocationsPreset()">🔄 Preset: Rumah → Pasar → Kantor</button>
+          <button type="button" class="btn-primary btn-sm" onclick="addLocationRef()">+ Tambah Lokasi</button>
+        </div>
       </h2>
       <p class="hint" style="margin-top:0; margin-bottom:10px;">
-        Tambahkan beberapa lokasi (contoh: <strong>Ruang Makan Mewah</strong>, <strong>Lobi Kantor</strong>, <strong>Halaman Rumah</strong>) beserta foto referensinya. AI otomatis mencocokkan lokasi yang paling pas untuk tiap adegan.
+        AI akan <strong>memindahkan lokasi antar adegan secara alami</strong> seperti sinetron resmi (contoh: adegan 1 di <strong>Rumah</strong>, adegan 2 di <strong>Pasar</strong>, adegan 3–4 di <strong>Kantor</strong>). Anda juga bebas menambahkan foto referensi untuk tiap lokasi.
       </p>
+      <div class="check-row" style="margin-top:0; margin-bottom:12px;">
+        <input type="checkbox" id="dynamicLocationFlow" checked />
+        <label for="dynamicLocationFlow" style="margin:0; font-weight:600; color:#7dd3fc; cursor:pointer;">
+          Wajib ganti lokasi mengikuti alur cerita sinetron resmi (jangan diam di 1 lokasi saja)
+        </label>
+      </div>
       <div id="locationRefList"></div>
 
       <div class="check-row">
         <input type="checkbox" id="lockPremiumStyle" checked />
         <label for="lockPremiumStyle" style="margin:0; font-weight:500; cursor:pointer;">
-          Kunci Kualitas Premium: <strong>Hyper-Realistic 3D Indonesian Drama — Extreme Glossy Wax Porcelain CGI</strong> (100% menyerupai film &amp; sinetron asli di setiap adegan)
+          Kunci Kualitas Premium: <strong>Hyper-Realistic 3D Indonesian Drama — Extreme Glossy Wax Porcelain CGI</strong> (mirip film &amp; sinetron asli di setiap adegan)
         </label>
       </div>
       <div class="mode-info" id="ref-mode-banner"></div>
@@ -641,7 +650,7 @@
     <!-- HASIL MOODBOARD & STORYBOARD -->
     <div class="card" id="resultCard" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <h2 style="margin:0; border:none; padding:0;">🎞️ Hasil Moodboard &amp; Storyboard (Konsisten)</h2>
+        <h2 style="margin:0; border:none; padding:0;">🎞️ Hasil Moodboard &amp; Storyboard (Multi-Lokasi Konsisten)</h2>
         <button class="btn-success btn-sm" onclick="copyAll()">📋 Copy Semua Prompt (EN)</button>
       </div>
       <div id="moodboardResultBox" style="margin-bottom:14px;"></div>
@@ -649,14 +658,14 @@
     </div>
 
     <footer>
-      Tips Google Flow AI: Setiap adegan berdurasi <strong>10 detik</strong> dengan gaya terkunci <em>Hyper-Realistic 3D Indonesian Drama — Extreme Glossy Wax Porcelain CGI</em> serta filter otomatis bebas kata kekerasan grafis.
+      Tips Google Flow AI: Setiap adegan berdurasi <strong>10 detik</strong> dengan perpindahan lokasi alami seperti sinetron resmi dan gaya terkunci <em>Hyper-Realistic 3D Indonesian Drama — Extreme Glossy Wax Porcelain CGI</em>.
     </footer>
   </div>
 
   <div class="toast" id="toast">Berhasil disalin!</div>
 
   <script>
-    const PROJECT_STORAGE_KEY = "studio_series_ai_quickform_v3";
+    const PROJECT_STORAGE_KEY = "studio_series_ai_quickform_v5";
     const PREMIUM_STYLE_LOCK = "Hyper-Realistic 3D Indonesian Drama — Extreme Glossy Wax Porcelain CGI, lifelike authentic Indonesian cinema & sinetron look, ultra-detailed porcelain-gloss skin micro-texture, cinematic subsurface scattering, dramatic shallow depth of field, authentic natural facial micro-expressions, high-end broadcast camera lens clarity, 4k photorealistic polish";
 
     const IDEAS = {
@@ -767,11 +776,13 @@
       document.getElementById("modelName").addEventListener("change", e => localStorage.setItem("gemini_video_model", e.target.value));
 
       loadFromBrowser();
-      if (locations.length === 0) addLocationRef({ name: "Ruang Makan Keluarga / Latar Utama", desc: "sesuai alur cerita" });
+      if (locations.length === 0) {
+        loadSinetronLocationsPreset(true);
+      }
       updateStyleDesc();
       updateCopyFormPreview();
 
-      ["storyIdea", "seriesTitle", "episodeNum", "ratio", "l1Name", "l1Gender", "l1Outfit", "l1RoleType", "l2Name", "l2Gender", "l2Outfit", "l2RoleType", "l3Name", "l3Gender", "l3Outfit", "l3RoleType", "lockPremiumStyle"].forEach(id => {
+      ["storyIdea", "seriesTitle", "episodeNum", "ratio", "l1Name", "l1Gender", "l1Outfit", "l1RoleType", "l2Name", "l2Gender", "l2Outfit", "l2RoleType", "l3Name", "l3Gender", "l3Outfit", "l3RoleType", "lockPremiumStyle", "dynamicLocationFlow"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
           el.addEventListener("input", () => { updateCopyFormPreview(); scheduleAutoSave(); });
@@ -779,6 +790,21 @@
         }
       });
     });
+
+    function loadSinetronLocationsPreset(silent = false) {
+      if (!silent && locations.some(l => l.img) && !confirm("Ganti daftar lokasi ke preset Rumah → Pasar → Kantor? Foto lokasi yang terpasang akan di-reset.")) {
+        return;
+      }
+      locations = [];
+      locCounter = 0;
+      addLocationRef({ name: "Rumah Keluarga (Ruang Tamu / Ruang Makan)", desc: "interior rumah Indonesia hangat, meja makan kayu, pencahayaan alami" }, true);
+      addLocationRef({ name: "Pasar Tradisional / Jalanan Ramai", desc: "suasana pagi pasar Indonesia autentik, lapak sayur/bumbu, warga lalu lalang" }, true);
+      addLocationRef({ name: "Kantor Mewah / Lobi Perusahaan", desc: "gedung modern kaca tinggi, meja direktur elegan, pencahayaan profesional tajam" }, true);
+      renderLocationRefs();
+      updateRefBanner();
+      scheduleAutoSave();
+      if (!silent) showToast("Preset lokasi Rumah → Pasar → Kantor dimuat!");
+    }
 
     function pickIdea(num) {
       document.getElementById("storyIdea").value = IDEAS[num] || "";
@@ -865,7 +891,7 @@
     }
 
     // MULTI-LOKASI
-    function addLocationRef(preset = {}) {
+    function addLocationRef(preset = {}, skipRender = false) {
       locCounter++;
       locations.push({
         id: locCounter,
@@ -873,8 +899,10 @@
         desc: preset.desc || "",
         img: null
       });
-      renderLocationRefs();
-      scheduleAutoSave();
+      if (!skipRender) {
+        renderLocationRefs();
+        scheduleAutoSave();
+      }
     }
 
     function removeLocationRef(id) {
@@ -924,12 +952,12 @@
       wrap.innerHTML = locations.map((l, idx) => `
         <div class="cast-block">
           <div class="cast-title lead">
-            <span>📍 Lokasi Referensi #${idx + 1}</span>
+            <span>📍 Lokasi #${idx + 1}</span>
             <button type="button" class="btn-danger btn-sm" onclick="removeLocationRef(${l.id})">Hapus Lokasi</button>
           </div>
           <div class="grid">
             <div>
-              <label>Nama Lokasi (contoh: Ruang Makan, Lobi Kantor, Halaman)</label>
+              <label>Nama Lokasi (contoh: Rumah, Pasar, Kantor)</label>
               <input type="text" value="${escapeHtml(l.name)}" oninput="updateLocField(${l.id}, 'name', this.value)" placeholder="Nama tempat..." />
             </div>
             <div>
@@ -1109,7 +1137,7 @@
     // SIMPAN / BUKA PROYEK
     function collectProjectData(includeImages = false) {
       return {
-        version: 4,
+        version: 5,
         storyIdea: document.getElementById("storyIdea").value,
         styleChoice: document.getElementById("styleChoice").value,
         sceneCount: document.getElementById("sceneCount").value,
@@ -1118,6 +1146,7 @@
         episodeNum: document.getElementById("episodeNum").value,
         ratio: document.getElementById("ratio").value,
         lockPremiumStyle: document.getElementById("lockPremiumStyle").checked,
+        dynamicLocationFlow: document.getElementById("dynamicLocationFlow").checked,
         leads: {
           l1: { role: document.getElementById("l1RoleType").value, name: document.getElementById("l1Name").value, gender: document.getElementById("l1Gender").value, outfit: document.getElementById("l1Outfit").value },
           l2: { role: document.getElementById("l2RoleType").value, name: document.getElementById("l2Name").value, gender: document.getElementById("l2Gender").value, outfit: document.getElementById("l2Outfit").value },
@@ -1155,6 +1184,7 @@
       if (d.episodeNum !== undefined) document.getElementById("episodeNum").value = d.episodeNum;
       if (d.ratio) document.getElementById("ratio").value = d.ratio;
       if (typeof d.lockPremiumStyle === "boolean") document.getElementById("lockPremiumStyle").checked = d.lockPremiumStyle;
+      if (typeof d.dynamicLocationFlow === "boolean") document.getElementById("dynamicLocationFlow").checked = d.dynamicLocationFlow;
       if (d.leads) {
         ["l1", "l2", "l3"].forEach(k => {
           if (!d.leads[k]) return;
@@ -1280,6 +1310,7 @@
       const duration = "10 detik";
       const ep = document.getElementById("episodeNum").value || "1";
       const lockPremium = document.getElementById("lockPremiumStyle").checked;
+      const dynamicLoc = document.getElementById("dynamicLocationFlow").checked;
       const rawTitle = document.getElementById("seriesTitle").value.trim();
 
       const getLead = (k) => ({
@@ -1296,9 +1327,9 @@
 
       const btn = document.getElementById("btnAiGenerate");
       btn.disabled = true;
-      setAiStatus(`Menyusun Moodboard & Storyboard ${sceneCount} adegan (10 detik/adegan, Gaya: ${style.label})...`, "loading");
+      setAiStatus(`Menyusun Moodboard & Storyboard Multi-Lokasi (${sceneCount} adegan, 10 detik/adegan)...`, "loading");
 
-      const sys = `Kamu adalah sutradara film/sinetron profesional Indonesia.
+      const sys = `Kamu adalah sutradara film/sinetron resmi Indonesia.
 Buat paket MOODBOARD (terkunci konsisten) dan STORYBOARD tepat ${sceneCount} adegan berurutan (1 adegan = 10 detik) dari ide cerita berikut.
 Judul awal: "${rawTitle || "buatkan judul sinetron/film yang kuat dan menarik"}"
 Ide cerita: "${idea}"
@@ -1312,10 +1343,17 @@ Daftar Pemeran (gunakan otomatis sesuai alur cerita):
 - Utama 3 (${l3.role}): ${l3.name || "tentukan"} (${l3.gender}), kostum: ${l3.outfit || "tetap"} ${l3.hasImg ? "[ADA FOTO REFERENSI]" : ""}
 ${supportText}
 
-Daftar Referensi Lokasi (PILIH otomatis lokasi paling cocok untuk tiap adegan sesuai alur cerita):
-${locListText || "Tentukan lokasi yang konsisten."}
+Daftar Referensi Lokasi yang tersedia:
+${locListText || "Rumah Keluarga, Pasar Tradisional, Kantor Mewah (gunakan ketiganya sesuai alur cerita sinetron)."}
 
-Aturan wajib:
+ATURAN PERPINDAHAN LOKASI SINETRON:
+${dynamicLoc
+  ? `- WAJIB BERPINDAH LOKASI mengikuti alur cerita sinetron resmi (contoh: dari Rumah -> Pasar -> Kantor, atau latar lain yang logis sesuai babak cerita). DILARANG menumpuk semua ${sceneCount} adegan di 1 lokasi yang sama!
+- Setiap kali berpindah lokasi, tuliskan dengan jelas nama lokasi barunya di "selected_location" dan bangun transisi cerita yang mulus.`
+  : `- Gunakan lokasi dari daftar di atas sesuai kebutuhan cerita.`}
+- Jika suatu lokasi memiliki foto referensi atau muncul kembali di adegan berbeda, jaga tampilan dan pencahayaan lokasi tersebut tetap konsisten.
+
+Aturan wajib lainnya:
 1. Moodboard (palette, lighting, lens, texture, CGI quality) harus konsisten di semua ${sceneCount} adegan.
 2. Pemeran yang saling berinteraksi harus menghadap satu sama lain (NO ONE looks at the camera).
 3. Dilarang kata kekerasan grafis (blood, bruise, slap, abuse, violently). Gunakan ekspresi wajah emosional, mata berkaca-kaca, tatapan tajam, dan ketegangan dramatis.
@@ -1327,9 +1365,10 @@ Aturan wajib:
   "scenes": [
     {
       "shot": "tipe kamera singkat Inggris",
-      "selected_location": "nama lokasi yang dipilih otomatis untuk adegan ini",
+      "selected_location": "nama lokasi spesifik untuk adegan ini (berpindah mengikuti alur cerita)",
+      "location_detail_en": "concise English description of this scene's specific setting so its look stays consistent if revisited",
       "cast_in_scene": "nama pemeran yang muncul di adegan ini",
-      "action_id": "arahan akting, blocking kiri-kanan, dan ekspresi dalam bahasa Indonesia",
+      "action_id": "arahan akting, blocking kiri-kanan, transisi lokasi & ekspresi dalam bahasa Indonesia",
       "action_en": "concise English visual action, left-right spatial blocking, micro-expressions, eye-line facing each other (NO ONE looks at the camera)",
       "dialogue_id": "dialog/narasi bahasa Indonesia sesuai mode suara (kosongkan jika Tanpa suara)"
     }
@@ -1350,7 +1389,7 @@ Aturan wajib:
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts }],
-            generationConfig: { temperature: 0.72, responseMimeType: "application/json" }
+            generationConfig: { temperature: 0.75, responseMimeType: "application/json" }
           })
         });
         const data = await resp.json();
@@ -1385,18 +1424,21 @@ Aturan wajib:
             ? ""
             : (voiceNum === 3 ? ` Voice-over narrator (Indonesian): "${dlg}"` : ` Spoken dialogue (Indonesian, natural lip-sync, only active speaker moves lips): "${dlg}"`);
 
+          const locLabel = s.selected_location || "Lokasi sesuai alur";
+          const locDetail = s.location_detail_en ? ` (${s.location_detail_en})` : "";
+
           const promptEn = sanitizeFilterWords(
             `[${finalTitle} | Ep ${ep} Scene ${num}/${parsed.scenes.length} | ${ratio} | ${duration}] ` +
             `Camera: ${s.shot || "Medium shot"}. ` +
-            `Location (match reference photo if provided): ${s.selected_location || "consistent main setting"}. ` +
+            `Setting/Location (match reference photo if provided): ${locLabel}${locDetail}. ` +
             `Active cast (strictly preserve face, body & outfit consistency): ${s.cast_in_scene || "main cast"}. ` +
             `Action & blocking: ${s.action_en || s.action_id}.${voiceLine} ` +
             `Moodboard & visual lock: ${moodEn} ` +
-            `Strict continuity: identical faces, outfits, lighting, and tone across every scene; NO ONE looks at the camera.`
+            `Strict continuity: identical faces, outfits, CGI texture, lighting grade, and tone across scene transitions; NO ONE looks at the camera.`
           );
-          const descId = `Lokasi otomatis: ${s.selected_location || "-"}\nPemeran: ${s.cast_in_scene || "-"}\nAksi: ${s.action_id || "-"}${dlg ? `\nSuara/Dialog: "${dlg}"` : ""}`;
+          const descId = `📍 Lokasi Adegan: ${locLabel}\nPemeran: ${s.cast_in_scene || "-"}\nAksi: ${s.action_id || "-"}${dlg ? `\nSuara/Dialog: "${dlg}"` : ""}`;
 
-          allArr.push(`=== ${finalTitle} EP${ep} - SCENE ${num} (${duration}) ===\n${promptEn}`);
+          allArr.push(`=== ${finalTitle} EP${ep} - SCENE ${num} [${locLabel}] (${duration}) ===\n${promptEn}`);
 
           const card = document.createElement("div");
           card.className = "scene-card";
@@ -1405,7 +1447,7 @@ Aturan wajib:
               <div>
                 <span class="badge">Adegan ${num}/${parsed.scenes.length}</span>
                 <span class="badge badge-amber" style="margin-left:4px;">${escapeHtml(s.shot || "Shot")}</span>
-                <span class="badge badge-green" style="margin-left:4px;">${escapeHtml(s.selected_location || "Lokasi")}</span>
+                <span class="badge badge-green" style="margin-left:4px;">📍 ${escapeHtml(locLabel)}</span>
                 <span style="color:var(--muted); font-size:0.8rem; margin-left:6px;">${duration} • ${ratio}</span>
               </div>
               <button class="btn-primary btn-sm" data-copy="${idx}">📋 Copy Prompt (EN)</button>
@@ -1423,7 +1465,7 @@ Aturan wajib:
         document.getElementById("resultCard").style.display = "block";
         document.getElementById("resultCard").scrollIntoView({ behavior: "smooth" });
         saveToBrowser(false);
-        setAiStatus(`Berhasil! Moodboard & ${parsed.scenes.length} adegan (10 detik/adegan) untuk "${finalTitle}" siap digunakan.`, "ok");
+        setAiStatus(`Berhasil! Moodboard & ${parsed.scenes.length} adegan multi-lokasi untuk "${finalTitle}" siap digunakan.`, "ok");
       } catch (err) {
         setAiStatus("Gagal: " + err.message, "error");
       } finally {
