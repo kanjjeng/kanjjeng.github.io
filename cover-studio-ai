@@ -16,52 +16,7 @@ label{display:grid;gap:5px;color:#c9cadd;font-size:12px;font-weight:650}input,se
 .stage{padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:650px}.stagebar{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.canvas-wrap{width:min(100%,510px);padding:10px;background:#090a10;border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px #0008}.canvas-container{margin:auto!important}.canvas-container canvas{border-radius:2px}.canvas-note{font-size:11px;color:var(--muted);text-align:center}.toolgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.toolgrid button{font-size:12px}.status{padding:9px;border-radius:8px;background:#101d1a;color:#8ee1c4;font-size:11px;white-space:pre-wrap}.status.err{background:#2a1519;color:#ffb0b0}.right .inside{gap:13px}.section{border-bottom:1px solid var(--line);padding-bottom:12px}.section:last-child{border:0;padding:0}.section h3{font-size:12px;margin:0 0 9px;color:#e7d4b0}.footer{color:var(--muted);font-size:11px;text-align:center;padding:18px}
 @media(max-width:1100px){.layout{grid-template-columns:300px minmax(280px,1fr)}.right{grid-column:1/-1}.right .inside{grid-template-columns:repeat(3,1fr)}}@media(max-width:720px){header{padding:12px}.layout{display:flex;flex-direction:column;padding:8px}.stage{order:-1;min-height:0;padding:10px}.canvas-wrap{width:min(100%,390px)}.right .inside{grid-template-columns:1fr}.brand h1{font-size:13px}}
 </style>
-</head>// Cloudflare Worker proxy untuk endpoint gambar yang kompatibel dengan format OpenAI Images API.
-// Atur IMAGE_API_URL, IMAGE_API_KEY, dan DEFAULT_MODEL sebagai Worker secrets/variables.
-// Jangan pernah menaruh API key rahasia di index.html atau repository publik.
-export default {
-  async fetch(request, env) {
-    const cors = {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization"
-    };
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
-    if (!env.IMAGE_API_URL || !env.IMAGE_API_KEY) {
-      return Response.json({ error: "IMAGE_API_URL atau IMAGE_API_KEY belum diatur." }, { status: 500, headers: cors });
-    }
-    try {
-      const input = await request.json();
-      const prompt = String(input.prompt || "").trim();
-      if (!prompt) return Response.json({ error: "Prompt wajib diisi." }, { status: 400, headers: cors });
-      // Adapter dasar: penyedia harus menerima JSON {model,prompt,size} dan mengembalikan
-      // data[0].url atau data[0].b64_json (atau url / image_url / image).
-      const payload = {
-        model: input.model || env.DEFAULT_MODEL || undefined,
-        prompt,
-        size: input.size || "1024x1792",
-        n: 1
-      };
-      const upstream = await fetch(env.IMAGE_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${env.IMAGE_API_KEY}`
-        },
-        body: JSON.stringify(payload)
-      });
-      const body = await upstream.text();
-      return new Response(body, {
-        status: upstream.status,
-        headers: { ...cors, "Content-Type": upstream.headers.get("Content-Type") || "application/json" }
-      });
-    } catch (error) {
-      return Response.json({ error: error.message || "Worker error" }, { status: 500, headers: cors });
-    }
-  }
-};
-
+</head>
 <body>
 <header><div class="brand"><div class="logo">N</div><div><h1>COVER STUDIO AI</h1><small>Hybrid drama cover creator · Reels 9:16</small></div></div><div class="row" style="flex:0 0 auto"><button id="saveProject">Simpan proyek</button><button id="loadProject">Buka proyek</button></div></header>
 <main class="layout">
@@ -148,51 +103,5 @@ $('saveSettings').onclick=()=>{localStorage.setItem('cover-studio-ai-settings',J
 try{const s=JSON.parse(localStorage.getItem('cover-studio-ai-settings')||'{}');Object.entries(s).forEach(([k,v])=>{if($(k))$(k).value=v})}catch(e){}
 document.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{canvas.clear();const t=b.dataset.template;const themes={romance:['#211b29','#f2d28b'],betrayal:['#211017','#f1c0c5'],family:['#17232b','#f5dba5'],revenge:['#190f18','#d9a1a1']};$('bgColor').value=themes[t][0];canvas.setBackgroundColor(themes[t][0],canvas.renderAll.bind(canvas));addText($('title').value||({romance:'CINTA SEJATI',betrayal:'PENGKHIANATAN',family:'KELUARGA',revenge:'BALAS DENDAM'}[t]),{top:1180,fontSize:96,fill:themes[t][1],shadow:true});addText($('tagline').value,{top:1325,fontSize:38,fill:'#fff',shadow:true});const r=new fabric.Rect({left:24,top:24,width:852,height:1552,fill:'transparent',stroke:themes[t][1],strokeWidth:5});canvas.add(r);snapshot()});
 canvas.add(new fabric.Rect({left:0,top:0,width:900,height:1600,fill:'rgba(0,0,0,0)',selectable:false,evented:false}));canvas.clear();canvas.setBackgroundColor('#211b29',canvas.renderAll.bind(canvas));addText('JUDUL DRAMA',{top:1190,fontSize:104,fill:'#f2d28b',shadow:true});addText('Tagline cerita',{top:1330,fontSize:38,fill:'#fff',shadow:true});snapshot();
-</script># COVER STUDIO AI
-
-Aplikasi pembuat cover drama vertikal 9:16 dengan alur hybrid:
-1. Susun prompt gambar AI dari judul, sinopsis, genre, mood, komposisi dan foto referensi.
-2. Generate melalui endpoint AI yang kompatibel, atau salin prompt dan generate di layanan pilihan lalu unggah hasilnya.
-3. Edit hasil di kanvas Fabric.js: pindah/ubah ukuran elemen, teks, font, warna, bingkai, label episode, overlay.
-4. Ekspor PNG/JPG 900 × 1600 atau simpan proyek JSON untuk diedit lagi.
-
-## Publikasi ke GitHub Pages
-1. Buat repository baru, misalnya `cover-studio-ai`.
-2. Unggah `index.html`, `worker.js` (opsional), dan `README.md` ke root repository.
-3. Buka **Settings → Pages**.
-4. Pada **Build and deployment**, pilih **Deploy from a branch**, branch `main`, folder `/ (root)`, lalu Save.
-5. Tunggu URL GitHub Pages muncul.
-
-## Mengaktifkan Generate AI
-Aplikasi editor tetap bisa dipakai tanpa API. Tombol Generate AI memerlukan endpoint HTTP POST yang menerima:
-```json
-{"prompt":"...","model":"nama-model","size":"1024x1792","reference_images":["data:image/..."]}
-```
-Endpoint dapat berupa Cloudflare Worker atau backend sendiri. Respons gambar yang didukung frontend:
-- `{ "url": "https://..." }`
-- `{ "image_url": "https://..." }`
-- `{ "image": "data:image/png;base64,..." }`
-- `{ "b64_json": "..." }`
-- `{ "data": [{ "url": "..." }] }`
-- `{ "data": [{ "b64_json": "..." }] }`
-
-### Cloudflare Worker (adapter dasar)
-`worker.js` adalah proxy dasar untuk penyedia yang kompatibel dengan format OpenAI Images API:
-- Deploy Worker dari dashboard Cloudflare.
-- Tambahkan Worker variables/secrets:
-  - `IMAGE_API_URL` = URL endpoint image generation provider
-  - `IMAGE_API_KEY` = API key rahasia (gunakan **Secret**, jangan Variable biasa jika tersedia)
-  - `DEFAULT_MODEL` = nama model (opsional)
-- Di aplikasi, isi URL Worker pada **Pengaturan AI**, lalu simpan.
-- Worker meneruskan `{model,prompt,size,n}` dan mengembalikan respons upstream.
-
-**Penting:** API gambar memiliki format, parameter ukuran, dan dukungan foto referensi yang berbeda-beda. Worker contoh ini adalah adapter generik untuk API yang menerima format tersebut. Bila provider membutuhkan format multipart, field referensi khusus, atau struktur respons berbeda, sesuaikan `worker.js`. Pada versi dasar, foto referensi disertakan ke frontend request tetapi belum diteruskan oleh Worker ke provider karena implementasi upload referensi berbeda antar-provider. Agar AI benar-benar menjaga identitas wajah, adapter perlu disesuaikan dengan provider yang mendukung image-to-image/reference input.
-
-## Catatan privasi & batasan
-- Foto referensi tetap berada di browser sampai pengguna menekan Generate.
-- Proyek tersimpan di LocalStorage browser atau file JSON yang diekspor.
-- Jangan masukkan API key ke file HTML publik.
-- Fabric.js dan font eksternal dimuat dari CDN, sehingga koneksi internet diperlukan.
-- Gunakan foto yang Anda miliki hak atau izinnya.
-
+</script>
 </body></html>
