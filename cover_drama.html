@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pembuat Cover Drama Reels (Multi-Foto Transparan) - kanjjeng.github.io</title>
+  <title>Pembuat Cover Drama Reels (Pengaturan Per Foto) - kanjjeng.github.io</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
     body { background: #0f172a; color: #f1f5f9; min-height: 100vh; padding: 16px; }
 
     .topbar {
-      max-width: 1220px; margin: 0 auto 16px auto;
+      max-width: 1240px; margin: 0 auto 16px auto;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
       background: #1e293b; padding: 12px 18px; border-radius: 14px; border: 1px solid #334155;
     }
@@ -24,27 +24,27 @@
     .topbar a:hover { background: #475569; }
 
     .workspace {
-      max-width: 1220px; margin: 0 auto;
-      display: grid; grid-template-columns: 400px 1fr; gap: 20px; align-items: start;
+      max-width: 1240px; margin: 0 auto;
+      display: grid; grid-template-columns: 440px 1fr; gap: 20px; align-items: start;
     }
-    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
 
     .panel {
       background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px;
       display: flex; flex-direction: column; gap: 14px;
-      max-height: calc(100vh - 100px); overflow-y: auto;
+      max-height: calc(100vh - 96px); overflow-y: auto;
     }
-    @media (max-width: 920px) { .panel { max-height: none; } }
+    @media (max-width: 960px) { .panel { max-height: none; } }
 
     .section-title {
       font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
       color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 6px; margin-top: 4px;
     }
 
-    label { display: block; font-size: 0.78rem; color: #cbd5e1; margin-bottom: 4px; font-weight: 600; }
+    label { display: block; font-size: 0.74rem; color: #cbd5e1; margin-bottom: 3px; font-weight: 600; }
     input[type="text"], select {
       width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569;
-      border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; outline: none;
+      border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; outline: none;
     }
     input[type="text"]:focus, select:focus { border-color: #fbbf24; }
     input[type="file"] {
@@ -55,35 +55,52 @@
     input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 6px; cursor: pointer; background: transparent; }
 
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .layer-list {
-      display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto;
-    }
-    .layer-item {
-      display: flex; align-items: center; gap: 8px; background: #0f172a; border: 1px solid #334155;
-      border-radius: 8px; padding: 6px 8px; cursor: pointer; transition: 0.15s;
-    }
-    .layer-item.active { border-color: #fbbf24; background: #1e293b; }
-    .layer-thumb { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; background: #334155; }
-    .layer-info { flex: 1; font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .layer-actions button {
-      background: #334155; color: #fff; border: none; border-radius: 5px;
-      padding: 3px 6px; font-size: 0.72rem; cursor: pointer; margin-left: 2px;
-    }
-    .layer-actions button.del { background: #dc2626; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
     .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .preset-btn {
       background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px;
-      padding: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+      padding: 8px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: 0.2s;
     }
     .preset-btn:hover, .preset-btn.active { background: #b45309; border-color: #fbbf24; color: #fff; }
 
-    .edit-box {
-      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px;
-      display: flex; flex-direction: column; gap: 8px;
+    /* Kartu Pengaturan Terpisah Per Foto */
+    .photo-cards { display: flex; flex-direction: column; gap: 10px; }
+    .photo-card {
+      background: #0f172a; border: 1px solid #334155; border-radius: 12px; overflow: hidden;
+      transition: border-color 0.2s;
     }
-    .edit-box.hidden { display: none; }
+    .photo-card.active { border-color: #fbbf24; box-shadow: 0 0 0 1px rgba(251,191,36,0.3); }
+    .photo-card-head {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      background: #162033; cursor: pointer; user-select: none;
+    }
+    .photo-thumb { width: 38px; height: 38px; border-radius: 6px; object-fit: cover; background: #334155; flex-shrink: 0; }
+    .photo-meta { flex: 1; min-width: 0; }
+    .photo-title { font-size: 0.8rem; font-weight: 700; color: #fbbf24; }
+    .photo-name { font-size: 0.7rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .head-actions { display: flex; gap: 3px; }
+    .head-actions button {
+      background: #334155; color: #fff; border: none; border-radius: 5px;
+      padding: 4px 6px; font-size: 0.7rem; cursor: pointer;
+    }
+    .head-actions button:hover { background: #475569; }
+    .head-actions button.del { background: #dc2626; }
+    .head-actions button.del:hover { background: #b91c1c; }
+
+    .photo-card-body {
+      padding: 12px; display: flex; flex-direction: column; gap: 9px;
+      border-top: 1px solid #1e293b;
+    }
+    .photo-card-body.collapsed { display: none; }
+
+    .mini-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-mini {
+      flex: 1; min-width: 80px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569;
+      border-radius: 7px; padding: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-mini:hover { background: #334155; }
+    .btn-mini.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
 
     .btn {
       width: 100%; padding: 11px; border: none; border-radius: 10px; font-size: 0.9rem;
@@ -93,7 +110,7 @@
     .btn-auto:hover { background: #0284c7; }
     .btn-dl { background: #059669; color: #fff; }
     .btn-dl:hover { background: #047857; }
-    .btn-clear { background: #475569; color: #f8fafc; font-size: 0.78rem; padding: 7px; }
+    .btn-clear { background: #475569; color: #f8fafc; font-size: 0.76rem; padding: 8px; }
 
     .preview-box {
       background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px;
@@ -103,25 +120,26 @@
     .canvas-wrap {
       width: 100%; max-width: 405px; aspect-ratio: 9 / 16;
       border-radius: 12px; overflow: hidden; box-shadow: 0 12px 35px rgba(0,0,0,0.55);
-      background: #000;
+      background: #000; touch-action: none;
     }
-    canvas { width: 100%; height: 100%; display: block; }
-    .hint { font-size: 0.8rem; color: #94a3b8; text-align: center; }
+    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .hint { font-size: 0.8rem; color: #94a3b8; text-align: center; line-height: 1.45; }
   </style>
 </head>
 <body>
 
   <div class="topbar">
-    <h1>🎬 Pembuat Cover Drama Reels (Multi-Foto Transparan)</h1>
+    <h1>🎬 Pembuat Cover Drama Reels (Pengaturan Per Foto)</h1>
     <a href="index.html">← Kembali ke Portal</a>
   </div>
 
   <div class="workspace">
     <!-- PANEL KONTROL -->
     <div class="panel">
-      <div class="section-title">1. Upload Banyak Foto (Otomatis Menyatu)</div>
+      <div class="section-title">1. Upload Banyak Foto (Tanpa Batas)</div>
       <div>
-        <label>Pilih 1 atau banyak foto sekaligus</label>
+        <label>Pilih 1 atau banyak foto sekaligus (bisa tambah terus)</label>
         <input type="file" id="photoInput" accept="image/*" multiple>
       </div>
 
@@ -129,51 +147,16 @@
         <button class="preset-btn" onclick="autoLayout(1)">1️⃣ Penuh (1 Foto)</button>
         <button class="preset-btn" onclick="autoLayout(2)">2️⃣ Kiri–Kanan (2)</button>
         <button class="preset-btn" onclick="autoLayout(3)">3️⃣ Atas–Bawah (3)</button>
-        <button class="preset-btn" onclick="autoLayout(4)">4️⃣ Poster Drama (4)</button>
+        <button class="preset-btn" onclick="autoLayout(4)">4️⃣ Poster Drama (4+)</button>
       </div>
 
-      <div class="layer-list" id="layerList">
-        <div style="font-size:0.78rem; color:#64748b; text-align:center; padding:8px;">Belum ada foto. Upload foto di atas.</div>
+      <div class="photo-cards" id="photoCards">
+        <div style="font-size:0.78rem; color:#64748b; text-align:center; padding:10px; background:#0f172a; border-radius:10px; border:1px dashed #334155;">
+          Belum ada foto. Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b>
+        </div>
       </div>
 
-      <div class="edit-box hidden" id="selectedEditBox">
-        <div style="font-size:0.78rem; font-weight:700; color:#fbbf24;">Atur Foto Terpilih: <span id="selName"></span></div>
-        <div class="row2">
-          <div>
-            <label>Transparansi (<span id="valOpacity">100</span>%)</label>
-            <input type="range" id="selOpacity" min="0.1" max="1" step="0.05" value="1">
-          </div>
-          <div>
-            <label>Pudar Tepi (<span id="valFeather">65</span>%)</label>
-            <input type="range" id="selFeather" min="0" max="100" step="2" value="65">
-          </div>
-        </div>
-        <div class="row2">
-          <div>
-            <label>Zoom (<span id="valZoom">1.00</span>x)</label>
-            <input type="range" id="selZoom" min="0.3" max="2.5" step="0.02" value="1">
-          </div>
-          <div>
-            <label>Mode Blend</label>
-            <select id="selBlend">
-              <option value="source-over">Normal (Mulus)</option>
-              <option value="screen">Cahaya (Screen)</option>
-              <option value="lighten">Terang (Lighten)</option>
-            </select>
-          </div>
-        </div>
-        <div class="row2">
-          <div>
-            <label>Geser Kiri–Kanan (<span id="valX">0</span>)</label>
-            <input type="range" id="selX" min="-540" max="540" step="5" value="0">
-          </div>
-          <div>
-            <label>Geser Atas–Bawah (<span id="valY">0</span>)</label>
-            <input type="range" id="selY" min="-960" max="960" step="5" value="0">
-          </div>
-        </div>
-        <button class="btn btn-clear" onclick="clearAllPhotos()">🗑️ Hapus Semua Foto</button>
-      </div>
+      <button class="btn btn-clear" id="btnClearAll" style="display:none;" onclick="clearAllPhotos()">🗑️ Hapus Semua Foto</button>
 
       <div class="section-title">2. Gaya Teks &amp; Warna (Seperti Contoh)</div>
       <div class="presets">
@@ -247,20 +230,24 @@
       <div class="canvas-wrap">
         <canvas id="coverCanvas" width="1080" height="1920"></canvas>
       </div>
-      <div class="hint">Resolusi hasil: <b>1080 × 1920 px (9:16)</b>. Setiap foto otomatis memakai efek <b>Pudar Tepi Transparan</b> agar langsung menyatu tanpa kotak kaku.</div>
+      <div class="hint">
+        Setiap foto punya kotak <b>Pengaturan Foto 1, 2, 3, dst.</b> sendiri.<br>
+        Klik kotak foto untuk memilih lalu <b>seret langsung di preview</b> untuk memindah posisinya.<br>
+        Resolusi hasil: <b>1080 × 1920 px (9:16)</b>.
+      </div>
     </div>
   </div>
 
   <script>
     const canvas = document.getElementById('coverCanvas');
     const ctx = canvas.getContext('2d');
-
-    // Kanvas sementara untuk memproses transparansi tepi per foto
     const tempCanvas = document.createElement('canvas');
     const tempCtx = tempCanvas.getContext('2d');
 
     let layers = [];
     let selectedIndex = -1;
+    let isDragging = false;
+    let dragStartX = 0, dragStartY = 0, origX = 0, origY = 0;
 
     const presets = {
       gold: { mainFont: "'Playfair Display', serif", titleColor: "#facc15", gradColor: "#2b0909", gradOpacity: 0.88, fontSize: 145, textPosY: 80, badgeBg: "#fef3c7", badgeText: "#451a03" },
@@ -291,19 +278,25 @@
               name: file.name,
               img: img,
               src: ev.target.result,
-              zoom: 1,
+              zoom: 0.85,
               x: 0,
               y: 0,
+              rotate: 0,
               opacity: 1,
-              feather: 65, // Otomatis tepi memudar transparan
-              blend: 'source-over'
+              feather: 65,
+              brightness: 100,
+              contrast: 100,
+              saturate: 100,
+              blend: 'source-over',
+              flip: false,
+              hidden: false,
+              open: true // otomatis terbuka saat baru di-upload
             });
             loaded++;
             if (loaded === files.length) {
               selectedIndex = layers.length - 1;
               autoLayout(Math.min(layers.length, 4));
-              renderLayerList();
-              syncSelectedControls();
+              renderPhotoCards();
               drawCover();
             }
           };
@@ -317,7 +310,7 @@
     function autoLayout(mode) {
       if (!layers.length) return;
       if (mode === 1 || layers.length === 1) {
-        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = 0; l.feather = 0; l.opacity = 1; });
+        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = 0; l.feather = 0; l.opacity = 1; l.rotate = 0; });
       } else if (mode === 2) {
         if (layers[0]) { layers[0].zoom = 0.85; layers[0].x = -240; layers[0].y = -120; layers[0].feather = 65; }
         if (layers[1]) { layers[1].zoom = 0.85; layers[1].x = 240; layers[1].y = -120; layers[1].feather = 65; }
@@ -325,40 +318,143 @@
         if (layers[0]) { layers[0].zoom = 0.78; layers[0].x = -260; layers[0].y = -320; layers[0].feather = 70; }
         if (layers[1]) { layers[1].zoom = 0.78; layers[1].x = 260; layers[1].y = -320; layers[1].feather = 70; }
         if (layers[2]) { layers[2].zoom = 0.92; layers[2].x = 0; layers[2].y = 180; layers[2].feather = 65; }
-      } else if (mode === 4) {
-        if (layers[0]) { layers[0].zoom = 0.7; layers[0].x = -310; layers[0].y = -360; layers[0].feather = 70; }
-        if (layers[1]) { layers[1].zoom = 0.75; layers[1].x = 0; layers[1].y = -400; layers[1].feather = 70; }
-        if (layers[2]) { layers[2].zoom = 0.7; layers[2].x = 310; layers[2].y = -360; layers[2].feather = 70; }
-        if (layers[3]) { layers[3].zoom = 0.95; layers[3].x = 0; layers[3].y = 200; layers[3].feather = 65; }
+      } else {
+        // Tata letak dinamis untuk 4, 5, 6+ foto
+        const topCount = layers.length - 1;
+        layers.forEach((l, i) => {
+          if (i < topCount) {
+            const spread = Math.min(720, Math.max(460, topCount * 180));
+            const step = topCount > 1 ? spread / (topCount - 1) : 0;
+            l.x = topCount > 1 ? -spread / 2 + i * step : 0;
+            l.y = -360 - (i % 2) * 40;
+            l.zoom = Math.max(0.55, 0.82 - topCount * 0.04);
+            l.feather = 70;
+          } else {
+            l.x = 0;
+            l.y = 200;
+            l.zoom = 0.94;
+            l.feather = 65;
+          }
+        });
       }
-      syncSelectedControls();
+      renderPhotoCards();
       drawCover();
     }
 
-    function renderLayerList() {
-      const list = document.getElementById('layerList');
+    function renderPhotoCards() {
+      const container = document.getElementById('photoCards');
+      const clearBtn = document.getElementById('btnClearAll');
       if (!layers.length) {
-        list.innerHTML = '<div style="font-size:0.78rem; color:#64748b; text-align:center; padding:8px;">Belum ada foto. Upload foto di atas.</div>';
-        document.getElementById('selectedEditBox').classList.add('hidden');
+        clearBtn.style.display = 'none';
+        container.innerHTML = `<div style="font-size:0.78rem; color:#64748b; text-align:center; padding:10px; background:#0f172a; border-radius:10px; border:1px dashed #334155;">Belum ada foto. Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b></div>`;
         return;
       }
-      list.innerHTML = layers.map((l, i) => `
-        <div class="layer-item ${i === selectedIndex ? 'active' : ''}" onclick="selectLayer(${i})">
-          <img class="layer-thumb" src="${l.src}">
-          <div class="layer-info">${i + 1}. ${l.name}</div>
-          <div class="layer-actions">
-            <button title="Naikkan Layer" onclick="event.stopPropagation(); moveLayer(${i}, 1)">▲</button>
-            <button title="Turunkan Layer" onclick="event.stopPropagation(); moveLayer(${i}, -1)">▼</button>
-            <button class="del" title="Hapus" onclick="event.stopPropagation(); removeLayer(${i})">✕</button>
+      clearBtn.style.display = 'block';
+
+      container.innerHTML = layers.map((l, i) => `
+        <div class="photo-card ${i === selectedIndex ? 'active' : ''}" id="card-${i}">
+          <div class="photo-card-head" onclick="toggleCard(${i})">
+            <img class="photo-thumb" src="${l.src}">
+            <div class="photo-meta">
+              <div class="photo-title">⚙️ Pengaturan Foto ${i + 1} ${l.hidden ? '(Disembunyikan)' : ''}</div>
+              <div class="photo-name">${l.name}</div>
+            </div>
+            <div class="head-actions">
+              <button title="Naikkan Layer" onclick="event.stopPropagation(); moveLayer(${i}, 1)">▲</button>
+              <button title="Turunkan Layer" onclick="event.stopPropagation(); moveLayer(${i}, -1)">▼</button>
+              <button class="del" title="Hapus" onclick="event.stopPropagation(); removeLayer(${i})">✕</button>
+            </div>
+          </div>
+          <div class="photo-card-body ${l.open ? '' : 'collapsed'}">
+            <div class="row2">
+              <div>
+                <label>Zoom (<span id="vz-${i}">${l.zoom.toFixed(2)}</span>x)</label>
+                <input type="range" min="0.2" max="3.0" step="0.02" value="${l.zoom}" oninput="updateProp(${i}, 'zoom', parseFloat(this.value), 'vz-${i}', v => v.toFixed(2))">
+              </div>
+              <div>
+                <label>Putar (<span id="vr-${i}">${l.rotate}</span>°)</label>
+                <input type="range" min="-180" max="180" step="1" value="${l.rotate}" oninput="updateProp(${i}, 'rotate', parseInt(this.value,10), 'vr-${i}')">
+              </div>
+            </div>
+            <div class="row2">
+              <div>
+                <label>Kiri–Kanan (<span id="vx-${i}">${Math.round(l.x)}</span>)</label>
+                <input type="range" min="-600" max="600" step="2" value="${l.x}" oninput="updateProp(${i}, 'x', parseInt(this.value,10), 'vx-${i}')">
+              </div>
+              <div>
+                <label>Atas–Bawah (<span id="vy-${i}">${Math.round(l.y)}</span>)</label>
+                <input type="range" min="-1000" max="1000" step="2" value="${l.y}" oninput="updateProp(${i}, 'y', parseInt(this.value,10), 'vy-${i}')">
+              </div>
+            </div>
+            <div class="row2">
+              <div>
+                <label>Transparansi (<span id="vo-${i}">${Math.round(l.opacity * 100)}</span>%)</label>
+                <input type="range" min="0.1" max="1" step="0.05" value="${l.opacity}" oninput="updateProp(${i}, 'opacity', parseFloat(this.value), 'vo-${i}', v => Math.round(v*100))">
+              </div>
+              <div>
+                <label>Pudar Tepi (<span id="vf-${i}">${l.feather}</span>%)</label>
+                <input type="range" min="0" max="100" step="2" value="${l.feather}" oninput="updateProp(${i}, 'feather', parseInt(this.value,10), 'vf-${i}')">
+              </div>
+            </div>
+            <div class="row3">
+              <div>
+                <label>Terang (<span id="vb-${i}">${l.brightness}</span>%)</label>
+                <input type="range" min="40" max="180" step="2" value="${l.brightness}" oninput="updateProp(${i}, 'brightness', parseInt(this.value,10), 'vb-${i}')">
+              </div>
+              <div>
+                <label>Kontras (<span id="vc-${i}">${l.contrast}</span>%)</label>
+                <input type="range" min="40" max="180" step="2" value="${l.contrast}" oninput="updateProp(${i}, 'contrast', parseInt(this.value,10), 'vc-${i}')">
+              </div>
+              <div>
+                <label>Warna (<span id="vs-${i}">${l.saturate}</span>%)</label>
+                <input type="range" min="0" max="200" step="2" value="${l.saturate}" oninput="updateProp(${i}, 'saturate', parseInt(this.value,10), 'vs-${i}')">
+              </div>
+            </div>
+            <div>
+              <label>Mode Blend</label>
+              <select onchange="updateBlend(${i}, this.value)">
+                <option value="source-over" ${l.blend === 'source-over' ? 'selected' : ''}>Normal (Mulus)</option>
+                <option value="screen" ${l.blend === 'screen' ? 'selected' : ''}>Cahaya (Screen)</option>
+                <option value="lighten" ${l.blend === 'lighten' ? 'selected' : ''}>Terang (Lighten)</option>
+                <option value="multiply" ${l.blend === 'multiply' ? 'selected' : ''}>Gelap (Multiply)</option>
+                <option value="overlay" ${l.blend === 'overlay' ? 'selected' : ''}>Overlay Dramatis</option>
+              </select>
+            </div>
+            <div class="mini-btns">
+              <button class="btn-mini ${l.flip ? 'active' : ''}" onclick="toggleFlip(${i})">↔️ Balik</button>
+              <button class="btn-mini ${l.hidden ? 'active' : ''}" onclick="toggleHide(${i})">👁️ ${l.hidden ? 'Tampilkan' : 'Sembunyikan'}</button>
+              <button class="btn-mini" onclick="duplicateLayer(${i})">📑 Duplikat</button>
+              <button class="btn-mini" onclick="resetLayer(${i})">↺ Reset</button>
+            </div>
           </div>
         </div>
       `).join('');
     }
 
-    function selectLayer(i) {
+    function toggleCard(i) {
+      if (selectedIndex === i) {
+        layers[i].open = !layers[i].open;
+      } else {
+        selectedIndex = i;
+        layers[i].open = true;
+      }
+      renderPhotoCards();
+    }
+
+    function updateProp(i, key, val, labelId, fmt) {
+      if (!layers[i]) return;
       selectedIndex = i;
-      renderLayerList();
-      syncSelectedControls();
+      layers[i][key] = val;
+      const el = document.getElementById(labelId);
+      if (el) el.textContent = fmt ? fmt(val) : val;
+      drawCover();
+    }
+
+    function updateBlend(i, val) {
+      if (!layers[i]) return;
+      selectedIndex = i;
+      layers[i].blend = val;
+      drawCover();
     }
 
     function moveLayer(i, dir) {
@@ -366,61 +462,104 @@
       if (target < 0 || target >= layers.length) return;
       [layers[i], layers[target]] = [layers[target], layers[i]];
       selectedIndex = target;
-      renderLayerList();
+      renderPhotoCards();
       drawCover();
     }
 
     function removeLayer(i) {
       layers.splice(i, 1);
       selectedIndex = layers.length ? Math.min(i, layers.length - 1) : -1;
-      renderLayerList();
-      syncSelectedControls();
+      renderPhotoCards();
+      drawCover();
+    }
+
+    function duplicateLayer(i) {
+      const copy = { ...layers[i], x: layers[i].x + 30, y: layers[i].y + 30, open: true };
+      layers.push(copy);
+      selectedIndex = layers.length - 1;
+      renderPhotoCards();
+      drawCover();
+    }
+
+    function toggleFlip(i) {
+      layers[i].flip = !layers[i].flip;
+      selectedIndex = i;
+      renderPhotoCards();
+      drawCover();
+    }
+
+    function toggleHide(i) {
+      layers[i].hidden = !layers[i].hidden;
+      selectedIndex = i;
+      renderPhotoCards();
+      drawCover();
+    }
+
+    function resetLayer(i) {
+      const l = layers[i];
+      l.zoom = 1; l.x = 0; l.y = 0; l.rotate = 0;
+      l.opacity = 1; l.feather = 65;
+      l.brightness = 100; l.contrast = 100; l.saturate = 100;
+      l.blend = 'source-over'; l.flip = false; l.hidden = false;
+      selectedIndex = i;
+      renderPhotoCards();
       drawCover();
     }
 
     function clearAllPhotos() {
       layers = [];
       selectedIndex = -1;
-      renderLayerList();
+      renderPhotoCards();
       drawCover();
     }
 
-    function syncSelectedControls() {
-      const box = document.getElementById('selectedEditBox');
-      if (selectedIndex < 0 || !layers[selectedIndex]) {
-        box.classList.add('hidden');
-        return;
-      }
-      box.classList.remove('hidden');
-      const l = layers[selectedIndex];
-      document.getElementById('selName').textContent = l.name;
-      document.getElementById('selOpacity').value = l.opacity;
-      document.getElementById('selFeather').value = l.feather;
-      document.getElementById('selZoom').value = l.zoom;
-      document.getElementById('selBlend').value = l.blend;
-      document.getElementById('selX').value = l.x;
-      document.getElementById('selY').value = l.y;
-      document.getElementById('valOpacity').textContent = Math.round(l.opacity * 100);
-      document.getElementById('valFeather').textContent = l.feather;
-      document.getElementById('valZoom').textContent = l.zoom.toFixed(2);
-      document.getElementById('valX').textContent = l.x;
-      document.getElementById('valY').textContent = l.y;
+    // Drag langsung foto aktif di atas preview
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height
+      };
     }
 
-    ['selOpacity', 'selFeather', 'selZoom', 'selBlend', 'selX', 'selY'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        if (selectedIndex < 0 || !layers[selectedIndex]) return;
-        const l = layers[selectedIndex];
-        l.opacity = parseFloat(document.getElementById('selOpacity').value);
-        l.feather = parseInt(document.getElementById('selFeather').value, 10);
-        l.zoom = parseFloat(document.getElementById('selZoom').value);
-        l.blend = document.getElementById('selBlend').value;
-        l.x = parseInt(document.getElementById('selX').value, 10);
-        l.y = parseInt(document.getElementById('selY').value, 10);
-        syncSelectedControls();
-        drawCover();
-      });
-    });
+    function startDrag(e) {
+      if (selectedIndex < 0 || !layers[selectedIndex]) return;
+      isDragging = true;
+      const p = getPointerPos(e);
+      dragStartX = p.x;
+      dragStartY = p.y;
+      origX = layers[selectedIndex].x;
+      origY = layers[selectedIndex].y;
+    }
+
+    function moveDrag(e) {
+      if (!isDragging || selectedIndex < 0 || !layers[selectedIndex]) return;
+      e.preventDefault();
+      const p = getPointerPos(e);
+      layers[selectedIndex].x = Math.max(-600, Math.min(600, Math.round(origX + (p.x - dragStartX))));
+      layers[selectedIndex].y = Math.max(-1000, Math.min(1000, Math.round(origY + (p.y - dragStartY))));
+      const vx = document.getElementById(`vx-${selectedIndex}`);
+      const vy = document.getElementById(`vy-${selectedIndex}`);
+      if (vx) vx.textContent = layers[selectedIndex].x;
+      if (vy) vy.textContent = layers[selectedIndex].y;
+      drawCover();
+    }
+
+    function endDrag() {
+      if (isDragging) {
+        isDragging = false;
+        renderPhotoCards();
+      }
+    }
+
+    canvas.addEventListener('mousedown', startDrag);
+    window.addEventListener('mousemove', moveDrag);
+    window.addEventListener('mouseup', endDrag);
+    canvas.addEventListener('touchstart', startDrag, { passive: false });
+    window.addEventListener('touchmove', moveDrag, { passive: false });
+    window.addEventListener('touchend', endDrag);
 
     function applyPreset(name, btn) {
       document.querySelectorAll('.presets .preset-btn').forEach(b => b.classList.remove('active'));
@@ -439,8 +578,7 @@
 
     function randomizeStyle() {
       const keys = Object.keys(presets);
-      const pick = keys[Math.floor(Math.random() * keys.length)];
-      applyPreset(pick, null);
+      applyPreset(keys[Math.floor(Math.random() * keys.length)], null);
     }
 
     ['topTag', 'line1', 'line2', 'episode', 'fontSize', 'mainFont', 'textPosY', 'titleColor', 'gradColor', 'gradOpacity'].forEach(id => {
@@ -460,11 +598,11 @@
       ctx.textAlign = 'center';
       ctx.fillText('Upload Banyak Foto', 540, 820);
       ctx.font = '26px Poppins, sans-serif';
-      ctx.fillText('Otomatis tepi transparan & menyatu', 540, 875);
+      ctx.fillText('Otomatis muncul Pengaturan Foto 1, 2, 3, dst.', 540, 875);
     }
 
-    // Fungsi menggambar 1 foto dengan pinggiran memudar transparan (radial feather)
     function drawFeatheredLayer(l) {
+      if (l.hidden) return;
       const cw = 1080, ch = 1920;
       const imgRatio = l.img.width / l.img.height;
       const canvasRatio = cw / ch;
@@ -476,45 +614,44 @@
         drawW = cw * l.zoom;
         drawH = drawW / imgRatio;
       }
-      const dx = (cw - drawW) / 2 + l.x;
-      const dy = (ch - drawH) / 2 + l.y;
 
-      if (l.feather <= 0) {
-        ctx.save();
-        ctx.globalAlpha = l.opacity;
-        ctx.globalCompositeOperation = l.blend;
-        ctx.drawImage(l.img, dx, dy, drawW, drawH);
-        ctx.restore();
-        return;
-      }
-
-      // Gunakan offscreen canvas untuk masking gradasi transparan
-      tempCanvas.width = Math.max(1, Math.round(drawW));
-      tempCanvas.height = Math.max(1, Math.round(drawH));
-      tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
-      tempCtx.globalCompositeOperation = 'source-over';
-      tempCtx.drawImage(l.img, 0, 0, tempCanvas.width, tempCanvas.height);
-
-      // Masking tepi memudar transparan (destination-in dengan radial gradient)
-      const cx = tempCanvas.width / 2;
-      const cy = tempCanvas.height / 2;
-      const maxR = Math.min(cx, cy);
-      const innerR = Math.max(0, maxR * (1 - l.feather / 100));
-
+      const w = Math.max(1, Math.round(drawW));
+      const h = Math.max(1, Math.round(drawH));
+      tempCanvas.width = w;
+      tempCanvas.height = h;
+      tempCtx.clearRect(0, 0, w, h);
       tempCtx.save();
-      tempCtx.globalCompositeOperation = 'destination-in';
-      const grad = tempCtx.createRadialGradient(cx, cy, innerR, cx, cy, maxR);
-      grad.addColorStop(0, 'rgba(0,0,0,1)');
-      grad.addColorStop(0.75, 'rgba(0,0,0,0.85)');
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      tempCtx.fillStyle = grad;
-      tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+      tempCtx.filter = `brightness(${l.brightness}%) contrast(${l.contrast}%) saturate(${l.saturate}%)`;
+      if (l.flip) {
+        tempCtx.translate(w, 0);
+        tempCtx.scale(-1, 1);
+      }
+      tempCtx.drawImage(l.img, 0, 0, w, h);
       tempCtx.restore();
 
+      if (l.feather > 0) {
+        const cx = w / 2, cy = h / 2;
+        const maxR = Math.min(cx, cy);
+        const innerR = Math.max(0, maxR * (1 - l.feather / 100));
+        tempCtx.save();
+        tempCtx.globalCompositeOperation = 'destination-in';
+        const grad = tempCtx.createRadialGradient(cx, cy, innerR, cx, cy, maxR);
+        grad.addColorStop(0, 'rgba(0,0,0,1)');
+        grad.addColorStop(0.75, 'rgba(0,0,0,0.85)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        tempCtx.fillStyle = grad;
+        tempCtx.fillRect(0, 0, w, h);
+        tempCtx.restore();
+      }
+
+      const centerX = cw / 2 + l.x;
+      const centerY = ch / 2 + l.y;
       ctx.save();
       ctx.globalAlpha = l.opacity;
       ctx.globalCompositeOperation = l.blend;
-      ctx.drawImage(tempCanvas, dx, dy);
+      ctx.translate(centerX, centerY);
+      ctx.rotate((l.rotate * Math.PI) / 180);
+      ctx.drawImage(tempCanvas, -w / 2, -h / 2);
       ctx.restore();
     }
 
@@ -538,14 +675,12 @@
       ctx.fillStyle = gradColor;
       ctx.fillRect(0, 0, 1080, 1920);
 
-      // 1. Gambar semua layer foto dengan tepi transparan menyatu
       if (layers.length === 0) {
         drawPlaceholderBg();
       } else {
         layers.forEach((l) => drawFeatheredLayer(l));
       }
 
-      // 2. Gradasi Bawah Dramatis
       const grad = ctx.createLinearGradient(0, 1920 * 0.45, 0, 1920);
       grad.addColorStop(0, hexToRgba(gradColor, 0));
       grad.addColorStop(0.58, hexToRgba(gradColor, gradOpacity * 0.72));
@@ -553,7 +688,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 1920 * 0.45, 1080, 1920 * 0.55);
 
-      // 3. Tagline Atas
       if (topTag) {
         ctx.save();
         ctx.textAlign = 'left';
@@ -567,7 +701,6 @@
 
       const baseY = (posYPercent / 100) * 1920;
 
-      // 4. Judul Baris 1
       if (line1) {
         ctx.save();
         ctx.textAlign = 'center';
@@ -582,7 +715,6 @@
         ctx.restore();
       }
 
-      // 5. Judul Utama
       if (line2) {
         ctx.save();
         ctx.textAlign = 'center';
@@ -606,7 +738,6 @@
         ctx.restore();
       }
 
-      // 6. Pita Episode
       if (episode) {
         ctx.save();
         const epY = baseY + 95;
