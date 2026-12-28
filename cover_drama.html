@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pembuat Cover Drama Reels (Multi-Foto) - kanjjeng.github.io</title>
+  <title>Pembuat Cover Drama Reels (Multi-Foto Transparan) - kanjjeng.github.io</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
@@ -112,14 +112,14 @@
 <body>
 
   <div class="topbar">
-    <h1>🎬 Pembuat Cover Drama Reels (Multi-Foto 9:16)</h1>
+    <h1>🎬 Pembuat Cover Drama Reels (Multi-Foto Transparan)</h1>
     <a href="index.html">← Kembali ke Portal</a>
   </div>
 
   <div class="workspace">
     <!-- PANEL KONTROL -->
     <div class="panel">
-      <div class="section-title">1. Upload Banyak Foto (Kolase Poster)</div>
+      <div class="section-title">1. Upload Banyak Foto (Otomatis Menyatu)</div>
       <div>
         <label>Pilih 1 atau banyak foto sekaligus</label>
         <input type="file" id="photoInput" accept="image/*" multiple>
@@ -140,12 +140,26 @@
         <div style="font-size:0.78rem; font-weight:700; color:#fbbf24;">Atur Foto Terpilih: <span id="selName"></span></div>
         <div class="row2">
           <div>
+            <label>Transparansi (<span id="valOpacity">100</span>%)</label>
+            <input type="range" id="selOpacity" min="0.1" max="1" step="0.05" value="1">
+          </div>
+          <div>
+            <label>Pudar Tepi (<span id="valFeather">65</span>%)</label>
+            <input type="range" id="selFeather" min="0" max="100" step="2" value="65">
+          </div>
+        </div>
+        <div class="row2">
+          <div>
             <label>Zoom (<span id="valZoom">1.00</span>x)</label>
             <input type="range" id="selZoom" min="0.3" max="2.5" step="0.02" value="1">
           </div>
           <div>
-            <label>Lembut Tepi (<span id="valSoft">20</span>)</label>
-            <input type="range" id="selSoft" min="0" max="100" step="2" value="20">
+            <label>Mode Blend</label>
+            <select id="selBlend">
+              <option value="source-over">Normal (Mulus)</option>
+              <option value="screen">Cahaya (Screen)</option>
+              <option value="lighten">Terang (Lighten)</option>
+            </select>
           </div>
         </div>
         <div class="row2">
@@ -233,7 +247,7 @@
       <div class="canvas-wrap">
         <canvas id="coverCanvas" width="1080" height="1920"></canvas>
       </div>
-      <div class="hint">Resolusi hasil: <b>1080 × 1920 px (9:16)</b>. Tips: klik <b>Poster Drama (4)</b> atau <b>Atas–Bawah (3)</b> setelah upload banyak foto.</div>
+      <div class="hint">Resolusi hasil: <b>1080 × 1920 px (9:16)</b>. Setiap foto otomatis memakai efek <b>Pudar Tepi Transparan</b> agar langsung menyatu tanpa kotak kaku.</div>
     </div>
   </div>
 
@@ -241,7 +255,10 @@
     const canvas = document.getElementById('coverCanvas');
     const ctx = canvas.getContext('2d');
 
-    // Array penyimpanan banyak foto
+    // Kanvas sementara untuk memproses transparansi tepi per foto
+    const tempCanvas = document.createElement('canvas');
+    const tempCtx = tempCanvas.getContext('2d');
+
     let layers = [];
     let selectedIndex = -1;
 
@@ -261,7 +278,6 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    // Upload banyak foto sekaligus
     document.getElementById('photoInput').addEventListener('change', (e) => {
       const files = Array.from(e.target.files);
       if (!files.length) return;
@@ -278,7 +294,9 @@
               zoom: 1,
               x: 0,
               y: 0,
-              soft: 18
+              opacity: 1,
+              feather: 65, // Otomatis tepi memudar transparan
+              blend: 'source-over'
             });
             loaded++;
             if (loaded === files.length) {
@@ -299,19 +317,19 @@
     function autoLayout(mode) {
       if (!layers.length) return;
       if (mode === 1 || layers.length === 1) {
-        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = 0; l.soft = 0; });
+        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = 0; l.feather = 0; l.opacity = 1; });
       } else if (mode === 2) {
-        if (layers[0]) { layers[0].zoom = 0.72; layers[0].x = -250; layers[0].y = -120; layers[0].soft = 35; }
-        if (layers[1]) { layers[1].zoom = 0.72; layers[1].x = 250; layers[1].y = -120; layers[1].soft = 35; }
+        if (layers[0]) { layers[0].zoom = 0.85; layers[0].x = -240; layers[0].y = -120; layers[0].feather = 65; }
+        if (layers[1]) { layers[1].zoom = 0.85; layers[1].x = 240; layers[1].y = -120; layers[1].feather = 65; }
       } else if (mode === 3) {
-        if (layers[0]) { layers[0].zoom = 0.65; layers[0].x = -270; layers[0].y = -280; layers[0].soft = 35; }
-        if (layers[1]) { layers[1].zoom = 0.65; layers[1].x = 270; layers[1].y = -280; layers[1].soft = 35; }
-        if (layers[2]) { layers[2].zoom = 0.85; layers[2].x = 0; layers[2].y = 180; layers[2].soft = 40; }
+        if (layers[0]) { layers[0].zoom = 0.78; layers[0].x = -260; layers[0].y = -320; layers[0].feather = 70; }
+        if (layers[1]) { layers[1].zoom = 0.78; layers[1].x = 260; layers[1].y = -320; layers[1].feather = 70; }
+        if (layers[2]) { layers[2].zoom = 0.92; layers[2].x = 0; layers[2].y = 180; layers[2].feather = 65; }
       } else if (mode === 4) {
-        if (layers[0]) { layers[0].zoom = 0.58; layers[0].x = -330; layers[0].y = -340; layers[0].soft = 30; }
-        if (layers[1]) { layers[1].zoom = 0.62; layers[1].x = 0; layers[1].y = -380; layers[1].soft = 30; }
-        if (layers[2]) { layers[2].zoom = 0.58; layers[2].x = 330; layers[2].y = -340; layers[2].soft = 30; }
-        if (layers[3]) { layers[3].zoom = 0.92; layers[3].x = 0; layers[3].y = 210; layers[3].soft = 40; }
+        if (layers[0]) { layers[0].zoom = 0.7; layers[0].x = -310; layers[0].y = -360; layers[0].feather = 70; }
+        if (layers[1]) { layers[1].zoom = 0.75; layers[1].x = 0; layers[1].y = -400; layers[1].feather = 70; }
+        if (layers[2]) { layers[2].zoom = 0.7; layers[2].x = 310; layers[2].y = -360; layers[2].feather = 70; }
+        if (layers[3]) { layers[3].zoom = 0.95; layers[3].x = 0; layers[3].y = 200; layers[3].feather = 65; }
       }
       syncSelectedControls();
       drawCover();
@@ -376,24 +394,29 @@
       box.classList.remove('hidden');
       const l = layers[selectedIndex];
       document.getElementById('selName').textContent = l.name;
+      document.getElementById('selOpacity').value = l.opacity;
+      document.getElementById('selFeather').value = l.feather;
       document.getElementById('selZoom').value = l.zoom;
+      document.getElementById('selBlend').value = l.blend;
       document.getElementById('selX').value = l.x;
       document.getElementById('selY').value = l.y;
-      document.getElementById('selSoft').value = l.soft;
+      document.getElementById('valOpacity').textContent = Math.round(l.opacity * 100);
+      document.getElementById('valFeather').textContent = l.feather;
       document.getElementById('valZoom').textContent = l.zoom.toFixed(2);
       document.getElementById('valX').textContent = l.x;
       document.getElementById('valY').textContent = l.y;
-      document.getElementById('valSoft').textContent = l.soft;
     }
 
-    ['selZoom', 'selX', 'selY', 'selSoft'].forEach(id => {
+    ['selOpacity', 'selFeather', 'selZoom', 'selBlend', 'selX', 'selY'].forEach(id => {
       document.getElementById(id).addEventListener('input', () => {
         if (selectedIndex < 0 || !layers[selectedIndex]) return;
         const l = layers[selectedIndex];
+        l.opacity = parseFloat(document.getElementById('selOpacity').value);
+        l.feather = parseInt(document.getElementById('selFeather').value, 10);
         l.zoom = parseFloat(document.getElementById('selZoom').value);
+        l.blend = document.getElementById('selBlend').value;
         l.x = parseInt(document.getElementById('selX').value, 10);
         l.y = parseInt(document.getElementById('selY').value, 10);
-        l.soft = parseInt(document.getElementById('selSoft').value, 10);
         syncSelectedControls();
         drawCover();
       });
@@ -437,7 +460,62 @@
       ctx.textAlign = 'center';
       ctx.fillText('Upload Banyak Foto', 540, 820);
       ctx.font = '26px Poppins, sans-serif';
-      ctx.fillText('di panel kiri untuk membuat kolase poster', 540, 875);
+      ctx.fillText('Otomatis tepi transparan & menyatu', 540, 875);
+    }
+
+    // Fungsi menggambar 1 foto dengan pinggiran memudar transparan (radial feather)
+    function drawFeatheredLayer(l) {
+      const cw = 1080, ch = 1920;
+      const imgRatio = l.img.width / l.img.height;
+      const canvasRatio = cw / ch;
+      let drawW, drawH;
+      if (imgRatio > canvasRatio) {
+        drawH = ch * l.zoom;
+        drawW = drawH * imgRatio;
+      } else {
+        drawW = cw * l.zoom;
+        drawH = drawW / imgRatio;
+      }
+      const dx = (cw - drawW) / 2 + l.x;
+      const dy = (ch - drawH) / 2 + l.y;
+
+      if (l.feather <= 0) {
+        ctx.save();
+        ctx.globalAlpha = l.opacity;
+        ctx.globalCompositeOperation = l.blend;
+        ctx.drawImage(l.img, dx, dy, drawW, drawH);
+        ctx.restore();
+        return;
+      }
+
+      // Gunakan offscreen canvas untuk masking gradasi transparan
+      tempCanvas.width = Math.max(1, Math.round(drawW));
+      tempCanvas.height = Math.max(1, Math.round(drawH));
+      tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
+      tempCtx.globalCompositeOperation = 'source-over';
+      tempCtx.drawImage(l.img, 0, 0, tempCanvas.width, tempCanvas.height);
+
+      // Masking tepi memudar transparan (destination-in dengan radial gradient)
+      const cx = tempCanvas.width / 2;
+      const cy = tempCanvas.height / 2;
+      const maxR = Math.min(cx, cy);
+      const innerR = Math.max(0, maxR * (1 - l.feather / 100));
+
+      tempCtx.save();
+      tempCtx.globalCompositeOperation = 'destination-in';
+      const grad = tempCtx.createRadialGradient(cx, cy, innerR, cx, cy, maxR);
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(0.75, 'rgba(0,0,0,0.85)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      tempCtx.fillStyle = grad;
+      tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+      tempCtx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = l.opacity;
+      ctx.globalCompositeOperation = l.blend;
+      ctx.drawImage(tempCanvas, dx, dy);
+      ctx.restore();
     }
 
     function drawCover() {
@@ -460,38 +538,11 @@
       ctx.fillStyle = gradColor;
       ctx.fillRect(0, 0, 1080, 1920);
 
-      // 1. Gambar semua layer foto
+      // 1. Gambar semua layer foto dengan tepi transparan menyatu
       if (layers.length === 0) {
         drawPlaceholderBg();
       } else {
-        layers.forEach((l) => {
-          const cw = 1080, ch = 1920;
-          const imgRatio = l.img.width / l.img.height;
-          const canvasRatio = cw / ch;
-          let drawW, drawH;
-          if (imgRatio > canvasRatio) {
-            drawH = ch * l.zoom;
-            drawW = drawH * imgRatio;
-          } else {
-            drawW = cw * l.zoom;
-            drawH = drawW / imgRatio;
-          }
-          const dx = (cw - drawW) / 2 + l.x;
-          const dy = (ch - drawH) / 2 + l.y;
-
-          ctx.save();
-          if (l.soft > 0) {
-            // Efek vignette halus / sudut membulat agar menyatu
-            const rad = Math.min(drawW, drawH) * 0.14;
-            ctx.beginPath();
-            ctx.roundRect(dx, dy, drawW, drawH, rad);
-            ctx.shadowColor = 'rgba(0,0,0,0.65)';
-            ctx.shadowBlur = l.soft;
-            ctx.clip();
-          }
-          ctx.drawImage(l.img, dx, dy, drawW, drawH);
-          ctx.restore();
-        });
+        layers.forEach((l) => drawFeatheredLayer(l));
       }
 
       // 2. Gradasi Bawah Dramatis
