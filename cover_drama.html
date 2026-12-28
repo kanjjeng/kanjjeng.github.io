@@ -349,7 +349,7 @@
         <canvas id="coverCanvas" width="1080" height="1920"></canvas>
       </div>
       <div class="stage-hint">
-        Seret langsung foto aktif di atas kanvas • Klik <b>✂️ Hapus BG (AI)</b> di kartu foto untuk seleksi otomatis • Ekspor: <b>1080 × 1920 px</b>
+        Seret langsung foto aktif di atas kanvas • Klik <b>✂️ Hapus BG (AI)</b> di kartu foto lalu atur <b>Ketajaman Potong</b> • Ekspor: <b>1080 × 1920 px</b>
       </div>
     </div>
   </div>
@@ -385,6 +385,48 @@
       return selfieSeg;
     }
 
+    // Pembersihan halo & tepi bergerigi dari masker AI
+    function applyCleanMask(layer) {
+      if (!layer.origImg || !layer.rawMask) return;
+      const w = layer.origImg.width;
+      const h = layer.origImg.height;
+      const cutCanvas = document.createElement('canvas');
+      cutCanvas.width = w;
+      cutCanvas.height = h;
+      const cctx = cutCanvas.getContext('2d');
+
+      cctx.filter = 'blur(1.5px)';
+      cctx.drawImage(layer.rawMask, 0, 0, w, h);
+      cctx.filter = 'none';
+
+      const maskData = cctx.getImageData(0, 0, w, h);
+      const md = maskData.data;
+      const thresh = (layer.cutThresh ?? 58) / 100;
+      const low = Math.max(0, thresh - 0.10);
+      const high = Math.min(1, thresh + 0.08);
+
+      for (let i = 0; i < md.length; i += 4) {
+        const a = md[i] / 255;
+        let outA = 0;
+        if (a <= low) outA = 0;
+        else if (a >= high) outA = 255;
+        else outA = Math.round(((a - low) / (high - low)) * 255);
+        md[i + 3] = outA;
+      }
+      cctx.putImageData(maskData, 0, 0);
+
+      cctx.globalCompositeOperation = 'source-in';
+      cctx.drawImage(layer.origImg, 0, 0, w, h);
+
+      const cutImg = new Image();
+      cutImg.onload = () => {
+        layer.img = cutImg;
+        layer.bgRemoved = true;
+        drawCover();
+      };
+      cutImg.src = cutCanvas.toDataURL('image/png');
+    }
+
     async function removeBgAI(index, btn) {
       const layer = layers[index];
       if (!layer) return;
@@ -393,32 +435,22 @@
 
       const oldText = btn.textContent;
       btn.disabled = true;
-      btn.textContent = '⏳ AI sedang menyeleksi foto...';
+      btn.textContent = '⏳ Membersihkan latar belakang...';
 
       try {
         await new Promise((resolve) => {
           activeCutCallback = (results) => {
-            const w = layer.origImg.width;
-            const h = layer.origImg.height;
-            const outCanvas = document.createElement('canvas');
-            outCanvas.width = w;
-            outCanvas.height = h;
-            const octx = outCanvas.getContext('2d');
+            const mCanvas = document.createElement('canvas');
+            mCanvas.width = layer.origImg.width;
+            mCanvas.height = layer.origImg.height;
+            const mctx = mCanvas.getContext('2d');
+            mctx.drawImage(results.segmentationMask, 0, 0, mCanvas.width, mCanvas.height);
 
-            // Gambar masker hasil deteksi AI
-            octx.drawImage(results.segmentationMask, 0, 0, w, h);
-            // Ambil hanya piksel orang/subjek
-            octx.globalCompositeOperation = 'source-in';
-            octx.drawImage(layer.origImg, 0, 0, w, h);
-
-            const cutImg = new Image();
-            cutImg.onload = () => {
-              layer.img = cutImg;
-              layer.bgRemoved = true;
-              layer.feather = 0; // Tepi sudah terpotong rapi oleh AI
-              resolve();
-            };
-            cutImg.src = outCanvas.toDataURL('image/png');
+            layer.rawMask = mCanvas;
+            layer.cutThresh = 58;
+            layer.feather = 8;
+            applyCleanMask(layer);
+            resolve();
           };
           seg.send({ image: layer.origImg });
         });
@@ -429,7 +461,6 @@
       btn.disabled = false;
       btn.textContent = oldText;
       renderPhotoCards();
-      drawCover();
     }
 
     function restoreBg(index) {
@@ -440,6 +471,15 @@
       layer.feather = 58;
       renderPhotoCards();
       drawCover();
+    }
+
+    function updateCutThresh(i, val) {
+      const layer = layers[i];
+      if (!layer) return;
+      layer.cutThresh = val;
+      const el = document.getElementById(`vct-${i}`);
+      if (el) el.textContent = val;
+      applyCleanMask(layer);
     }
 
     const themes = {
@@ -495,7 +535,7 @@
           img.onload = () => {
             layers.push({
               name: file.name, origImg: img, img: img, src: ev.target.result,
-              bgRemoved: false,
+              bgRemoved: false, rawMask: null, cutThresh: 58,
               zoom: 0.85, x: 0, y: -120, rotate: 0,
               opacity: 1, feather: 58,
               brightness: 102, contrast: 105, saturate: 108,
@@ -519,14 +559,14 @@
     function autoLayout(mode) {
       if (!layers.length) return;
       if (mode === 1 || layers.length === 1) {
-        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = -80; l.feather = l.bgRemoved ? 0 : 0; l.rotate = 0; });
+        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = -80; l.feather = l.bgRemoved ? 8 : 0; l.rotate = 0; });
       } else if (mode === 2) {
-        if (layers[0]) { layers[0].zoom = 0.82; layers[0].x = -240; layers[0].y = -180; layers[0].feather = layers[0].bgRemoved ? 0 : 60; }
-        if (layers[1]) { layers[1].zoom = 0.82; layers[1].x = 240; layers[1].y = -180; layers[1].feather = layers[1].bgRemoved ? 0 : 60; }
+        if (layers[0]) { layers[0].zoom = 0.82; layers[0].x = -240; layers[0].y = -180; layers[0].feather = layers[0].bgRemoved ? 8 : 60; }
+        if (layers[1]) { layers[1].zoom = 0.82; layers[1].x = 240; layers[1].y = -180; layers[1].feather = layers[1].bgRemoved ? 8 : 60; }
       } else if (mode === 3) {
-        if (layers[0]) { layers[0].zoom = 0.72; layers[0].x = -270; layers[0].y = -340; layers[0].feather = layers[0].bgRemoved ? 0 : 65; }
-        if (layers[1]) { layers[1].zoom = 0.72; layers[1].x = 270; layers[1].y = -340; layers[1].feather = layers[1].bgRemoved ? 0 : 65; }
-        if (layers[2]) { layers[2].zoom = 0.90; layers[2].x = 0; layers[2].y = 40; layers[2].feather = layers[2].bgRemoved ? 0 : 55; }
+        if (layers[0]) { layers[0].zoom = 0.72; layers[0].x = -270; layers[0].y = -340; layers[0].feather = layers[0].bgRemoved ? 8 : 65; }
+        if (layers[1]) { layers[1].zoom = 0.72; layers[1].x = 270; layers[1].y = -340; layers[1].feather = layers[1].bgRemoved ? 8 : 65; }
+        if (layers[2]) { layers[2].zoom = 0.90; layers[2].x = 0; layers[2].y = 40; layers[2].feather = layers[2].bgRemoved ? 8 : 55; }
       } else {
         const topCount = layers.length - 1;
         layers.forEach((l, i) => {
@@ -536,9 +576,9 @@
             l.x = topCount > 1 ? -spread / 2 + i * step : 0;
             l.y = -420 - (i % 2) * 35;
             l.zoom = Math.max(0.55, 0.78 - topCount * 0.04);
-            l.feather = l.bgRemoved ? 0 : 65;
+            l.feather = l.bgRemoved ? 8 : 65;
           } else {
-            l.x = 0; l.y = 60; l.zoom = 0.92; l.feather = l.bgRemoved ? 0 : 52;
+            l.x = 0; l.y = 60; l.zoom = 0.92; l.feather = l.bgRemoved ? 8 : 52;
           }
         });
       }
@@ -571,7 +611,13 @@
           </div>
           <div class="photo-body ${l.open ? '' : 'collapsed'}">
             ${l.bgRemoved
-              ? `<button class="btn-ai-restore" onclick="restoreBg(${i})">↩️ Kembalikan Latar Belakang Asli</button>`
+              ? `
+                <button class="btn-ai-restore" onclick="restoreBg(${i})">↩️ Kembalikan Latar Belakang Asli</button>
+                <div>
+                  <label>Ketajaman Potong / Buang Sisa BG (<span id="vct-${i}">${l.cutThresh ?? 58}</span>%)</label>
+                  <input type="range" min="25" max="85" step="1" value="${l.cutThresh ?? 58}" oninput="updateCutThresh(${i}, parseInt(this.value,10))">
+                </div>
+              `
               : `<button class="btn-ai-cut" onclick="removeBgAI(${i}, this)">✂️ Hapus BG Otomatis (AI Crop Orang)</button>`
             }
             <div>
@@ -642,7 +688,7 @@
     function toggleFlip(i) { layers[i].flip = !layers[i].flip; renderPhotoCards(); drawCover(); }
     function toggleHide(i) { layers[i].hidden = !layers[i].hidden; renderPhotoCards(); drawCover(); }
     function resetLayer(i) {
-      Object.assign(layers[i], { zoom: 1, x: 0, y: 0, rotate: 0, opacity: 1, feather: layers[i].bgRemoved ? 0 : 58, brightness: 102, contrast: 105, saturate: 108, flip: false, hidden: false });
+      Object.assign(layers[i], { zoom: 1, x: 0, y: 0, rotate: 0, opacity: 1, feather: layers[i].bgRemoved ? 8 : 58, brightness: 102, contrast: 105, saturate: 108, flip: false, hidden: false });
       renderPhotoCards(); drawCover();
     }
     function clearAllPhotos() { layers = []; selectedIndex = -1; renderPhotoCards(); drawCover(); }
