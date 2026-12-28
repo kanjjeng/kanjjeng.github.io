@@ -6,7 +6,8 @@
   <title>CoverDrama Studio Pro (Auto Hapus BG AI) - kanjjeng.github.io</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Montserrat:ital,wght@0,700;0,800;1,800;1,900&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Koleksi Lengkap Google Fonts untuk Berbagai Genre Drama -->
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Creepster&family=Dancing+Script:wght@700&family=Great+Vibes&family=Lobster&family=Merriweather:ital,wght@0,700;0,900;1,700&family=Montserrat:ital,wght@0,700;0,800;1,800;1,900&family=Orbitron:wght@700;900&family=Oswald:wght@600;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@500;600;700;800&family=Righteous&family=Russo+One&family=Teko:wght@600;700&display=swap" rel="stylesheet">
   <!-- AI Hapus Latar Belakang Otomatis (Gratis, langsung di browser) -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
   <style>
@@ -74,6 +75,7 @@
       border-radius: 8px; padding: 8px 10px; font-size: 0.84rem; outline: none; transition: 0.2s;
     }
     input[type="text"]:focus, select:focus, textarea:focus { border-color: #f59e0b; }
+    select.font-select option { background: #111827; color: #fff; font-size: 0.95rem; padding: 6px; }
     input[type="file"] {
       width: 100%; background: #0d1117; color: #9ca3af; border: 1.5px dashed #4b5563;
       border-radius: 10px; padding: 12px; font-size: 0.8rem; cursor: pointer;
@@ -208,7 +210,7 @@
         <button class="btn-full" id="btnClearAll" style="display:none; background:#7f1d1d;" onclick="clearAllPhotos()">🗑️ Hapus Semua Foto</button>
       </div>
 
-      <!-- TAB 2: TEKS & GESER POSISI TULISAN -->
+      <!-- TAB 2: TEKS, PILIHAN MODEL FONT & GESER POSISI -->
       <div class="tab-pane" id="tab-teks">
         <div class="sec-label">Badge Episode (Pojok Kiri Atas)</div>
         <div class="row2">
@@ -224,6 +226,10 @@
             </select>
           </div>
         </div>
+        <div>
+          <label>Model Font Episode</label>
+          <select id="epFont" class="font-select"></select>
+        </div>
         <div class="row2">
           <div>
             <label>Geser Kiri–Kanan (<span id="valEpX">48</span>)</label>
@@ -236,6 +242,10 @@
         </div>
 
         <div class="sec-label">Teks Hook / Konflik (Tengah)</div>
+        <div>
+          <label>Model Font Hook</label>
+          <select id="hookFont" class="font-select"></select>
+        </div>
         <div>
           <label>Baris Putih 1</label>
           <input type="text" id="hook1" value="DEMI ANAKNYA,">
@@ -265,6 +275,10 @@
 
         <div class="sec-label">Judul Series, Mahkota &amp; Sinopsis</div>
         <div>
+          <label>Model Font Judul Utama</label>
+          <select id="seriesFont" class="font-select"></select>
+        </div>
+        <div>
           <label>Nama Series / Judul Utama</label>
           <input type="text" id="seriesTitle" value="ARGA MAHARDIKA">
         </div>
@@ -290,6 +304,10 @@
             <label>Geser Atas–Bawah (<span id="valSeriesY">1540</span>)</label>
             <input type="range" id="seriesPosY" min="250" max="1760" step="4" value="1540">
           </div>
+        </div>
+        <div>
+          <label>Model Font Sinopsis</label>
+          <select id="subFont" class="font-select"></select>
         </div>
         <div>
           <label>Sinopsis Singkat (Baris 1 Putih)</label>
@@ -360,6 +378,52 @@
     const tempCanvas = document.createElement('canvas');
     const tempCtx = tempCanvas.getContext('2d');
 
+    // Daftar 22+ Model Font (Google Fonts)
+    const FONT_LIST = [
+      { name: 'Montserrat', label: 'Montserrat (Tegas & Modern)' },
+      { name: 'Cinzel', label: 'Cinzel (Kerajaan & Mewah)' },
+      { name: 'Playfair Display', label: 'Playfair Display (Elegan & Romantis)' },
+      { name: 'Anton', label: 'Anton (Poster Bioskop Tebal)' },
+      { name: 'Bebas Neue', label: 'Bebas Neue (Tinggi & Film)' },
+      { name: 'Oswald', label: 'Oswald (Sinematik & Rapat)' },
+      { name: 'Poppins', label: 'Poppins (Bersih & Pop)' },
+      { name: 'Teko', label: 'Teko (Tajam & Drama Aksi)' },
+      { name: 'Russo One', label: 'Russo One (Kuat & Tegas)' },
+      { name: 'Black Ops One', label: 'Black Ops One (Aksi & Militer)' },
+      { name: 'Bangers', label: 'Bangers (Komik & Heboh)' },
+      { name: 'Abril Fatface', label: 'Abril Fatface (Klasik & Majalah)' },
+      { name: 'Cormorant Garamond', label: 'Cormorant Garamond (Bangsawan Halus)' },
+      { name: 'Merriweather', label: 'Merriweather (Novel & Klasik)' },
+      { name: 'Lobster', label: 'Lobster (Sambung Tebal)' },
+      { name: 'Pacifico', label: 'Pacifico (Santai & Manis)' },
+      { name: 'Great Vibes', label: 'Great Vibes (Kaligrafi Mewah)' },
+      { name: 'Dancing Script', label: 'Dancing Script (Tulis Tangan)' },
+      { name: 'Permanent Marker', label: 'Permanent Marker (Spidol Jalanan)' },
+      { name: 'Righteous', label: 'Righteous (Retro & Unik)' },
+      { name: 'Orbitron', label: 'Orbitron (Futuristik & Sci-Fi)' },
+      { name: 'Creepster', label: 'Creepster (Horor & Misteri)' }
+    ];
+
+    function populateFontSelects() {
+      const defaults = {
+        epFont: 'Montserrat',
+        hookFont: 'Montserrat',
+        seriesFont: 'Cinzel',
+        subFont: 'Montserrat'
+      };
+      Object.entries(defaults).forEach(([id, defVal]) => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = FONT_LIST.map(f =>
+          `<option value="${f.name}" style="font-family: '${f.name}', sans-serif;" ${f.name === defVal ? 'selected' : ''}>${f.label}</option>`
+        ).join('');
+        sel.addEventListener('change', async () => {
+          try { await document.fonts.load(`700 40px "${sel.value}"`); } catch (e) {}
+          drawCover();
+        });
+      });
+    }
+    populateFontSelects();
+
     let layers = [];
     let selectedIndex = -1;
     let isDragging = false;
@@ -385,7 +449,6 @@
       return selfieSeg;
     }
 
-    // Pembersihan halo & tepi bergerigi dari masker AI
     function applyCleanMask(layer) {
       if (!layer.origImg || !layer.rawMask) return;
       const w = layer.origImg.width;
@@ -836,6 +899,11 @@
       const epBgColor = document.getElementById('epBgColor').value;
       const gradOpacity = parseFloat(document.getElementById('gradOpacity').value);
 
+      const epFont = document.getElementById('epFont').value || 'Montserrat';
+      const hookFont = document.getElementById('hookFont').value || 'Montserrat';
+      const seriesFont = document.getElementById('seriesFont').value || 'Cinzel';
+      const subFont = document.getElementById('subFont').value || 'Montserrat';
+
       const epPosX = parseInt(document.getElementById('epPosX').value, 10);
       const epPosY = parseInt(document.getElementById('epPosY').value, 10);
       const hookSize = parseInt(document.getElementById('hookSize').value, 10);
@@ -892,7 +960,7 @@
         const epText = document.getElementById('epText').value.trim();
         if (epText) {
           ctx.save();
-          ctx.font = "italic 900 44px 'Montserrat', sans-serif";
+          ctx.font = `italic 900 44px '${epFont}', sans-serif`;
           const tw = ctx.measureText(epText).width;
           const bw = tw + 74, bh = 78;
           ctx.translate(epPosX, epPosY);
@@ -919,15 +987,15 @@
       const hook2 = document.getElementById('hook2').value;
       const hookMain = document.getElementById('hookMain').value;
 
-      if (hook1) drawSkewedText(hook1, hookX, baseY - hookSize * 2.15, `900 ${Math.round(hookSize * 0.72)}px 'Montserrat', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)');
-      if (hook2) drawSkewedText(hook2, hookX, baseY - hookSize * 1.25, `900 ${Math.round(hookSize * 0.72)}px 'Montserrat', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)');
+      if (hook1) drawSkewedText(hook1, hookX, baseY - hookSize * 2.15, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)');
+      if (hook2) drawSkewedText(hook2, hookX, baseY - hookSize * 1.25, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)');
 
       if (hookMain) {
         const hg = ctx.createLinearGradient(0, baseY - hookSize, 0, baseY + hookSize * 0.6);
         hg.addColorStop(0, '#fef08a');
         hg.addColorStop(0.5, accentColor);
         hg.addColorStop(1, '#ea580c');
-        drawSkewedText(hookMain, hookX, baseY, `900 ${Math.round(hookSize * 1.32)}px 'Montserrat', sans-serif`, hg, '#2e0808', 18, hexToRgba('#f59e0b', 0.85));
+        drawSkewedText(hookMain, hookX, baseY, `900 ${Math.round(hookSize * 1.32)}px '${hookFont}', sans-serif`, hg, '#2e0808', 18, hexToRgba('#f59e0b', 0.85));
       }
 
       const sX = 540 + seriesPosX;
@@ -939,7 +1007,7 @@
       const seriesTitle = document.getElementById('seriesTitle').value;
       if (seriesTitle) {
         ctx.save();
-        ctx.font = `900 ${seriesSize}px 'Cinzel', serif`;
+        ctx.font = `900 ${seriesSize}px '${seriesFont}', serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.shadowColor = 'rgba(0,0,0,0.95)';
@@ -973,7 +1041,7 @@
       const sub2 = document.getElementById('sub2').value;
       if (sub1) {
         ctx.save();
-        ctx.font = "italic 700 28px 'Montserrat', sans-serif";
+        ctx.font = `italic 700 28px '${subFont}', sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = '#f8fafc';
         ctx.shadowColor = '#000'; ctx.shadowBlur = 10;
@@ -982,7 +1050,7 @@
       }
       if (sub2) {
         ctx.save();
-        ctx.font = "italic 800 31px 'Montserrat', sans-serif";
+        ctx.font = `italic 800 31px '${subFont}', sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = accentColor;
         ctx.shadowColor = '#000'; ctx.shadowBlur = 12;
