@@ -229,15 +229,15 @@
         <div class="sec-label">Rekomendasi Otomatis AI (Gemini API)</div>
         <div>
           <label>Gemini API Key (Tersimpan di browser)</label>
-          <input type="password" id="geminiApiKey" placeholder="Tempel AIzaSy... di sini" onchange="saveApiKey()">
+          <input type="password" id="geminiApiKey" placeholder="Tempel API Key di sini" onchange="saveApiKey()">
         </div>
         <div class="row2">
           <div>
             <label>Model Gemini</label>
             <select id="geminiModel">
-              <option value="gemini-2.5-flash">gemini-2.5-flash (Cepat)</option>
-              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-              <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Disarankan / Terbaru)</option>
+              <option value="gemini-3.0-flash">gemini-3.0-flash</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
             </select>
           </div>
           <div>
@@ -1018,7 +1018,7 @@
 
     function drawCover() {
       const cw = canvas.width, ch = canvas.height;
-      const sc = Math.min(cw, ch) / 1080; // Skala responsif untuk semua ukuran (YT, A4, F4, IG, Reels)
+      const sc = Math.min(cw, ch) / 1080;
 
       const gradColor = document.getElementById('gradColor').value;
       const accentColor = document.getElementById('accentColor').value;
