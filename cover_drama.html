@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CoverDrama Studio Pro - kanjjeng.github.io</title>
+  <title>CoverDrama Studio Pro (Auto Hapus BG AI) - kanjjeng.github.io</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Montserrat:ital,wght@0,700;0,800;1,800;1,900&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- AI Hapus Latar Belakang Otomatis (Gratis, langsung di browser) -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
     body { background: #0d1117; color: #e6edf3; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -111,9 +113,19 @@
     .photo-body { padding: 11px; display: flex; flex-direction: column; gap: 9px; border-top: 1px solid #21262d; }
     .photo-body.collapsed { display: none; }
 
-    .layer-order-bar {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    .btn-ai-cut {
+      width: 100%; padding: 8px 10px; border: none; border-radius: 8px;
+      background: linear-gradient(90deg, #7c3aed, #db2777); color: #fff;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: 0.2s;
     }
+    .btn-ai-cut:hover { filter: brightness(1.12); }
+    .btn-ai-cut:disabled { opacity: 0.6; cursor: wait; }
+    .btn-ai-restore {
+      width: 100%; padding: 6px 10px; border: 1px solid #4b5563; border-radius: 8px;
+      background: #1f2937; color: #e5e7eb; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    }
+
+    .layer-order-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .btn-order {
       background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px;
       padding: 6px 2px; font-size: 0.64rem; font-weight: 600; cursor: pointer; text-align: center;
@@ -174,7 +186,7 @@
 
     <div class="drawer">
 
-      <!-- TAB 1: FOTO & URUTAN LAYER BEBAS -->
+      <!-- TAB 1: FOTO, AUTO HAPUS BG AI & URUTAN LAYER -->
       <div class="tab-pane active" id="tab-foto">
         <div class="sec-label">Upload Banyak Foto (Tanpa Batas)</div>
         <input type="file" id="photoInput" accept="image/*" multiple>
@@ -186,10 +198,10 @@
           <button class="preset-card" onclick="autoLayout(4)">4️⃣ Poster CEO<small>3+ Belakang + 1 Depan</small></button>
         </div>
 
-        <div class="sec-label">Pengaturan &amp; Posisi Depan/Belakang Foto</div>
+        <div class="sec-label">Pengaturan, Auto Crop AI &amp; Layer Foto</div>
         <div class="photo-cards" id="photoCards">
           <div style="font-size:0.76rem; color:#8b949e; text-align:center; padding:12px; background:#0d1117; border-radius:10px; border:1px dashed #30363d;">
-            Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b>
+            Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b> lengkap dengan tombol <b>✂️ Hapus BG (AI)</b>.
           </div>
         </div>
 
@@ -337,7 +349,7 @@
         <canvas id="coverCanvas" width="1080" height="1920"></canvas>
       </div>
       <div class="stage-hint">
-        Seret langsung foto aktif di atas kanvas untuk menggeser posisi • Resolusi ekspor: <b>1080 × 1920 px (9:16 HD)</b>
+        Seret langsung foto aktif di atas kanvas • Klik <b>✂️ Hapus BG (AI)</b> di kartu foto untuk seleksi otomatis • Ekspor: <b>1080 × 1920 px</b>
       </div>
     </div>
   </div>
@@ -352,6 +364,83 @@
     let selectedIndex = -1;
     let isDragging = false;
     let dragStartX = 0, dragStartY = 0, origX = 0, origY = 0;
+
+    // Inisialisasi AI MediaPipe Selfie Segmentation
+    let selfieSeg = null;
+    let activeCutCallback = null;
+
+    function initSegmenter() {
+      if (selfieSeg) return selfieSeg;
+      if (typeof SelfieSegmentation === 'undefined') {
+        alert('Library AI belum selesai dimuat. Pastikan koneksi internet aktif lalu coba lagi.');
+        return null;
+      }
+      selfieSeg = new SelfieSegmentation({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+      });
+      selfieSeg.setOptions({ modelSelection: 1 });
+      selfieSeg.onResults((results) => {
+        if (activeCutCallback) activeCutCallback(results);
+      });
+      return selfieSeg;
+    }
+
+    async function removeBgAI(index, btn) {
+      const layer = layers[index];
+      if (!layer) return;
+      const seg = initSegmenter();
+      if (!seg) return;
+
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ AI sedang menyeleksi foto...';
+
+      try {
+        await new Promise((resolve) => {
+          activeCutCallback = (results) => {
+            const w = layer.origImg.width;
+            const h = layer.origImg.height;
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = w;
+            outCanvas.height = h;
+            const octx = outCanvas.getContext('2d');
+
+            // Gambar masker hasil deteksi AI
+            octx.drawImage(results.segmentationMask, 0, 0, w, h);
+            // Ambil hanya piksel orang/subjek
+            octx.globalCompositeOperation = 'source-in';
+            octx.drawImage(layer.origImg, 0, 0, w, h);
+
+            const cutImg = new Image();
+            cutImg.onload = () => {
+              layer.img = cutImg;
+              layer.bgRemoved = true;
+              layer.feather = 0; // Tepi sudah terpotong rapi oleh AI
+              resolve();
+            };
+            cutImg.src = outCanvas.toDataURL('image/png');
+          };
+          seg.send({ image: layer.origImg });
+        });
+      } catch (err) {
+        alert('Gagal menghapus latar belakang otomatis. Coba lagi.');
+      }
+
+      btn.disabled = false;
+      btn.textContent = oldText;
+      renderPhotoCards();
+      drawCover();
+    }
+
+    function restoreBg(index) {
+      const layer = layers[index];
+      if (!layer) return;
+      layer.img = layer.origImg;
+      layer.bgRemoved = false;
+      layer.feather = 58;
+      renderPhotoCards();
+      drawCover();
+    }
 
     const themes = {
       royal:    { gradColor: '#3b0764', accentColor: '#facc15', epBgColor: '#6b21a8', gradOpacity: 0.94 },
@@ -405,7 +494,8 @@
           const img = new Image();
           img.onload = () => {
             layers.push({
-              name: file.name, img, src: ev.target.result,
+              name: file.name, origImg: img, img: img, src: ev.target.result,
+              bgRemoved: false,
               zoom: 0.85, x: 0, y: -120, rotate: 0,
               opacity: 1, feather: 58,
               brightness: 102, contrast: 105, saturate: 108,
@@ -429,14 +519,14 @@
     function autoLayout(mode) {
       if (!layers.length) return;
       if (mode === 1 || layers.length === 1) {
-        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = -80; l.feather = 0; l.rotate = 0; });
+        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = -80; l.feather = l.bgRemoved ? 0 : 0; l.rotate = 0; });
       } else if (mode === 2) {
-        if (layers[0]) { layers[0].zoom = 0.82; layers[0].x = -240; layers[0].y = -180; layers[0].feather = 60; }
-        if (layers[1]) { layers[1].zoom = 0.82; layers[1].x = 240; layers[1].y = -180; layers[1].feather = 60; }
+        if (layers[0]) { layers[0].zoom = 0.82; layers[0].x = -240; layers[0].y = -180; layers[0].feather = layers[0].bgRemoved ? 0 : 60; }
+        if (layers[1]) { layers[1].zoom = 0.82; layers[1].x = 240; layers[1].y = -180; layers[1].feather = layers[1].bgRemoved ? 0 : 60; }
       } else if (mode === 3) {
-        if (layers[0]) { layers[0].zoom = 0.72; layers[0].x = -270; layers[0].y = -340; layers[0].feather = 65; }
-        if (layers[1]) { layers[1].zoom = 0.72; layers[1].x = 270; layers[1].y = -340; layers[1].feather = 65; }
-        if (layers[2]) { layers[2].zoom = 0.90; layers[2].x = 0; layers[2].y = 40; layers[2].feather = 55; }
+        if (layers[0]) { layers[0].zoom = 0.72; layers[0].x = -270; layers[0].y = -340; layers[0].feather = layers[0].bgRemoved ? 0 : 65; }
+        if (layers[1]) { layers[1].zoom = 0.72; layers[1].x = 270; layers[1].y = -340; layers[1].feather = layers[1].bgRemoved ? 0 : 65; }
+        if (layers[2]) { layers[2].zoom = 0.90; layers[2].x = 0; layers[2].y = 40; layers[2].feather = layers[2].bgRemoved ? 0 : 55; }
       } else {
         const topCount = layers.length - 1;
         layers.forEach((l, i) => {
@@ -446,9 +536,9 @@
             l.x = topCount > 1 ? -spread / 2 + i * step : 0;
             l.y = -420 - (i % 2) * 35;
             l.zoom = Math.max(0.55, 0.78 - topCount * 0.04);
-            l.feather = 65;
+            l.feather = l.bgRemoved ? 0 : 65;
           } else {
-            l.x = 0; l.y = 60; l.zoom = 0.92; l.feather = 52;
+            l.x = 0; l.y = 60; l.zoom = 0.92; l.feather = l.bgRemoved ? 0 : 52;
           }
         });
       }
@@ -461,7 +551,7 @@
       const clearBtn = document.getElementById('btnClearAll');
       if (!layers.length) {
         clearBtn.style.display = 'none';
-        container.innerHTML = `<div style="font-size:0.76rem; color:#8b949e; text-align:center; padding:12px; background:#0d1117; border-radius:10px; border:1px dashed #30363d;">Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b></div>`;
+        container.innerHTML = `<div style="font-size:0.76rem; color:#8b949e; text-align:center; padding:12px; background:#0d1117; border-radius:10px; border:1px dashed #30363d;">Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b> lengkap dengan tombol <b>✂️ Hapus BG (AI)</b>.</div>`;
         return;
       }
       clearBtn.style.display = 'block';
@@ -472,7 +562,7 @@
           <div class="photo-head" onclick="toggleCard(${i})">
             <img class="photo-thumb" src="${l.src}">
             <div class="photo-meta">
-              <div class="photo-title">⚙️ Layer ${i + 1} (${posLabel}) ${l.hidden ? '• Tersembunyi' : ''}</div>
+              <div class="photo-title">⚙️ Layer ${i + 1} (${posLabel}) ${l.bgRemoved ? '• BG Terhapus' : ''}</div>
               <div class="photo-name">${l.name}</div>
             </div>
             <div class="head-btns">
@@ -480,6 +570,10 @@
             </div>
           </div>
           <div class="photo-body ${l.open ? '' : 'collapsed'}">
+            ${l.bgRemoved
+              ? `<button class="btn-ai-restore" onclick="restoreBg(${i})">↩️ Kembalikan Latar Belakang Asli</button>`
+              : `<button class="btn-ai-cut" onclick="removeBgAI(${i}, this)">✂️ Hapus BG Otomatis (AI Crop Orang)</button>`
+            }
             <div>
               <label>Posisi Tumpukan (Depan / Belakang)</label>
               <div class="layer-order-bar">
@@ -533,16 +627,12 @@
     }
     function sendToFront(i) {
       if (i === layers.length - 1) return;
-      const [item] = layers.splice(i, 1);
-      layers.push(item);
-      selectedIndex = layers.length - 1;
+      const [item] = layers.splice(i, 1); layers.push(item); selectedIndex = layers.length - 1;
       renderPhotoCards(); drawCover();
     }
     function sendToBack(i) {
       if (i === 0) return;
-      const [item] = layers.splice(i, 1);
-      layers.unshift(item);
-      selectedIndex = 0;
+      const [item] = layers.splice(i, 1); layers.unshift(item); selectedIndex = 0;
       renderPhotoCards(); drawCover();
     }
     function removeLayer(i) {
@@ -552,7 +642,7 @@
     function toggleFlip(i) { layers[i].flip = !layers[i].flip; renderPhotoCards(); drawCover(); }
     function toggleHide(i) { layers[i].hidden = !layers[i].hidden; renderPhotoCards(); drawCover(); }
     function resetLayer(i) {
-      Object.assign(layers[i], { zoom: 1, x: 0, y: 0, rotate: 0, opacity: 1, feather: 58, brightness: 102, contrast: 105, saturate: 108, flip: false, hidden: false });
+      Object.assign(layers[i], { zoom: 1, x: 0, y: 0, rotate: 0, opacity: 1, feather: layers[i].bgRemoved ? 0 : 58, brightness: 102, contrast: 105, saturate: 108, flip: false, hidden: false });
       renderPhotoCards(); drawCover();
     }
     function clearAllPhotos() { layers = []; selectedIndex = -1; renderPhotoCards(); drawCover(); }
@@ -752,7 +842,6 @@
       ctx.strokeRect(18, 18, 1044, 1884);
       ctx.restore();
 
-      // Badge EPISODE (bisa digeser X & Y)
       if (document.getElementById('epShow').value === 'yes') {
         const epText = document.getElementById('epText').value.trim();
         if (epText) {
@@ -778,7 +867,6 @@
         }
       }
 
-      // Blok Teks Hook (bisa digeser X & Y)
       const hookX = 540 + hookPosX;
       const baseY = (blockPosY / 100) * 1920;
       const hook1 = document.getElementById('hook1').value;
@@ -796,7 +884,6 @@
         drawSkewedText(hookMain, hookX, baseY, `900 ${Math.round(hookSize * 1.32)}px 'Montserrat', sans-serif`, hg, '#2e0808', 18, hexToRgba('#f59e0b', 0.85));
       }
 
-      // Judul Series + Mahkota + Sinopsis (bisa digeser X & Y)
       const sX = 540 + seriesPosX;
       const sY = seriesPosY;
       if (document.getElementById('showCrown').value === 'yes') {
