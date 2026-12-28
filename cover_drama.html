@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CoverDrama Studio Pro (Auto Hapus BG AI) - kanjjeng.github.io</title>
+  <title>CoverDrama Studio Pro (AI + Multi Ukuran) - kanjjeng.github.io</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- Koleksi Lengkap Google Fonts untuk Berbagai Genre Drama -->
-  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Creepster&family=Dancing+Script:wght@700&family=Great+Vibes&family=Lobster&family=Merriweather:ital,wght@0,700;0,900;1,700&family=Montserrat:ital,wght@0,700;0,800;1,800;1,900&family=Orbitron:wght@700;900&family=Oswald:wght@600;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@500;600;700;800&family=Righteous&family=Russo+One&family=Teko:wght@600;700&display=swap" rel="stylesheet">
-  <!-- AI Hapus Latar Belakang Otomatis (Gratis, langsung di browser) -->
+  <!-- Koleksi Lengkap Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Creepster&family=Dancing+Script:wght@700&family=Great+Vibes&family=Lobster&family=Merriweather:ital,wght@0,700;0,900;1,700&family=Montserrat:ital,wght@0,700;0,800;0,900&family=Orbitron:wght@700;900&family=Oswald:wght@600;700&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@500;600;700;800&family=Righteous&family=Russo+One&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+  <!-- AI Hapus Latar Belakang Otomatis -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
@@ -18,40 +18,51 @@
     .topbar {
       height: 58px; background: linear-gradient(90deg, #111827 0%, #1e1b4b 50%, #311042 100%);
       border-bottom: 1px solid rgba(255,255,255,0.08);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 18px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 14px; gap: 10px; flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
     .brand-logo {
       width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
       display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 900;
     }
-    .brand h1 { font-size: 1rem; font-weight: 700; color: #fff; }
-    .brand span { font-size: 0.7rem; background: #f59e0b; color: #000; padding: 2px 7px; border-radius: 99px; font-weight: 800; }
-    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .brand h1 { font-size: 0.95rem; font-weight: 700; color: #fff; }
+    .brand span { font-size: 0.65rem; background: #f59e0b; color: #000; padding: 2px 6px; border-radius: 99px; font-weight: 800; }
+    .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+    .size-select {
+      background: #111827; color: #fbbf24; border: 1px solid #4b5563; border-radius: 8px;
+      padding: 6px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; outline: none; max-width: 210px;
+    }
     .btn-top {
       background: rgba(255,255,255,0.1); color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,0.15);
-      padding: 7px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+      padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: 0.2s; white-space: nowrap;
     }
     .btn-top:hover { background: rgba(255,255,255,0.2); }
+    .btn-random {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none; color: #fff;
+      padding: 7px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
     .btn-export {
       background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff;
-      padding: 8px 18px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
-      box-shadow: 0 4px 14px rgba(16,185,129,0.35); transition: 0.2s;
+      padding: 7px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16,185,129,0.35); white-space: nowrap;
     }
-    .btn-export:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    @media (max-width: 900px) {
+      .topbar { height: auto; flex-wrap: wrap; padding: 10px; }
+      .top-actions { flex-wrap: wrap; }
+    }
 
     .studio { flex: 1; display: flex; overflow: hidden; }
     @media (max-width: 900px) { .studio { flex-direction: column; overflow: visible; } }
 
     .rail {
-      width: 72px; background: #111827; border-right: 1px solid #1f2937;
-      display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 8px; flex-shrink: 0;
+      width: 74px; background: #111827; border-right: 1px solid #1f2937;
+      display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 6px; flex-shrink: 0;
     }
     @media (max-width: 900px) { .rail { width: 100%; flex-direction: row; justify-content: center; padding: 8px; border-right: none; border-bottom: 1px solid #1f2937; } }
     .rail-btn {
-      width: 58px; padding: 9px 4px; border-radius: 10px; background: transparent; border: none;
-      color: #9ca3af; font-size: 0.65rem; font-weight: 600; cursor: pointer;
+      width: 62px; padding: 9px 4px; border-radius: 10px; background: transparent; border: none;
+      color: #9ca3af; font-size: 0.63rem; font-weight: 600; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 4px; transition: 0.2s;
     }
     .rail-btn .ico { font-size: 1.25rem; }
@@ -77,11 +88,12 @@
       font-size: 0.68rem; font-weight: 700; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.5px;
     }
     label { display: block; font-size: 0.73rem; color: #c9d1d9; margin-bottom: 4px; font-weight: 500; }
-    input[type="text"], select, textarea {
+    input[type="text"], input[type="password"], select, textarea {
       width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d;
       border-radius: 8px; padding: 8px 10px; font-size: 0.84rem; outline: none; transition: 0.2s;
     }
-    input[type="text"]:focus, select:focus, textarea:focus { border-color: #f59e0b; }
+    input[type="text"]:focus, input[type="password"]:focus, select:focus, textarea:focus { border-color: #f59e0b; }
+    textarea { resize: vertical; min-height: 68px; }
     select.font-select option { background: #111827; color: #fff; font-size: 0.95rem; padding: 6px; }
     input[type="file"] {
       width: 100%; background: #0d1117; color: #9ca3af; border: 1.5px dashed #4b5563;
@@ -96,11 +108,20 @@
     .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .preset-card {
       background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 10px;
-      color: #f3f4f6; font-size: 0.76rem; font-weight: 600; cursor: pointer; text-align: left;
-      transition: 0.2s;
+      color: #f3f4f6; font-size: 0.76rem; font-weight: 600; cursor: pointer; text-align: left; transition: 0.2s;
     }
     .preset-card:hover, .preset-card.active { border-color: #f59e0b; background: #1e1b4b; }
     .preset-card small { display: block; font-size: 0.65rem; color: #9ca3af; font-weight: 400; margin-top: 2px; }
+
+    .btn-ai-gen {
+      width: 100%; padding: 11px 12px; border: none; border-radius: 9px;
+      background: linear-gradient(90deg, #6366f1, #ec4899, #f59e0b); color: #fff;
+      font-size: 0.82rem; font-weight: 800; cursor: pointer; transition: 0.2s;
+    }
+    .btn-ai-gen:hover { filter: brightness(1.1); }
+    .btn-ai-gen:disabled { opacity: 0.6; cursor: wait; }
+    .ai-status { font-size: 0.74rem; color: #34d399; background: #064e3b; padding: 8px 10px; border-radius: 8px; display: none; }
+    .ai-status.err { color: #fecaca; background: #7f1d1d; }
 
     .photo-cards { display: flex; flex-direction: column; gap: 9px; }
     .photo-card { background: #0d1117; border: 1px solid #30363d; border-radius: 10px; overflow: hidden; }
@@ -113,46 +134,35 @@
     .photo-meta { flex: 1; min-width: 0; }
     .photo-title { font-size: 0.78rem; font-weight: 700; color: #fbbf24; }
     .photo-name { font-size: 0.67rem; color: #8b949e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .head-btns { display: flex; gap: 3px; }
     .head-btns button {
-      background: #30363d; color: #fff; border: none; border-radius: 5px;
-      padding: 4px 6px; font-size: 0.68rem; cursor: pointer;
+      background: #dc2626; color: #fff; border: none; border-radius: 5px; padding: 4px 6px; font-size: 0.68rem; cursor: pointer;
     }
-    .head-btns button.del { background: #dc2626; }
     .photo-body { padding: 11px; display: flex; flex-direction: column; gap: 9px; border-top: 1px solid #21262d; }
     .photo-body.collapsed { display: none; }
 
     .btn-ai-cut {
       width: 100%; padding: 8px 10px; border: none; border-radius: 8px;
-      background: linear-gradient(90deg, #7c3aed, #db2777); color: #fff;
-      font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+      background: linear-gradient(90deg, #7c3aed, #db2777); color: #fff; font-size: 0.76rem; font-weight: 700; cursor: pointer;
     }
-    .btn-ai-cut:hover { filter: brightness(1.12); }
-    .btn-ai-cut:disabled { opacity: 0.6; cursor: wait; }
     .btn-ai-restore {
       width: 100%; padding: 6px 10px; border: 1px solid #4b5563; border-radius: 8px;
       background: #1f2937; color: #e5e7eb; font-size: 0.72rem; font-weight: 600; cursor: pointer;
     }
-
     .layer-order-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .btn-order {
       background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px;
       padding: 6px 2px; font-size: 0.64rem; font-weight: 600; cursor: pointer; text-align: center;
     }
-    .btn-order:hover { background: #3b82f6; border-color: #60a5fa; color: #fff; }
-
     .mini-btns { display: flex; gap: 5px; flex-wrap: wrap; }
     .btn-mini {
       flex: 1; min-width: 70px; background: #1c2128; color: #e6edf3; border: 1px solid #30363d;
       border-radius: 6px; padding: 6px; font-size: 0.7rem; font-weight: 600; cursor: pointer;
     }
     .btn-mini.active { background: #7c3aed; border-color: #a78bfa; }
-
     .btn-full {
       width: 100%; padding: 9px; border: none; border-radius: 8px;
       font-size: 0.8rem; font-weight: 600; cursor: pointer; color: #fff; background: #374151;
     }
-    .btn-full:hover { background: #4b5563; }
 
     .stage {
       flex: 1; background: #0a0d12;
@@ -162,13 +172,12 @@
       padding: 20px; gap: 12px; overflow: auto;
     }
     .canvas-frame {
-      height: calc(100vh - 135px); max-height: 760px; aspect-ratio: 9 / 16;
-      border-radius: 12px; overflow: hidden;
+      max-height: calc(100vh - 135px); max-width: 92%;
+      border-radius: 10px; overflow: hidden;
       box-shadow: 0 20px 55px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.1);
-      background: #000; touch-action: none;
+      background: #000; touch-action: none; display: flex; align-items: center; justify-content: center;
     }
-    @media (max-width: 900px) { .canvas-frame { height: auto; width: 100%; max-width: 390px; } }
-    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas { max-height: calc(100vh - 135px); max-width: 100%; width: auto; height: auto; display: block; cursor: grab; }
     canvas:active { cursor: grabbing; }
     .stage-hint { font-size: 0.75rem; color: #8b949e; text-align: center; }
   </style>
@@ -181,22 +190,78 @@
       <h1>CoverDrama Studio <span>PRO</span></h1>
     </div>
     <div class="top-actions">
+      <select id="canvasSizeSelect" class="size-select" onchange="changeCanvasSize()">
+        <option value="reels">📱 9:16 Reels/Shorts/TikTok (1080×1920)</option>
+        <option value="yt">▶️ 16:9 YouTube Thumbnail (1280×720)</option>
+        <option value="ig_sq">🟩 1:1 Feed IG/FB (1080×1080)</option>
+        <option value="ig_port">🖼️ 4:5 Portrait IG (1080×1350)</option>
+        <option value="a4">📄 A4 Cetak Portrait (1240×1754)</option>
+        <option value="f4">📋 F4 / Folio Portrait (1270×1949)</option>
+      </select>
+      <button class="btn-random" onclick="randomizeStyle()">🎲 Acak</button>
       <a href="index.html" class="btn-top">← Portal</a>
-      <button class="btn-export" onclick="downloadCover()">⬇️ Unduh PNG HD</button>
+      <button class="btn-export" onclick="downloadCover()">⬇️ PNG HD</button>
     </div>
   </div>
 
   <div class="studio">
     <div class="rail">
-      <button class="rail-btn active" onclick="switchTab('tab-foto', this)"><span class="ico">🖼️</span>Foto</button>
+      <button class="rail-btn active" onclick="switchTab('tab-ai', this)"><span class="ico">✨</span>AI &amp; Tmpl</button>
+      <button class="rail-btn" onclick="switchTab('tab-foto', this)"><span class="ico">🖼️</span>Foto</button>
       <button class="rail-btn" onclick="switchTab('tab-teks', this)"><span class="ico">✍️</span>Teks</button>
       <button class="rail-btn" onclick="switchTab('tab-gaya', this)"><span class="ico">🎨</span>Tema</button>
     </div>
 
     <div class="drawer">
 
-      <!-- TAB 1: FOTO, AUTO HAPUS BG AI & URUTAN LAYER -->
-      <div class="tab-pane active" id="tab-foto">
+      <!-- TAB 0: AI REKOMENDASI & TEMPLATE -->
+      <div class="tab-pane active" id="tab-ai">
+        <div class="sec-label">Template Genre Cepat</div>
+        <div class="preset-grid">
+          <button class="preset-card active" onclick="applyPresetStyle('royal', this)">👑 CEO / Miliarder<small>Emas + Kota + Mahkota</small></button>
+          <button class="preset-card" onclick="applyPresetStyle('cinema', this)">🔥 Balas Dendam<small>Merah + Sinar + Tegas</small></button>
+          <button class="preset-card" onclick="applyPresetStyle('viral', this)">⚡ Viral Reels<small>Kotak Highlight + Kapsul</small></button>
+          <button class="preset-card" onclick="applyPresetStyle('romance', this)">🌸 Romantis / Wuxia<small>Bokeh + Elegan</small></button>
+          <button class="preset-card" onclick="applyPresetStyle('magazine', this)">📰 Majalah Modern<small>Biru + Pita Lebar</small></button>
+          <button class="preset-card" onclick="applyPresetStyle('horror', this)">👻 Horor / Misteri<small>Gelap + Creepster</small></button>
+        </div>
+
+        <div class="sec-label">Rekomendasi Otomatis AI (Gemini API)</div>
+        <div>
+          <label>Gemini API Key (Tersimpan di browser)</label>
+          <input type="password" id="geminiApiKey" placeholder="Tempel AIzaSy... di sini" onchange="saveApiKey()">
+        </div>
+        <div class="row2">
+          <div>
+            <label>Model Gemini</label>
+            <select id="geminiModel">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (Cepat)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+              <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+            </select>
+          </div>
+          <div>
+            <label>Genre Cerita</label>
+            <select id="aiGenre">
+              <option value="CEO Menyamar / Miliarder">CEO / Miliarder</option>
+              <option value="Balas Dendam / Keluarga">Balas Dendam</option>
+              <option value="Romantis / Wuxia Kerajaan">Romantis / Wuxia</option>
+              <option value="Horor / Misteri">Horor / Misteri</option>
+              <option value="Komedi / Hiburan">Komedi</option>
+              <option value="Edukasi / Motivasi">Edukasi / Motivasi</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Cerita Singkat / Ide Episode</label>
+          <textarea id="aiPrompt" placeholder="Contoh: Istri menghina suami yang dikira pengemis miskin, padahal dia pewaris tunggal perusahaan besar."></textarea>
+        </div>
+        <button class="btn-ai-gen" id="btnAiGen" onclick="askAiRecommend()">✨ Rekomendasikan Teks &amp; Desain (AI)</button>
+        <div class="ai-status" id="aiStatus"></div>
+      </div>
+
+      <!-- TAB 1: FOTO -->
+      <div class="tab-pane" id="tab-foto">
         <div class="sec-label">Upload Banyak Foto (Tanpa Batas)</div>
         <input type="file" id="photoInput" accept="image/*" multiple>
 
@@ -210,211 +275,137 @@
         <div class="sec-label">Pengaturan, Auto Crop AI &amp; Layer Foto</div>
         <div class="photo-cards" id="photoCards">
           <div style="font-size:0.76rem; color:#8b949e; text-align:center; padding:12px; background:#0d1117; border-radius:10px; border:1px dashed #30363d;">
-            Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b> lengkap dengan tombol <b>✂️ Hapus BG (AI)</b>.
+            Upload foto di atas untuk memunculkan pengaturan &amp; tombol <b>✂️ Hapus BG (AI)</b>.
           </div>
         </div>
-
         <button class="btn-full" id="btnClearAll" style="display:none; background:#7f1d1d;" onclick="clearAllPhotos()">🗑️ Hapus Semua Foto</button>
       </div>
 
-      <!-- TAB 2: TEKS, PILIHAN MODEL FONT, BENTUK & GESER POSISI -->
+      <!-- TAB 2: TEKS -->
       <div class="tab-pane" id="tab-teks">
-        <div class="sec-label">Badge Episode (Pojok Kiri Atas)</div>
+        <div class="sec-label">Badge Episode</div>
         <div class="row2">
+          <div><label>Teks Episode</label><input type="text" id="epText" value="EPISODE 11"></div>
+          <div><label>Tampilkan Badge</label><select id="epShow"><option value="yes">Ya</option><option value="no">Sembunyikan</option></select></div>
+        </div>
+        <div class="row2">
+          <div><label>Font Episode</label><select id="epFont" class="font-select"></select></div>
           <div>
-            <label>Teks Episode</label>
-            <input type="text" id="epText" value="EPISODE 11">
-          </div>
-          <div>
-            <label>Tampilkan Badge</label>
-            <select id="epShow">
-              <option value="yes">Ya, Tampilkan</option>
-              <option value="no">Sembunyikan</option>
+            <label>Bentuk Badge</label>
+            <select id="epStyle">
+              <option value="skew">Miring (Sporty)</option>
+              <option value="pill">Kapsul / Bulat</option>
+              <option value="rect">Kotak Tegas</option>
+              <option value="ribbon">Pita Sisi Kiri</option>
             </select>
           </div>
         </div>
-        <div>
-          <label>Model Font Episode</label>
-          <select id="epFont" class="font-select"></select>
-        </div>
         <div class="row2">
-          <div>
-            <label>Geser Kiri–Kanan (<span id="valEpX">48</span>)</label>
-            <input type="range" id="epPosX" min="0" max="800" step="2" value="48">
-          </div>
-          <div>
-            <label>Geser Atas–Bawah (<span id="valEpY">52</span>)</label>
-            <input type="range" id="epPosY" min="0" max="1700" step="2" value="52">
-          </div>
+          <div><label>Kiri–Kanan (<span id="valEpX">48</span>)</label><input type="range" id="epPosX" min="0" max="800" step="2" value="48"></div>
+          <div><label>Atas–Bawah (<span id="valEpY">52</span>)</label><input type="range" id="epPosY" min="0" max="1700" step="2" value="52"></div>
         </div>
 
         <div class="sec-label">Teks Hook / Konflik (Tengah)</div>
-        <div>
-          <label>Model Font Hook</label>
-          <select id="hookFont" class="font-select"></select>
-        </div>
-        <div>
-          <label>Baris Putih 1</label>
-          <input type="text" id="hook1" value="DEMI ANAKNYA,">
-        </div>
-        <div>
-          <label>Baris Putih 2</label>
-          <input type="text" id="hook2" value="DIA IKUT">
-        </div>
-        <div>
-          <label>Baris Klimaks Menyala</label>
-          <input type="text" id="hookMain" value="MENGHINAKU!">
-        </div>
         <div class="row2">
+          <div><label>Font Hook</label><select id="hookFont" class="font-select"></select></div>
           <div>
-            <label>Ukuran Hook (<span id="valHookSize">72</span>)</label>
-            <input type="range" id="hookSize" min="40" max="110" step="2" value="72">
-          </div>
-          <div>
-            <label>Geser Kiri–Kanan (<span id="valHookX">0</span>)</label>
-            <input type="range" id="hookPosX" min="-450" max="450" step="2" value="0">
+            <label>Kotak Klimaks</label>
+            <select id="hookBgStyle">
+              <option value="none">Tanpa Kotak (Glow)</option>
+              <option value="box">Kotak Highlight</option>
+              <option value="bar">Pita Lebar Penuh</option>
+            </select>
           </div>
         </div>
-        <div>
-          <label>Geser Atas–Bawah Hook (<span id="valPosY">68</span>%)</label>
-          <input type="range" id="blockPosY" min="15" max="90" step="1" value="68">
+        <div><label>Baris Putih 1</label><input type="text" id="hook1" value="DEMI ANAKNYA,"></div>
+        <div><label>Baris Putih 2</label><input type="text" id="hook2" value="DIA IKUT"></div>
+        <div><label>Baris Klimaks Menyala</label><input type="text" id="hookMain" value="MENGHINAKU!"></div>
+        <div class="row2">
+          <div><label>Ukuran (<span id="valHookSize">72</span>)</label><input type="range" id="hookSize" min="36" max="110" step="2" value="72"></div>
+          <div><label>Kiri–Kanan (<span id="valHookX">0</span>)</label><input type="range" id="hookPosX" min="-450" max="450" step="2" value="0"></div>
         </div>
+        <div><label>Atas–Bawah Hook (<span id="valPosY">68</span>%)</label><input type="range" id="blockPosY" min="15" max="90" step="1" value="68"></div>
 
-        <!-- Pengaturan Bentuk Teks Hook -->
         <div class="shape-box">
           <div class="shape-box-title">✨ Bentuk &amp; Gaya Teks Hook</div>
           <div class="row2">
-            <div>
-              <label>Lengkung (<span id="valHookCurve">0</span>%)</label>
-              <input type="range" id="hookCurve" min="-100" max="100" step="2" value="0">
-            </div>
-            <div>
-              <label>Putar / Melintang (<span id="valHookRotate">0</span>°)</label>
-              <input type="range" id="hookRotate" min="-90" max="90" step="1" value="0">
-            </div>
+            <div><label>Lengkung (<span id="valHookCurve">0</span>%)</label><input type="range" id="hookCurve" min="-100" max="100" step="2" value="0"></div>
+            <div><label>Putar (<span id="valHookRotate">0</span>°)</label><input type="range" id="hookRotate" min="-90" max="90" step="1" value="0"></div>
           </div>
           <div class="row2">
-            <div>
-              <label>Miring Huruf (<span id="valHookSkew">-14</span>°)</label>
-              <input type="range" id="hookSkew" min="-40" max="40" step="1" value="-14">
-            </div>
-            <div>
-              <label>Jarak Huruf (<span id="valHookSpace">0</span>px)</label>
-              <input type="range" id="hookSpace" min="-4" max="20" step="1" value="0">
-            </div>
+            <div><label>Miring (<span id="valHookSkew">-14</span>°)</label><input type="range" id="hookSkew" min="-40" max="40" step="1" value="-14"></div>
+            <div><label>Jarak (<span id="valHookSpace">0</span>px)</label><input type="range" id="hookSpace" min="-4" max="20" step="1" value="0"></div>
           </div>
         </div>
 
-        <div class="sec-label">Judul Series, Mahkota &amp; Sinopsis</div>
-        <div>
-          <label>Model Font Judul Utama</label>
-          <select id="seriesFont" class="font-select"></select>
-        </div>
-        <div>
-          <label>Nama Series / Judul Utama</label>
-          <input type="text" id="seriesTitle" value="ARGA MAHARDIKA">
-        </div>
+        <div class="sec-label">Judul Series, Ikon &amp; Sinopsis</div>
+        <div><label>Font Judul Utama</label><select id="seriesFont" class="font-select"></select></div>
+        <div><label>Nama Series / Judul Utama</label><input type="text" id="seriesTitle" value="ARGA MAHARDIKA"></div>
         <div class="row2">
+          <div><label>Ukuran (<span id="valSeriesSize">66</span>)</label><input type="range" id="seriesSize" min="36" max="100" step="2" value="66"></div>
           <div>
-            <label>Ukuran Judul (<span id="valSeriesSize">66</span>)</label>
-            <input type="range" id="seriesSize" min="36" max="100" step="2" value="66">
-          </div>
-          <div>
-            <label>Tampilkan Mahkota</label>
+            <label>Ikon Atas Judul</label>
             <select id="showCrown">
-              <option value="yes">Ya, Mahkota Emas</option>
-              <option value="no">Tanpa Mahkota</option>
+              <option value="crown">👑 Mahkota Emas</option>
+              <option value="star">✦ Bintang Kilau</option>
+              <option value="diamond">◆ Berlian Garis</option>
+              <option value="no">Tanpa Ikon</option>
             </select>
           </div>
         </div>
         <div class="row2">
-          <div>
-            <label>Geser Kiri–Kanan (<span id="valSeriesX">0</span>)</label>
-            <input type="range" id="seriesPosX" min="-450" max="450" step="2" value="0">
-          </div>
-          <div>
-            <label>Geser Atas–Bawah (<span id="valSeriesY">1540</span>)</label>
-            <input type="range" id="seriesPosY" min="250" max="1760" step="4" value="1540">
-          </div>
+          <div><label>Kiri–Kanan (<span id="valSeriesX">0</span>)</label><input type="range" id="seriesPosX" min="-450" max="450" step="2" value="0"></div>
+          <div><label>Atas–Bawah (<span id="valSeriesY">80</span>%)</label><input type="range" id="seriesPosY" min="15" max="94" step="1" value="80"></div>
         </div>
-
-        <!-- Pengaturan Bentuk Judul Series -->
         <div class="shape-box">
           <div class="shape-box-title">✨ Bentuk &amp; Gaya Judul Utama</div>
           <div class="row2">
-            <div>
-              <label>Lengkung (<span id="valSeriesCurve">0</span>%)</label>
-              <input type="range" id="seriesCurve" min="-100" max="100" step="2" value="0">
-            </div>
-            <div>
-              <label>Putar / Melintang (<span id="valSeriesRotate">0</span>°)</label>
-              <input type="range" id="seriesRotate" min="-90" max="90" step="1" value="0">
-            </div>
+            <div><label>Lengkung (<span id="valSeriesCurve">0</span>%)</label><input type="range" id="seriesCurve" min="-100" max="100" step="2" value="0"></div>
+            <div><label>Putar (<span id="valSeriesRotate">0</span>°)</label><input type="range" id="seriesRotate" min="-90" max="90" step="1" value="0"></div>
           </div>
           <div class="row2">
-            <div>
-              <label>Miring Huruf (<span id="valSeriesSkew">0</span>°)</label>
-              <input type="range" id="seriesSkew" min="-40" max="40" step="1" value="0">
-            </div>
-            <div>
-              <label>Jarak Huruf (<span id="valSeriesSpace">0</span>px)</label>
-              <input type="range" id="seriesSpace" min="-4" max="20" step="1" value="0">
-            </div>
+            <div><label>Miring (<span id="valSeriesSkew">0</span>°)</label><input type="range" id="seriesSkew" min="-40" max="40" step="1" value="0"></div>
+            <div><label>Jarak (<span id="valSeriesSpace">0</span>px)</label><input type="range" id="seriesSpace" min="-4" max="20" step="1" value="0"></div>
           </div>
         </div>
-
-        <div>
-          <label>Model Font Sinopsis</label>
-          <select id="subFont" class="font-select"></select>
-        </div>
-        <div>
-          <label>Sinopsis Singkat (Baris 1 Putih)</label>
-          <input type="text" id="sub1" value="DIKHIANATI ISTRI DAN DIUSIR KARENA MISKIN,">
-        </div>
-        <div>
-          <label>Sinopsis Klimaks (Baris 2 Emas)</label>
-          <input type="text" id="sub2" value="TERNYATA PEWARIS TUNGGAL BISNIS MILIARDER!">
-        </div>
-        <button class="btn-full" onclick="resetTextPos()">↺ Reset Posisi &amp; Bentuk Semua Tulisan</button>
+        <div><label>Font Sinopsis</label><select id="subFont" class="font-select"></select></div>
+        <div><label>Sinopsis Baris 1</label><input type="text" id="sub1" value="DIKHIANATI ISTRI DAN DIUSIR KARENA MISKIN,"></div>
+        <div><label>Sinopsis Klimaks</label><input type="text" id="sub2" value="TERNYATA PEWARIS TUNGGAL BISNIS MILIARDER!"></div>
+        <button class="btn-full" onclick="resetTextPos()">↺ Reset Posisi &amp; Bentuk</button>
       </div>
 
-      <!-- TAB 3: TEMA & WARNA -->
+      <!-- TAB 3: TEMA -->
       <div class="tab-pane" id="tab-gaya">
-        <div class="sec-label">Template Tema Premium</div>
-        <div class="preset-grid">
-          <button class="preset-card active" onclick="applyTheme('royal', this)">👑 Royal Ungu–Emas<small>Gaya Arga Mahardika</small></button>
-          <button class="preset-card" onclick="applyTheme('crimson', this)">🍷 Crimson Merah–Emas<small>Gaya Balas Dendam</small></button>
-          <button class="preset-card" onclick="applyTheme('noir', this)">🖤 CEO Gelap–Emas<small>Gaya Pewaris Misterius</small></button>
-          <button class="preset-card" onclick="applyTheme('sapphire', this)">💎 Biru Mewah<small>Gaya Drakor / Hotel</small></button>
-        </div>
-
-        <div class="sec-label">Kustomisasi Warna &amp; Efek</div>
+        <div class="sec-label">Warna Tema</div>
         <div class="row2">
-          <div>
-            <label>Warna Gradasi Bawah</label>
-            <input type="color" id="gradColor" value="#3b0764">
-          </div>
-          <div>
-            <label>Warna Aksen Utama</label>
-            <input type="color" id="accentColor" value="#facc15">
-          </div>
+          <div><label>Gradasi Bawah</label><input type="color" id="gradColor" value="#3b0764"></div>
+          <div><label>Aksen Utama</label><input type="color" id="accentColor" value="#facc15"></div>
         </div>
         <div class="row2">
+          <div><label>Badge Episode</label><input type="color" id="epBgColor" value="#6b21a8"></div>
+          <div><label>Kepekatan (<span id="valGradOp">0.94</span>)</label><input type="range" id="gradOpacity" min="0.4" max="1" step="0.02" value="0.94"></div>
+        </div>
+        <div class="sec-label">Variasi Bingkai &amp; Ornamen Latar</div>
+        <div class="row2">
           <div>
-            <label>Warna Badge Episode</label>
-            <input type="color" id="epBgColor" value="#7e22ce">
-          </div>
-          <div>
-            <label>Efek Kilau Kota Bawah</label>
+            <label>Ornamen Bawah</label>
             <select id="cityGlow">
-              <option value="yes">Ya, Siluet Kota</option>
+              <option value="city">Siluet Kota</option>
+              <option value="bokeh">Kilau Bokeh</option>
+              <option value="rays">Garis Sinar / Glow</option>
               <option value="no">Gradasi Polos</option>
             </select>
           </div>
-        </div>
-        <div>
-          <label>Kepekatan Gradasi Bawah (<span id="valGradOp">0.94</span>)</label>
-          <input type="range" id="gradOpacity" min="0.4" max="1" step="0.02" value="0.94">
+          <div>
+            <label>Model Bingkai</label>
+            <select id="frameStyle">
+              <option value="thin">Garis Tipis</option>
+              <option value="double">Bingkai Ganda</option>
+              <option value="corners">Sudut Siku</option>
+              <option value="thick">Bingkai Tebal</option>
+              <option value="none">Tanpa Bingkai</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -424,8 +415,8 @@
       <div class="canvas-frame">
         <canvas id="coverCanvas" width="1080" height="1920"></canvas>
       </div>
-      <div class="stage-hint">
-        Seret langsung foto aktif di atas kanvas • Klik <b>✂️ Hapus BG (AI)</b> di kartu foto lalu atur <b>Ketajaman Potong</b> • Ekspor: <b>1080 × 1920 px</b>
+      <div class="stage-hint" id="stageHint">
+        Ukuran aktif: <b>1080 × 1920 px</b> (9:16 Reels/Shorts) • Seret foto langsung di kanvas
       </div>
     </div>
   </div>
@@ -436,39 +427,51 @@
     const tempCanvas = document.createElement('canvas');
     const tempCtx = tempCanvas.getContext('2d');
 
-    // Daftar 22+ Model Font (Google Fonts)
+    const CANVAS_SIZES = {
+      reels:   { w: 1080, h: 1920, label: '9:16 Reels/Shorts' },
+      yt:      { w: 1280, h: 720,  label: '16:9 YouTube Thumbnail' },
+      ig_sq:   { w: 1080, h: 1080, label: '1:1 Feed IG/FB' },
+      ig_port: { w: 1080, h: 1350, label: '4:5 Portrait IG' },
+      a4:      { w: 1240, h: 1754, label: 'A4 Cetak Portrait' },
+      f4:      { w: 1270, h: 1949, label: 'F4 / Folio Portrait' }
+    };
+
+    function changeCanvasSize() {
+      const key = document.getElementById('canvasSizeSelect').value;
+      const sz = CANVAS_SIZES[key] || CANVAS_SIZES.reels;
+      canvas.width = sz.w;
+      canvas.height = sz.h;
+      document.getElementById('stageHint').innerHTML = `Ukuran aktif: <b>${sz.w} × ${sz.h} px</b> (${sz.label}) • Seret foto langsung di kanvas`;
+      drawCover();
+    }
+
     const FONT_LIST = [
       { name: 'Montserrat', label: 'Montserrat (Tegas & Modern)' },
       { name: 'Cinzel', label: 'Cinzel (Kerajaan & Mewah)' },
-      { name: 'Playfair Display', label: 'Playfair Display (Elegan & Romantis)' },
+      { name: 'Playfair Display', label: 'Playfair Display (Elegan)' },
       { name: 'Anton', label: 'Anton (Poster Bioskop Tebal)' },
       { name: 'Bebas Neue', label: 'Bebas Neue (Tinggi & Film)' },
       { name: 'Oswald', label: 'Oswald (Sinematik & Rapat)' },
       { name: 'Poppins', label: 'Poppins (Bersih & Pop)' },
       { name: 'Teko', label: 'Teko (Tajam & Drama Aksi)' },
       { name: 'Russo One', label: 'Russo One (Kuat & Tegas)' },
-      { name: 'Black Ops One', label: 'Black Ops One (Aksi & Militer)' },
+      { name: 'Black Ops One', label: 'Black Ops One (Aksi)' },
       { name: 'Bangers', label: 'Bangers (Komik & Heboh)' },
-      { name: 'Abril Fatface', label: 'Abril Fatface (Klasik & Majalah)' },
-      { name: 'Cormorant Garamond', label: 'Cormorant Garamond (Bangsawan Halus)' },
-      { name: 'Merriweather', label: 'Merriweather (Novel & Klasik)' },
+      { name: 'Abril Fatface', label: 'Abril Fatface (Majalah)' },
+      { name: 'Cormorant Garamond', label: 'Cormorant Garamond' },
+      { name: 'Merriweather', label: 'Merriweather (Novel)' },
       { name: 'Lobster', label: 'Lobster (Sambung Tebal)' },
-      { name: 'Pacifico', label: 'Pacifico (Santai & Manis)' },
-      { name: 'Great Vibes', label: 'Great Vibes (Kaligrafi Mewah)' },
-      { name: 'Dancing Script', label: 'Dancing Script (Tulis Tangan)' },
-      { name: 'Permanent Marker', label: 'Permanent Marker (Spidol Jalanan)' },
-      { name: 'Righteous', label: 'Righteous (Retro & Unik)' },
-      { name: 'Orbitron', label: 'Orbitron (Futuristik & Sci-Fi)' },
-      { name: 'Creepster', label: 'Creepster (Horor & Misteri)' }
+      { name: 'Pacifico', label: 'Pacifico (Santai)' },
+      { name: 'Great Vibes', label: 'Great Vibes (Kaligrafi)' },
+      { name: 'Dancing Script', label: 'Dancing Script' },
+      { name: 'Permanent Marker', label: 'Permanent Marker' },
+      { name: 'Righteous', label: 'Righteous (Retro)' },
+      { name: 'Orbitron', label: 'Orbitron (Futuristik)' },
+      { name: 'Creepster', label: 'Creepster (Horor)' }
     ];
 
     function populateFontSelects() {
-      const defaults = {
-        epFont: 'Montserrat',
-        hookFont: 'Montserrat',
-        seriesFont: 'Cinzel',
-        subFont: 'Montserrat'
-      };
+      const defaults = { epFont: 'Montserrat', hookFont: 'Montserrat', seriesFont: 'Cinzel', subFont: 'Montserrat' };
       Object.entries(defaults).forEach(([id, defVal]) => {
         const sel = document.getElementById(id);
         sel.innerHTML = FONT_LIST.map(f =>
@@ -482,6 +485,95 @@
     }
     populateFontSelects();
 
+    // Simpan / Muat Gemini API Key
+    const savedKey = localStorage.getItem('coverdrama_gemini_key');
+    if (savedKey) document.getElementById('geminiApiKey').value = savedKey;
+    function saveApiKey() {
+      localStorage.setItem('coverdrama_gemini_key', document.getElementById('geminiApiKey').value.trim());
+    }
+
+    async function askAiRecommend() {
+      const key = document.getElementById('geminiApiKey').value.trim();
+      const model = document.getElementById('geminiModel').value;
+      const genre = document.getElementById('aiGenre').value;
+      const story = document.getElementById('aiPrompt').value.trim() || document.getElementById('seriesTitle').value;
+      const status = document.getElementById('aiStatus');
+      const btn = document.getElementById('btnAiGen');
+
+      if (!key) {
+        status.className = 'ai-status err';
+        status.style.display = 'block';
+        status.textContent = 'Masukkan Gemini API Key terlebih dahulu.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ AI sedang merancang cover...';
+      status.style.display = 'none';
+
+      const prompt = `Kamu adalah desainer poster drama pendek profesional. Berdasarkan genre "${genre}" dan ide cerita: "${story}", berikan rekomendasi teks hook singkat dan gaya visual dalam format JSON SAJA tanpa markdown:
+{
+  "hook1": "2-3 kata HURUF KAPITAL",
+  "hook2": "2-3 kata HURUF KAPITAL",
+  "hookMain": "1-2 kata klimaks HURUF KAPITAL!",
+  "sub1": "sinopsis baris 1 singkat HURUF KAPITAL,",
+  "sub2": "sinopsis klimaks baris 2 HURUF KAPITAL!",
+  "gradColor": "#hex warna gelap tema",
+  "accentColor": "#hex warna aksen terang",
+  "epBgColor": "#hex warna badge",
+  "cityGlow": "city" | "bokeh" | "rays" | "no",
+  "frameStyle": "thin" | "double" | "corners" | "thick" | "none",
+  "epStyle": "skew" | "pill" | "rect" | "ribbon",
+  "hookBgStyle": "none" | "box" | "bar",
+  "showCrown": "crown" | "star" | "diamond" | "no",
+  "hookFont": "Montserrat" | "Anton" | "Oswald" | "Bebas Neue" | "Poppins" | "Russo One" | "Creepster" | "Playfair Display",
+  "seriesFont": "Cinzel" | "Abril Fatface" | "Playfair Display" | "Bebas Neue" | "Russo One" | "Creepster"
+}`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Gagal memanggil Gemini API');
+
+        let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        raw = raw.replace(/```json|```/g, '').trim();
+        const cfg = JSON.parse(raw);
+
+        if (cfg.hook1) document.getElementById('hook1').value = cfg.hook1;
+        if (cfg.hook2) document.getElementById('hook2').value = cfg.hook2;
+        if (cfg.hookMain) document.getElementById('hookMain').value = cfg.hookMain;
+        if (cfg.sub1) document.getElementById('sub1').value = cfg.sub1;
+        if (cfg.sub2) document.getElementById('sub2').value = cfg.sub2;
+        if (cfg.gradColor) document.getElementById('gradColor').value = cfg.gradColor;
+        if (cfg.accentColor) document.getElementById('accentColor').value = cfg.accentColor;
+        if (cfg.epBgColor) document.getElementById('epBgColor').value = cfg.epBgColor;
+        if (cfg.cityGlow) document.getElementById('cityGlow').value = cfg.cityGlow;
+        if (cfg.frameStyle) document.getElementById('frameStyle').value = cfg.frameStyle;
+        if (cfg.epStyle) document.getElementById('epStyle').value = cfg.epStyle;
+        if (cfg.hookBgStyle) document.getElementById('hookBgStyle').value = cfg.hookBgStyle;
+        if (cfg.showCrown) document.getElementById('showCrown').value = cfg.showCrown;
+        if (cfg.hookFont) document.getElementById('hookFont').value = cfg.hookFont;
+        if (cfg.seriesFont) document.getElementById('seriesFont').value = cfg.seriesFont;
+
+        await document.fonts.ready;
+        drawCover();
+        status.className = 'ai-status';
+        status.style.display = 'block';
+        status.textContent = '✅ Desain & teks rekomendasi AI berhasil diterapkan!';
+      } catch (err) {
+        status.className = 'ai-status err';
+        status.style.display = 'block';
+        status.textContent = '❌ Gagal: ' + err.message;
+      }
+
+      btn.disabled = false;
+      btn.textContent = '✨ Rekomendasikan Teks & Desain (AI)';
+    }
+
     let layers = [];
     let selectedIndex = -1;
     let isDragging = false;
@@ -493,121 +585,116 @@
     function initSegmenter() {
       if (selfieSeg) return selfieSeg;
       if (typeof SelfieSegmentation === 'undefined') {
-        alert('Library AI belum selesai dimuat. Pastikan koneksi internet aktif lalu coba lagi.');
+        alert('Library AI belum selesai dimuat. Pastikan koneksi internet aktif.');
         return null;
       }
       selfieSeg = new SelfieSegmentation({
         locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
       });
       selfieSeg.setOptions({ modelSelection: 1 });
-      selfieSeg.onResults((results) => {
-        if (activeCutCallback) activeCutCallback(results);
-      });
+      selfieSeg.onResults((results) => { if (activeCutCallback) activeCutCallback(results); });
       return selfieSeg;
     }
 
     function applyCleanMask(layer) {
       if (!layer.origImg || !layer.rawMask) return;
-      const w = layer.origImg.width;
-      const h = layer.origImg.height;
+      const w = layer.origImg.width, h = layer.origImg.height;
       const cutCanvas = document.createElement('canvas');
-      cutCanvas.width = w;
-      cutCanvas.height = h;
+      cutCanvas.width = w; cutCanvas.height = h;
       const cctx = cutCanvas.getContext('2d');
-
       cctx.filter = 'blur(1.5px)';
       cctx.drawImage(layer.rawMask, 0, 0, w, h);
       cctx.filter = 'none';
-
       const maskData = cctx.getImageData(0, 0, w, h);
       const md = maskData.data;
       const thresh = (layer.cutThresh ?? 58) / 100;
-      const low = Math.max(0, thresh - 0.10);
-      const high = Math.min(1, thresh + 0.08);
-
+      const low = Math.max(0, thresh - 0.10), high = Math.min(1, thresh + 0.08);
       for (let i = 0; i < md.length; i += 4) {
         const a = md[i] / 255;
-        let outA = 0;
-        if (a <= low) outA = 0;
-        else if (a >= high) outA = 255;
-        else outA = Math.round(((a - low) / (high - low)) * 255);
-        md[i + 3] = outA;
+        md[i + 3] = a <= low ? 0 : (a >= high ? 255 : Math.round(((a - low) / (high - low)) * 255));
       }
       cctx.putImageData(maskData, 0, 0);
-
       cctx.globalCompositeOperation = 'source-in';
       cctx.drawImage(layer.origImg, 0, 0, w, h);
-
       const cutImg = new Image();
-      cutImg.onload = () => {
-        layer.img = cutImg;
-        layer.bgRemoved = true;
-        drawCover();
-      };
+      cutImg.onload = () => { layer.img = cutImg; layer.bgRemoved = true; drawCover(); };
       cutImg.src = cutCanvas.toDataURL('image/png');
     }
 
     async function removeBgAI(index, btn) {
-      const layer = layers[index];
-      if (!layer) return;
-      const seg = initSegmenter();
-      if (!seg) return;
-
+      const layer = layers[index]; if (!layer) return;
+      const seg = initSegmenter(); if (!seg) return;
       const oldText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = '⏳ Membersihkan latar belakang...';
-
+      btn.disabled = true; btn.textContent = '⏳ Membersihkan...';
       try {
         await new Promise((resolve) => {
           activeCutCallback = (results) => {
             const mCanvas = document.createElement('canvas');
-            mCanvas.width = layer.origImg.width;
-            mCanvas.height = layer.origImg.height;
-            const mctx = mCanvas.getContext('2d');
-            mctx.drawImage(results.segmentationMask, 0, 0, mCanvas.width, mCanvas.height);
-
-            layer.rawMask = mCanvas;
-            layer.cutThresh = 58;
-            layer.feather = 8;
-            applyCleanMask(layer);
-            resolve();
+            mCanvas.width = layer.origImg.width; mCanvas.height = layer.origImg.height;
+            mCanvas.getContext('2d').drawImage(results.segmentationMask, 0, 0, mCanvas.width, mCanvas.height);
+            layer.rawMask = mCanvas; layer.cutThresh = 58; layer.feather = 8;
+            applyCleanMask(layer); resolve();
           };
           seg.send({ image: layer.origImg });
         });
-      } catch (err) {
-        alert('Gagal menghapus latar belakang otomatis. Coba lagi.');
-      }
-
-      btn.disabled = false;
-      btn.textContent = oldText;
-      renderPhotoCards();
+      } catch (err) { alert('Gagal menghapus latar belakang otomatis.'); }
+      btn.disabled = false; btn.textContent = oldText; renderPhotoCards();
     }
 
     function restoreBg(index) {
-      const layer = layers[index];
-      if (!layer) return;
-      layer.img = layer.origImg;
-      layer.bgRemoved = false;
-      layer.feather = 58;
-      renderPhotoCards();
+      const layer = layers[index]; if (!layer) return;
+      layer.img = layer.origImg; layer.bgRemoved = false; layer.feather = 58;
+      renderPhotoCards(); drawCover();
+    }
+    function updateCutThresh(i, val) {
+      layers[i].cutThresh = val;
+      const el = document.getElementById(`vct-${i}`); if (el) el.textContent = val;
+      applyCleanMask(layers[i]);
+    }
+
+    const PRESET_STYLES = {
+      royal: { gradColor:'#3b0764', accentColor:'#facc15', epBgColor:'#6b21a8', gradOpacity:0.94, cityGlow:'city', frameStyle:'thin', epStyle:'skew', hookBgStyle:'none', showCrown:'crown', hookFont:'Montserrat', seriesFont:'Cinzel', epFont:'Montserrat', subFont:'Montserrat', hookSkew:-14 },
+      cinema: { gradColor:'#09090b', accentColor:'#ef4444', epBgColor:'#b91c1c', gradOpacity:0.95, cityGlow:'rays', frameStyle:'corners', epStyle:'rect', hookBgStyle:'none', showCrown:'star', hookFont:'Anton', seriesFont:'Bebas Neue', epFont:'Oswald', subFont:'Oswald', hookSkew:0 },
+      viral: { gradColor:'#1e1b4b', accentColor:'#fde047', epBgColor:'#db2777', gradOpacity:0.92, cityGlow:'no', frameStyle:'none', epStyle:'pill', hookBgStyle:'box', showCrown:'no', hookFont:'Poppins', seriesFont:'Russo One', epFont:'Poppins', subFont:'Poppins', hookSkew:-6 },
+      romance: { gradColor:'#4c0519', accentColor:'#fbcfe8', epBgColor:'#be123c', gradOpacity:0.90, cityGlow:'bokeh', frameStyle:'double', epStyle:'ribbon', hookBgStyle:'none', showCrown:'diamond', hookFont:'Playfair Display', seriesFont:'Cormorant Garamond', epFont:'Poppins', subFont:'Merriweather', hookSkew:0 },
+      magazine: { gradColor:'#0c2340', accentColor:'#38bdf8', epBgColor:'#0284c7', gradOpacity:0.93, cityGlow:'no', frameStyle:'thick', epStyle:'rect', hookBgStyle:'bar', showCrown:'no', hookFont:'Oswald', seriesFont:'Abril Fatface', epFont:'Montserrat', subFont:'Poppins', hookSkew:0 },
+      horror: { gradColor:'#050505', accentColor:'#a3e635', epBgColor:'#365314', gradOpacity:0.96, cityGlow:'rays', frameStyle:'corners', epStyle:'rect', hookBgStyle:'none', showCrown:'no', hookFont:'Creepster', seriesFont:'Creepster', epFont:'Oswald', subFont:'Montserrat', hookSkew:-6 }
+    };
+
+    const RANDOM_PALETTES = [
+      { gradColor:'#3b0764', accentColor:'#facc15', epBgColor:'#7e22ce' },
+      { gradColor:'#450a0a', accentColor:'#fbbf24', epBgColor:'#b91c1c' },
+      { gradColor:'#022c22', accentColor:'#34d399', epBgColor:'#059669' },
+      { gradColor:'#0c2340', accentColor:'#fde047', epBgColor:'#1d4ed8' },
+      { gradColor:'#18181b', accentColor:'#f43f5e', epBgColor:'#e11d48' },
+      { gradColor:'#2e1065', accentColor:'#38bdf8', epBgColor:'#4f46e5' },
+      { gradColor:'#431407', accentColor:'#fb923c', epBgColor:'#c2410c' }
+    ];
+
+    function applyPresetStyle(name, btn) {
+      document.querySelectorAll('#tab-ai .preset-card').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const s = PRESET_STYLES[name]; if (!s) return;
+      Object.entries(s).forEach(([k, v]) => { const el = document.getElementById(k); if (el) el.value = v; });
       drawCover();
     }
 
-    function updateCutThresh(i, val) {
-      const layer = layers[i];
-      if (!layer) return;
-      layer.cutThresh = val;
-      const el = document.getElementById(`vct-${i}`);
-      if (el) el.textContent = val;
-      applyCleanMask(layer);
+    function randomizeStyle() {
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      const pal = pick(RANDOM_PALETTES);
+      document.getElementById('gradColor').value = pal.gradColor;
+      document.getElementById('accentColor').value = pal.accentColor;
+      document.getElementById('epBgColor').value = pal.epBgColor;
+      document.getElementById('cityGlow').value = pick(['city','bokeh','rays','no']);
+      document.getElementById('frameStyle').value = pick(['thin','double','corners','thick','none']);
+      document.getElementById('epStyle').value = pick(['skew','pill','rect','ribbon']);
+      document.getElementById('hookBgStyle').value = pick(['none','box','bar']);
+      document.getElementById('showCrown').value = pick(['crown','star','diamond','no']);
+      document.getElementById('hookFont').value = pick(['Montserrat','Anton','Oswald','Bebas Neue','Poppins','Russo One','Teko']);
+      document.getElementById('seriesFont').value = pick(['Cinzel','Abril Fatface','Playfair Display','Cormorant Garamond','Bebas Neue','Russo One']);
+      document.getElementById('hookSkew').value = pick([-14,-8,0,0]);
+      drawCover();
     }
-
-    const themes = {
-      royal:    { gradColor: '#3b0764', accentColor: '#facc15', epBgColor: '#6b21a8', gradOpacity: 0.94 },
-      crimson:  { gradColor: '#4c0519', accentColor: '#fde047', epBgColor: '#9f1239', gradOpacity: 0.94 },
-      noir:     { gradColor: '#09090b', accentColor: '#fbbf24', epBgColor: '#b45309', gradOpacity: 0.95 },
-      sapphire: { gradColor: '#0c2340', accentColor: '#fde047', epBgColor: '#1d4ed8', gradOpacity: 0.94 }
-    };
 
     function switchTab(id, btn) {
       document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
@@ -616,45 +703,24 @@
       document.getElementById(id).classList.add('active');
     }
 
-    function applyTheme(name, btn) {
-      document.querySelectorAll('#tab-gaya .preset-card').forEach(c => c.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      const t = themes[name];
-      document.getElementById('gradColor').value = t.gradColor;
-      document.getElementById('accentColor').value = t.accentColor;
-      document.getElementById('epBgColor').value = t.epBgColor;
-      document.getElementById('gradOpacity').value = t.gradOpacity;
-      drawCover();
-    }
-
     function resetTextPos() {
-      document.getElementById('epPosX').value = 48;
-      document.getElementById('epPosY').value = 52;
-      document.getElementById('hookPosX').value = 0;
-      document.getElementById('blockPosY').value = 68;
-      document.getElementById('hookCurve').value = 0;
-      document.getElementById('hookRotate').value = 0;
-      document.getElementById('hookSkew').value = -14;
-      document.getElementById('hookSpace').value = 0;
-      document.getElementById('seriesPosX').value = 0;
-      document.getElementById('seriesPosY').value = 1540;
-      document.getElementById('seriesCurve').value = 0;
-      document.getElementById('seriesRotate').value = 0;
-      document.getElementById('seriesSkew').value = 0;
-      document.getElementById('seriesSpace').value = 0;
+      document.getElementById('epPosX').value = 48; document.getElementById('epPosY').value = 52;
+      document.getElementById('hookPosX').value = 0; document.getElementById('blockPosY').value = 68;
+      document.getElementById('hookCurve').value = 0; document.getElementById('hookRotate').value = 0;
+      document.getElementById('hookSkew').value = -14; document.getElementById('hookSpace').value = 0;
+      document.getElementById('seriesPosX').value = 0; document.getElementById('seriesPosY').value = 80;
+      document.getElementById('seriesCurve').value = 0; document.getElementById('seriesRotate').value = 0;
+      document.getElementById('seriesSkew').value = 0; document.getElementById('seriesSpace').value = 0;
       drawCover();
     }
 
     function hexToRgba(hex, alpha) {
-      const r = parseInt(hex.slice(1, 3), 16);
-      const g = parseInt(hex.slice(3, 5), 16);
-      const b = parseInt(hex.slice(5, 7), 16);
-      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+      return `rgba(${r},${g},${b},${alpha})`;
     }
 
     document.getElementById('photoInput').addEventListener('change', (e) => {
-      const files = Array.from(e.target.files);
-      if (!files.length) return;
+      const files = Array.from(e.target.files); if (!files.length) return;
       let loaded = 0;
       files.forEach((file) => {
         const reader = new FileReader();
@@ -664,17 +730,15 @@
             layers.push({
               name: file.name, origImg: img, img: img, src: ev.target.result,
               bgRemoved: false, rawMask: null, cutThresh: 58,
-              zoom: 0.85, x: 0, y: -120, rotate: 0,
-              opacity: 1, feather: 58,
-              brightness: 102, contrast: 105, saturate: 108,
+              zoom: 0.85, x: 0, y: -100, rotate: 0,
+              opacity: 1, feather: 58, brightness: 102, contrast: 105, saturate: 108,
               blend: 'source-over', flip: false, hidden: false, open: true
             });
             loaded++;
             if (loaded === files.length) {
               selectedIndex = layers.length - 1;
               autoLayout(Math.min(layers.length, 4));
-              renderPhotoCards();
-              drawCover();
+              renderPhotoCards(); drawCover();
             }
           };
           img.src = ev.target.result;
@@ -686,14 +750,13 @@
 
     function autoLayout(mode) {
       if (!layers.length) return;
-      if (mode === 1 || layers.length === 1) {
-        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = -80; l.feather = l.bgRemoved ? 8 : 0; l.rotate = 0; });
-      } else if (mode === 2) {
-        if (layers[0]) { layers[0].zoom = 0.82; layers[0].x = -240; layers[0].y = -180; layers[0].feather = layers[0].bgRemoved ? 8 : 60; }
-        if (layers[1]) { layers[1].zoom = 0.82; layers[1].x = 240; layers[1].y = -180; layers[1].feather = layers[1].bgRemoved ? 8 : 60; }
+      if (mode === 1 || layers.length === 1) layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = -60; l.feather = l.bgRemoved ? 8 : 0; l.rotate = 0; });
+      else if (mode === 2) {
+        if (layers[0]) { layers[0].zoom = 0.82; layers[0].x = -240; layers[0].y = -140; layers[0].feather = layers[0].bgRemoved ? 8 : 60; }
+        if (layers[1]) { layers[1].zoom = 0.82; layers[1].x = 240; layers[1].y = -140; layers[1].feather = layers[1].bgRemoved ? 8 : 60; }
       } else if (mode === 3) {
-        if (layers[0]) { layers[0].zoom = 0.72; layers[0].x = -270; layers[0].y = -340; layers[0].feather = layers[0].bgRemoved ? 8 : 65; }
-        if (layers[1]) { layers[1].zoom = 0.72; layers[1].x = 270; layers[1].y = -340; layers[1].feather = layers[1].bgRemoved ? 8 : 65; }
+        if (layers[0]) { layers[0].zoom = 0.72; layers[0].x = -270; layers[0].y = -280; layers[0].feather = layers[0].bgRemoved ? 8 : 65; }
+        if (layers[1]) { layers[1].zoom = 0.72; layers[1].x = 270; layers[1].y = -280; layers[1].feather = layers[1].bgRemoved ? 8 : 65; }
         if (layers[2]) { layers[2].zoom = 0.90; layers[2].x = 0; layers[2].y = 40; layers[2].feather = layers[2].bgRemoved ? 8 : 55; }
       } else {
         const topCount = layers.length - 1;
@@ -702,16 +765,11 @@
             const spread = Math.min(720, Math.max(460, topCount * 190));
             const step = topCount > 1 ? spread / (topCount - 1) : 0;
             l.x = topCount > 1 ? -spread / 2 + i * step : 0;
-            l.y = -420 - (i % 2) * 35;
-            l.zoom = Math.max(0.55, 0.78 - topCount * 0.04);
-            l.feather = l.bgRemoved ? 8 : 65;
-          } else {
-            l.x = 0; l.y = 60; l.zoom = 0.92; l.feather = l.bgRemoved ? 8 : 52;
-          }
+            l.y = -320 - (i % 2) * 35; l.zoom = Math.max(0.55, 0.78 - topCount * 0.04); l.feather = l.bgRemoved ? 8 : 65;
+          } else { l.x = 0; l.y = 60; l.zoom = 0.92; l.feather = l.bgRemoved ? 8 : 52; }
         });
       }
-      renderPhotoCards();
-      drawCover();
+      renderPhotoCards(); drawCover();
     }
 
     function renderPhotoCards() {
@@ -719,44 +777,32 @@
       const clearBtn = document.getElementById('btnClearAll');
       if (!layers.length) {
         clearBtn.style.display = 'none';
-        container.innerHTML = `<div style="font-size:0.76rem; color:#8b949e; text-align:center; padding:12px; background:#0d1117; border-radius:10px; border:1px dashed #30363d;">Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b> lengkap dengan tombol <b>✂️ Hapus BG (AI)</b>.</div>`;
+        container.innerHTML = `<div style="font-size:0.76rem; color:#8b949e; text-align:center; padding:12px; background:#0d1117; border-radius:10px; border:1px dashed #30363d;">Upload foto di atas untuk memunculkan pengaturan &amp; tombol <b>✂️ Hapus BG (AI)</b>.</div>`;
         return;
       }
       clearBtn.style.display = 'block';
       container.innerHTML = layers.map((l, i) => {
         const posLabel = i === layers.length - 1 ? 'Paling Depan' : (i === 0 ? 'Paling Belakang' : `Tengah #${i + 1}`);
-        return `
-        <div class="photo-card ${i === selectedIndex ? 'active' : ''}">
+        return `<div class="photo-card ${i === selectedIndex ? 'active' : ''}">
           <div class="photo-head" onclick="toggleCard(${i})">
             <img class="photo-thumb" src="${l.src}">
             <div class="photo-meta">
               <div class="photo-title">⚙️ Layer ${i + 1} (${posLabel}) ${l.bgRemoved ? '• BG Terhapus' : ''}</div>
               <div class="photo-name">${l.name}</div>
             </div>
-            <div class="head-btns">
-              <button class="del" title="Hapus" onclick="event.stopPropagation(); removeLayer(${i})">✕</button>
-            </div>
+            <div class="head-btns"><button onclick="event.stopPropagation(); removeLayer(${i})">✕</button></div>
           </div>
           <div class="photo-body ${l.open ? '' : 'collapsed'}">
             ${l.bgRemoved
-              ? `
-                <button class="btn-ai-restore" onclick="restoreBg(${i})">↩️ Kembalikan Latar Belakang Asli</button>
-                <div>
-                  <label>Ketajaman Potong / Buang Sisa BG (<span id="vct-${i}">${l.cutThresh ?? 58}</span>%)</label>
-                  <input type="range" min="25" max="85" step="1" value="${l.cutThresh ?? 58}" oninput="updateCutThresh(${i}, parseInt(this.value,10))">
-                </div>
-              `
-              : `<button class="btn-ai-cut" onclick="removeBgAI(${i}, this)">✂️ Hapus BG Otomatis (AI Crop Orang)</button>`
-            }
-            <div>
-              <label>Posisi Tumpukan (Depan / Belakang)</label>
-              <div class="layer-order-bar">
-                <button class="btn-order" onclick="sendToFront(${i})">⏫ Depan</button>
-                <button class="btn-order" onclick="moveLayer(${i}, 1)">▲ Maju</button>
-                <button class="btn-order" onclick="moveLayer(${i}, -1)">▼ Mundur</button>
-                <button class="btn-order" onclick="sendToBack(${i})">⏬ Belakang</button>
-              </div>
-            </div>
+              ? `<button class="btn-ai-restore" onclick="restoreBg(${i})">↩️ Kembalikan BG Asli</button>
+                 <div><label>Ketajaman Potong (<span id="vct-${i}">${l.cutThresh ?? 58}</span>%)</label><input type="range" min="25" max="85" step="1" value="${l.cutThresh ?? 58}" oninput="updateCutThresh(${i}, parseInt(this.value,10))"></div>`
+              : `<button class="btn-ai-cut" onclick="removeBgAI(${i}, this)">✂️ Hapus BG Otomatis (AI)</button>`}
+            <div><label>Urutan Layer</label><div class="layer-order-bar">
+              <button class="btn-order" onclick="sendToFront(${i})">⏫ Depan</button>
+              <button class="btn-order" onclick="moveLayer(${i}, 1)">▲ Maju</button>
+              <button class="btn-order" onclick="moveLayer(${i}, -1)">▼ Mundur</button>
+              <button class="btn-order" onclick="sendToBack(${i})">⏬ Belakang</button>
+            </div></div>
             <div class="row2">
               <div><label>Zoom (<span id="vz-${i}">${l.zoom.toFixed(2)}</span>x)</label><input type="range" min="0.2" max="3" step="0.02" value="${l.zoom}" oninput="updateProp(${i},'zoom',parseFloat(this.value),'vz-${i}',v=>v.toFixed(2))"></div>
               <div><label>Putar (<span id="vr-${i}">${l.rotate}</span>°)</label><input type="range" min="-180" max="180" step="1" value="${l.rotate}" oninput="updateProp(${i},'rotate',parseInt(this.value,10),'vr-${i}')"></div>
@@ -769,11 +815,6 @@
               <div><label>Transparansi (<span id="vo-${i}">${Math.round(l.opacity*100)}</span>%)</label><input type="range" min="0.1" max="1" step="0.05" value="${l.opacity}" oninput="updateProp(${i},'opacity',parseFloat(this.value),'vo-${i}',v=>Math.round(v*100))"></div>
               <div><label>Pudar Tepi (<span id="vf-${i}">${l.feather}</span>%)</label><input type="range" min="0" max="100" step="2" value="${l.feather}" oninput="updateProp(${i},'feather',parseInt(this.value,10),'vf-${i}')"></div>
             </div>
-            <div class="row3">
-              <div><label>Terang (<span id="vb-${i}">${l.brightness}</span>)</label><input type="range" min="40" max="180" step="2" value="${l.brightness}" oninput="updateProp(${i},'brightness',parseInt(this.value,10),'vb-${i}')"></div>
-              <div><label>Kontras (<span id="vc-${i}">${l.contrast}</span>)</label><input type="range" min="40" max="180" step="2" value="${l.contrast}" oninput="updateProp(${i},'contrast',parseInt(this.value,10),'vc-${i}')"></div>
-              <div><label>Warna (<span id="vs-${i}">${l.saturate}</span>)</label><input type="range" min="0" max="200" step="2" value="${l.saturate}" oninput="updateProp(${i},'saturate',parseInt(this.value,10),'vs-${i}')"></div>
-            </div>
             <div class="mini-btns">
               <button class="btn-mini ${l.flip ? 'active' : ''}" onclick="toggleFlip(${i})">↔️ Balik</button>
               <button class="btn-mini ${l.hidden ? 'active' : ''}" onclick="toggleHide(${i})">👁️ ${l.hidden ? 'Tampil' : 'Sembunyi'}</button>
@@ -784,41 +825,15 @@
       }).join('');
     }
 
-    function toggleCard(i) {
-      if (selectedIndex === i) layers[i].open = !layers[i].open;
-      else { selectedIndex = i; layers[i].open = true; }
-      renderPhotoCards();
-    }
-    function updateProp(i, key, val, labelId, fmt) {
-      selectedIndex = i; layers[i][key] = val;
-      const el = document.getElementById(labelId); if (el) el.textContent = fmt ? fmt(val) : val;
-      drawCover();
-    }
-    function moveLayer(i, dir) {
-      const t = i + dir; if (t < 0 || t >= layers.length) return;
-      [layers[i], layers[t]] = [layers[t], layers[i]]; selectedIndex = t;
-      renderPhotoCards(); drawCover();
-    }
-    function sendToFront(i) {
-      if (i === layers.length - 1) return;
-      const [item] = layers.splice(i, 1); layers.push(item); selectedIndex = layers.length - 1;
-      renderPhotoCards(); drawCover();
-    }
-    function sendToBack(i) {
-      if (i === 0) return;
-      const [item] = layers.splice(i, 1); layers.unshift(item); selectedIndex = 0;
-      renderPhotoCards(); drawCover();
-    }
-    function removeLayer(i) {
-      layers.splice(i, 1); selectedIndex = layers.length ? Math.min(i, layers.length - 1) : -1;
-      renderPhotoCards(); drawCover();
-    }
+    function toggleCard(i) { if (selectedIndex === i) layers[i].open = !layers[i].open; else { selectedIndex = i; layers[i].open = true; } renderPhotoCards(); }
+    function updateProp(i, key, val, labelId, fmt) { selectedIndex = i; layers[i][key] = val; const el = document.getElementById(labelId); if (el) el.textContent = fmt ? fmt(val) : val; drawCover(); }
+    function moveLayer(i, dir) { const t = i + dir; if (t < 0 || t >= layers.length) return; [layers[i], layers[t]] = [layers[t], layers[i]]; selectedIndex = t; renderPhotoCards(); drawCover(); }
+    function sendToFront(i) { if (i === layers.length - 1) return; const [item] = layers.splice(i, 1); layers.push(item); selectedIndex = layers.length - 1; renderPhotoCards(); drawCover(); }
+    function sendToBack(i) { if (i === 0) return; const [item] = layers.splice(i, 1); layers.unshift(item); selectedIndex = 0; renderPhotoCards(); drawCover(); }
+    function removeLayer(i) { layers.splice(i, 1); selectedIndex = layers.length ? Math.min(i, layers.length - 1) : -1; renderPhotoCards(); drawCover(); }
     function toggleFlip(i) { layers[i].flip = !layers[i].flip; renderPhotoCards(); drawCover(); }
     function toggleHide(i) { layers[i].hidden = !layers[i].hidden; renderPhotoCards(); drawCover(); }
-    function resetLayer(i) {
-      Object.assign(layers[i], { zoom: 1, x: 0, y: 0, rotate: 0, opacity: 1, feather: layers[i].bgRemoved ? 8 : 58, brightness: 102, contrast: 105, saturate: 108, flip: false, hidden: false });
-      renderPhotoCards(); drawCover();
-    }
+    function resetLayer(i) { Object.assign(layers[i], { zoom:1, x:0, y:0, rotate:0, opacity:1, feather:layers[i].bgRemoved?8:58, brightness:102, contrast:105, saturate:108, flip:false, hidden:false }); renderPhotoCards(); drawCover(); }
     function clearAllPhotos() { layers = []; selectedIndex = -1; renderPhotoCards(); drawCover(); }
 
     function getPos(e) {
@@ -827,45 +842,24 @@
       const cy = e.touches ? e.touches[0].clientY : e.clientY;
       return { x: ((cx - r.left) / r.width) * canvas.width, y: ((cy - r.top) / r.height) * canvas.height };
     }
-    canvas.addEventListener('mousedown', e => {
-      if (selectedIndex < 0 || !layers[selectedIndex]) return;
-      isDragging = true; const p = getPos(e); dragStartX = p.x; dragStartY = p.y;
-      origX = layers[selectedIndex].x; origY = layers[selectedIndex].y;
-    });
-    window.addEventListener('mousemove', e => {
-      if (!isDragging || selectedIndex < 0) return;
-      const p = getPos(e);
-      layers[selectedIndex].x = Math.max(-600, Math.min(600, Math.round(origX + (p.x - dragStartX))));
-      layers[selectedIndex].y = Math.max(-1000, Math.min(1000, Math.round(origY + (p.y - dragStartY))));
-      drawCover();
-    });
+    canvas.addEventListener('mousedown', e => { if (selectedIndex < 0 || !layers[selectedIndex]) return; isDragging = true; const p = getPos(e); dragStartX = p.x; dragStartY = p.y; origX = layers[selectedIndex].x; origY = layers[selectedIndex].y; });
+    window.addEventListener('mousemove', e => { if (!isDragging || selectedIndex < 0) return; const p = getPos(e); layers[selectedIndex].x = Math.max(-600, Math.min(600, Math.round(origX + (p.x - dragStartX)))); layers[selectedIndex].y = Math.max(-1000, Math.min(1000, Math.round(origY + (p.y - dragStartY)))); drawCover(); });
     window.addEventListener('mouseup', () => { if (isDragging) { isDragging = false; renderPhotoCards(); } });
-    canvas.addEventListener('touchstart', e => {
-      if (selectedIndex < 0 || !layers[selectedIndex]) return;
-      isDragging = true; const p = getPos(e); dragStartX = p.x; dragStartY = p.y;
-      origX = layers[selectedIndex].x; origY = layers[selectedIndex].y;
-    }, { passive: false });
-    window.addEventListener('touchmove', e => {
-      if (!isDragging || selectedIndex < 0) return; e.preventDefault();
-      const p = getPos(e);
-      layers[selectedIndex].x = Math.max(-600, Math.min(600, Math.round(origX + (p.x - dragStartX))));
-      layers[selectedIndex].y = Math.max(-1000, Math.min(1000, Math.round(origY + (p.y - dragStartY))));
-      drawCover();
-    }, { passive: false });
+    canvas.addEventListener('touchstart', e => { if (selectedIndex < 0 || !layers[selectedIndex]) return; isDragging = true; const p = getPos(e); dragStartX = p.x; dragStartY = p.y; origX = layers[selectedIndex].x; origY = layers[selectedIndex].y; }, { passive: false });
+    window.addEventListener('touchmove', e => { if (!isDragging || selectedIndex < 0) return; e.preventDefault(); const p = getPos(e); layers[selectedIndex].x = Math.max(-600, Math.min(600, Math.round(origX + (p.x - dragStartX)))); layers[selectedIndex].y = Math.max(-1000, Math.min(1000, Math.round(origY + (p.y - dragStartY)))); drawCover(); }, { passive: false });
     window.addEventListener('touchend', () => { if (isDragging) { isDragging = false; renderPhotoCards(); } });
 
     [
-      'epText','epShow','epPosX','epPosY',
-      'hook1','hook2','hookMain','hookSize','hookPosX','blockPosY',
+      'epText','epShow','epStyle','epPosX','epPosY',
+      'hook1','hook2','hookMain','hookBgStyle','hookSize','hookPosX','blockPosY',
       'hookCurve','hookRotate','hookSkew','hookSpace',
       'seriesTitle','seriesSize','showCrown','seriesPosX','seriesPosY',
       'seriesCurve','seriesRotate','seriesSkew','seriesSpace',
-      'sub1','sub2','gradColor','accentColor','epBgColor','cityGlow','gradOpacity'
+      'sub1','sub2','gradColor','accentColor','epBgColor','cityGlow','frameStyle','gradOpacity'
     ].forEach(id => document.getElementById(id).addEventListener('input', drawCover));
 
-    function drawFeatheredLayer(l) {
+    function drawFeatheredLayer(l, cw, ch) {
       if (l.hidden) return;
-      const cw = 1080, ch = 1920;
       const imgRatio = l.img.width / l.img.height;
       const canvasRatio = cw / ch;
       let drawW, drawH;
@@ -879,130 +873,143 @@
       if (l.flip) { tempCtx.translate(w, 0); tempCtx.scale(-1, 1); }
       tempCtx.drawImage(l.img, 0, 0, w, h);
       tempCtx.restore();
-
       if (l.feather > 0) {
-        const cx = w / 2, cy = h / 2, maxR = Math.min(cx, cy);
-        const innerR = Math.max(0, maxR * (1 - l.feather / 100));
-        tempCtx.save();
-        tempCtx.globalCompositeOperation = 'destination-in';
+        const cx = w / 2, cy = h / 2, maxR = Math.min(cx, cy), innerR = Math.max(0, maxR * (1 - l.feather / 100));
+        tempCtx.save(); tempCtx.globalCompositeOperation = 'destination-in';
         const g = tempCtx.createRadialGradient(cx, cy, innerR, cx, cy, maxR);
-        g.addColorStop(0, 'rgba(0,0,0,1)');
-        g.addColorStop(0.75, 'rgba(0,0,0,0.85)');
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        tempCtx.fillStyle = g;
-        tempCtx.fillRect(0, 0, w, h);
-        tempCtx.restore();
+        g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.75, 'rgba(0,0,0,0.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        tempCtx.fillStyle = g; tempCtx.fillRect(0, 0, w, h); tempCtx.restore();
       }
-      ctx.save();
-      ctx.globalAlpha = l.opacity;
-      ctx.globalCompositeOperation = l.blend;
-      ctx.translate(cw / 2 + l.x, ch / 2 + l.y);
-      ctx.rotate((l.rotate * Math.PI) / 180);
-      ctx.drawImage(tempCanvas, -w / 2, -h / 2);
+      ctx.save(); ctx.globalAlpha = l.opacity; ctx.globalCompositeOperation = l.blend;
+      ctx.translate(cw / 2 + l.x, ch / 2 + l.y); ctx.rotate((l.rotate * Math.PI) / 180);
+      ctx.drawImage(tempCanvas, -w / 2, -h / 2); ctx.restore();
+    }
+
+    function drawCitySilhouette(cw, ch, gradColor, accentColor) {
+      ctx.save(); ctx.globalAlpha = 0.28;
+      const count = 11, slot = cw / count;
+      for (let i = 0; i < count; i++) {
+        const w = slot * 0.86, x = i * slot + 8;
+        const h = ch * (0.10 + ((i * 37) % 10) * 0.014);
+        const y = ch - h;
+        const bg = ctx.createLinearGradient(0, y, 0, ch);
+        bg.addColorStop(0, accentColor); bg.addColorStop(1, gradColor);
+        ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+      }
       ctx.restore();
     }
 
-    function drawCitySilhouette(gradColor, accentColor) {
+    function drawBokeh(cw, ch, accentColor) {
       ctx.save();
-      ctx.globalAlpha = 0.28;
-      const buildings = [
-        [20,160,70],[100,240,85],[195,190,65],[270,310,95],[375,210,75],
-        [460,280,100],[570,180,70],[650,330,105],[765,220,80],[855,260,90],[955,190,105]
-      ];
-      buildings.forEach(([x, h, w]) => {
-        const y = 1920 - h - 180;
-        const bg = ctx.createLinearGradient(0, y, 0, 1920);
-        bg.addColorStop(0, accentColor);
-        bg.addColorStop(1, gradColor);
-        ctx.fillStyle = bg;
-        ctx.fillRect(x, y, w, h + 180);
-        ctx.fillStyle = 'rgba(255,255,255,0.45)';
-        for (let wy = y + 18; wy < 1850; wy += 28) {
-          for (let wx = x + 10; wx < x + w - 12; wx += 18) {
-            if ((wx + wy) % 3 !== 0) ctx.fillRect(wx, wy, 7, 12);
-          }
-        }
-      });
+      for (let i = 0; i < 8; i++) {
+        const x = (cw / 8) * i + 60, y = ch * (0.68 + (i % 3) * 0.1), r = Math.min(cw, ch) * 0.08;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, hexToRgba(accentColor, 0.16)); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
 
-    function drawCrown(cx, cy, color) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 18;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(-48, 18);
-      ctx.lineTo(-56, -16);
-      ctx.lineTo(-22, 2);
-      ctx.lineTo(0, -32);
-      ctx.lineTo(22, 2);
-      ctx.lineTo(56, -16);
-      ctx.lineTo(48, 18);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillRect(-44, 24, 88, 7);
+    function drawRays(cw, ch, accentColor) {
+      ctx.save(); ctx.translate(cw / 2, ch * 0.8); ctx.globalAlpha = 0.14;
+      const len = Math.max(cw, ch) * 0.6;
+      for (let i = 0; i < 16; i++) {
+        ctx.rotate((Math.PI * 2) / 16);
+        const g = ctx.createLinearGradient(0, 0, 0, -len);
+        g.addColorStop(0, accentColor); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-20, 0); ctx.lineTo(20, 0); ctx.lineTo(75, -len); ctx.lineTo(-75, -len); ctx.closePath(); ctx.fill();
+      }
       ctx.restore();
     }
 
-    // Fungsi Gambar Teks Fleksibel: Lurus, Melengkung, Melintang/Putar, Miring & Jarak Huruf
+    function drawFrame(cw, ch, frameStyle, accentColor) {
+      if (frameStyle === 'none') return;
+      ctx.save();
+      if (frameStyle === 'thin') { ctx.strokeStyle = hexToRgba(accentColor, 0.35); ctx.lineWidth = 4; ctx.strokeRect(18, 18, cw - 36, ch - 36); }
+      else if (frameStyle === 'double') { ctx.strokeStyle = hexToRgba(accentColor, 0.55); ctx.lineWidth = 4; ctx.strokeRect(20, 20, cw - 40, ch - 40); ctx.strokeStyle = hexToRgba(accentColor, 0.28); ctx.lineWidth = 2; ctx.strokeRect(36, 36, cw - 72, ch - 72); }
+      else if (frameStyle === 'thick') { ctx.strokeStyle = hexToRgba(accentColor, 0.75); ctx.lineWidth = 18; ctx.strokeRect(9, 9, cw - 18, ch - 18); }
+      else if (frameStyle === 'corners') {
+        ctx.strokeStyle = accentColor; ctx.lineWidth = 8; const m = 34, l = Math.min(cw, ch) * 0.08;
+        ctx.beginPath(); ctx.moveTo(m, m + l); ctx.lineTo(m, m); ctx.lineTo(m + l, m); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cw - m - l, m); ctx.lineTo(cw - m, m); ctx.lineTo(cw - m, m + l); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(m, ch - m - l); ctx.lineTo(m, ch - m); ctx.lineTo(m + l, ch - m); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cw - m - l, ch - m); ctx.lineTo(cw - m, ch - m); ctx.lineTo(cw - m, ch - m - l); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawTopIcon(type, cx, cy, color, sc) {
+      if (type === 'no') return;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); ctx.shadowColor = color; ctx.shadowBlur = 18; ctx.fillStyle = color;
+      if (type === 'crown') {
+        ctx.beginPath(); ctx.moveTo(-48, 18); ctx.lineTo(-56, -16); ctx.lineTo(-22, 2); ctx.lineTo(0, -32); ctx.lineTo(22, 2); ctx.lineTo(56, -16); ctx.lineTo(48, 18); ctx.closePath(); ctx.fill(); ctx.fillRect(-44, 24, 88, 7);
+      } else if (type === 'star') {
+        ctx.beginPath(); ctx.moveTo(0, -36); ctx.lineTo(10, -10); ctx.lineTo(36, 0); ctx.lineTo(10, 10); ctx.lineTo(0, 36); ctx.lineTo(-10, 10); ctx.lineTo(-36, 0); ctx.lineTo(-10, -10); ctx.closePath(); ctx.fill(); ctx.fillRect(-130, -2, 82, 4); ctx.fillRect(48, -2, 82, 4);
+      } else if (type === 'diamond') {
+        ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(26, 0); ctx.lineTo(0, 26); ctx.lineTo(-26, 0); ctx.closePath(); ctx.fill(); ctx.fillRect(-150, -2, 110, 4); ctx.fillRect(40, -2, 110, 4);
+      }
+      ctx.restore();
+    }
+
+    function drawBadge(epText, epFont, epStyle, epPosX, epPosY, epBgColor, accentColor, sc) {
+      ctx.save();
+      const fs = Math.round(44 * sc);
+      ctx.font = `italic 900 ${fs}px '${epFont}', sans-serif`;
+      const tw = ctx.measureText(epText).width;
+      const bw = tw + 74 * sc, bh = 78 * sc;
+      ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 16;
+      if (epStyle === 'skew') {
+        ctx.translate(epPosX, epPosY); ctx.transform(1, 0, -0.22, 1, 0, 0);
+        ctx.fillStyle = epBgColor; ctx.strokeStyle = accentColor; ctx.lineWidth = 5 * sc;
+        ctx.fillRect(0, 0, bw, bh); ctx.strokeRect(0, 0, bw, bh);
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(epText, bw / 2, bh / 2 + 2);
+      } else if (epStyle === 'pill') {
+        ctx.translate(epPosX, epPosY); ctx.fillStyle = epBgColor; ctx.strokeStyle = accentColor; ctx.lineWidth = 5 * sc;
+        ctx.beginPath(); ctx.roundRect(0, 0, bw, bh, bh / 2); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(epText, bw / 2, bh / 2 + 2);
+      } else if (epStyle === 'rect') {
+        ctx.translate(epPosX, epPosY); ctx.fillStyle = epBgColor; ctx.strokeStyle = accentColor; ctx.lineWidth = 5 * sc;
+        ctx.fillRect(0, 0, bw, bh); ctx.strokeRect(0, 0, bw, bh);
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(epText, bw / 2, bh / 2 + 2);
+      } else if (epStyle === 'ribbon') {
+        ctx.translate(0, epPosY); const rw = tw + 110 * sc;
+        ctx.fillStyle = epBgColor; ctx.strokeStyle = accentColor; ctx.lineWidth = 5 * sc;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(rw, 0); ctx.lineTo(rw - 28 * sc, bh / 2); ctx.lineTo(rw, bh); ctx.lineTo(0, bh); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(epText, 44 * sc, bh / 2 + 2);
+      }
+      ctx.restore();
+    }
+
     function drawStyledText(text, x, y, font, fill, stroke, strokeW, glowColor, opts = {}) {
       if (!text) return;
-      const curve = opts.curve || 0;      // -100 s/d 100
-      const rotateDeg = opts.rotate || 0; // -90 s/d 90
-      const skewDeg = opts.skew || 0;     // -40 s/d 40
-      const spacing = opts.spacing || 0;  // px
+      const curve = opts.curve || 0, rotateDeg = opts.rotate || 0, skewDeg = opts.skew || 0, spacing = opts.spacing || 0;
       const skewFactor = Math.tan((skewDeg * Math.PI) / 180);
-
-      ctx.save();
-      ctx.translate(x, y);
+      ctx.save(); ctx.translate(x, y);
       if (rotateDeg !== 0) ctx.rotate((rotateDeg * Math.PI) / 180);
-      ctx.font = font;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.lineWidth = strokeW;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = stroke;
-
-      const chars = Array.from(text);
-      const widths = chars.map(c => ctx.measureText(c).width);
+      ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = strokeW; ctx.lineJoin = 'round'; ctx.strokeStyle = stroke;
+      const chars = Array.from(text), widths = chars.map(c => ctx.measureText(c).width);
       const totalWidth = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
-
       if (curve === 0 && spacing === 0) {
         ctx.transform(1, 0, skewFactor, 1, 0, 0);
         if (glowColor) { ctx.shadowColor = glowColor; ctx.shadowBlur = 24; }
-        ctx.strokeText(text, 0, 0);
-        ctx.shadowBlur = 10;
-        ctx.fillStyle = fill;
-        ctx.fillText(text, 0, 0);
+        if (strokeW > 0) ctx.strokeText(text, 0, 0);
+        ctx.shadowBlur = 10; ctx.fillStyle = fill; ctx.fillText(text, 0, 0);
       } else {
         let curX = -totalWidth / 2;
-        const maxAngle = (curve / 100) * Math.PI * 0.72; // Sudut total lengkungan
+        const maxAngle = (curve / 100) * Math.PI * 0.72;
         const radius = curve !== 0 ? (totalWidth / Math.max(0.01, Math.abs(maxAngle))) : 0;
-
         chars.forEach((ch, i) => {
-          const cw = widths[i];
-          const centerX = curX + cw / 2;
+          const cw = widths[i], centerX = curX + cw / 2;
           ctx.save();
-          if (curve === 0) {
-            ctx.translate(centerX, 0);
-          } else {
-            const ratio = totalWidth > 0 ? (centerX / (totalWidth / 2)) : 0;
-            const angle = ratio * (maxAngle / 2);
-            const dir = curve > 0 ? 1 : -1;
-            const px = Math.sin(angle) * radius;
-            const py = dir * (radius - Math.cos(angle) * radius);
-            ctx.translate(px, py);
-            ctx.rotate(angle * dir);
+          if (curve === 0) ctx.translate(centerX, 0);
+          else {
+            const ratio = totalWidth > 0 ? (centerX / (totalWidth / 2)) : 0, angle = ratio * (maxAngle / 2), dir = curve > 0 ? 1 : -1;
+            ctx.translate(Math.sin(angle) * radius, dir * (radius - Math.cos(angle) * radius)); ctx.rotate(angle * dir);
           }
           if (skewFactor !== 0) ctx.transform(1, 0, skewFactor, 1, 0, 0);
           if (glowColor) { ctx.shadowColor = glowColor; ctx.shadowBlur = 24; }
-          ctx.strokeText(ch, 0, 0);
-          ctx.shadowBlur = 10;
-          ctx.fillStyle = fill;
-          ctx.fillText(ch, 0, 0);
-          ctx.restore();
+          if (strokeW > 0) ctx.strokeText(ch, 0, 0);
+          ctx.shadowBlur = 10; ctx.fillStyle = fill; ctx.fillText(ch, 0, 0); ctx.restore();
           curX += cw + spacing;
         });
       }
@@ -1010,193 +1017,152 @@
     }
 
     function drawCover() {
+      const cw = canvas.width, ch = canvas.height;
+      const sc = Math.min(cw, ch) / 1080; // Skala responsif untuk semua ukuran (YT, A4, F4, IG, Reels)
+
       const gradColor = document.getElementById('gradColor').value;
       const accentColor = document.getElementById('accentColor').value;
       const epBgColor = document.getElementById('epBgColor').value;
       const gradOpacity = parseFloat(document.getElementById('gradOpacity').value);
+      const cityGlowVal = document.getElementById('cityGlow').value;
+      const frameStyle = document.getElementById('frameStyle').value;
+      const epStyle = document.getElementById('epStyle').value;
+      const hookBgStyle = document.getElementById('hookBgStyle').value;
 
       const epFont = document.getElementById('epFont').value || 'Montserrat';
       const hookFont = document.getElementById('hookFont').value || 'Montserrat';
       const seriesFont = document.getElementById('seriesFont').value || 'Cinzel';
       const subFont = document.getElementById('subFont').value || 'Montserrat';
 
-      const epPosX = parseInt(document.getElementById('epPosX').value, 10);
-      const epPosY = parseInt(document.getElementById('epPosY').value, 10);
-      const hookSize = parseInt(document.getElementById('hookSize').value, 10);
-      const hookPosX = parseInt(document.getElementById('hookPosX').value, 10);
+      const epPosX = parseInt(document.getElementById('epPosX').value, 10) * (cw / 1080);
+      const epPosY = parseInt(document.getElementById('epPosY').value, 10) * (ch / 1920);
+      const hookSize = parseInt(document.getElementById('hookSize').value, 10) * sc;
+      const hookPosX = parseInt(document.getElementById('hookPosX').value, 10) * (cw / 1080);
       const blockPosY = parseInt(document.getElementById('blockPosY').value, 10);
       const hookCurve = parseInt(document.getElementById('hookCurve').value, 10);
       const hookRotate = parseInt(document.getElementById('hookRotate').value, 10);
       const hookSkew = parseInt(document.getElementById('hookSkew').value, 10);
       const hookSpace = parseInt(document.getElementById('hookSpace').value, 10);
 
-      const seriesSize = parseInt(document.getElementById('seriesSize').value, 10);
-      const seriesPosX = parseInt(document.getElementById('seriesPosX').value, 10);
-      const seriesPosY = parseInt(document.getElementById('seriesPosY').value, 10);
+      const seriesSize = parseInt(document.getElementById('seriesSize').value, 10) * sc;
+      const seriesPosX = parseInt(document.getElementById('seriesPosX').value, 10) * (cw / 1080);
+      const seriesPosYpct = parseInt(document.getElementById('seriesPosY').value, 10);
       const seriesCurve = parseInt(document.getElementById('seriesCurve').value, 10);
       const seriesRotate = parseInt(document.getElementById('seriesRotate').value, 10);
       const seriesSkew = parseInt(document.getElementById('seriesSkew').value, 10);
       const seriesSpace = parseInt(document.getElementById('seriesSpace').value, 10);
 
-      document.getElementById('valEpX').textContent = epPosX;
-      document.getElementById('valEpY').textContent = epPosY;
-      document.getElementById('valHookSize').textContent = hookSize;
-      document.getElementById('valHookX').textContent = hookPosX;
+      document.getElementById('valEpX').textContent = document.getElementById('epPosX').value;
+      document.getElementById('valEpY').textContent = document.getElementById('epPosY').value;
+      document.getElementById('valHookSize').textContent = document.getElementById('hookSize').value;
+      document.getElementById('valHookX').textContent = document.getElementById('hookPosX').value;
       document.getElementById('valPosY').textContent = blockPosY;
       document.getElementById('valHookCurve').textContent = hookCurve;
       document.getElementById('valHookRotate').textContent = hookRotate;
       document.getElementById('valHookSkew').textContent = hookSkew;
       document.getElementById('valHookSpace').textContent = hookSpace;
-      document.getElementById('valSeriesSize').textContent = seriesSize;
-      document.getElementById('valSeriesX').textContent = seriesPosX;
-      document.getElementById('valSeriesY').textContent = seriesPosY;
+      document.getElementById('valSeriesSize').textContent = document.getElementById('seriesSize').value;
+      document.getElementById('valSeriesX').textContent = document.getElementById('seriesPosX').value;
+      document.getElementById('valSeriesY').textContent = seriesPosYpct;
       document.getElementById('valSeriesCurve').textContent = seriesCurve;
       document.getElementById('valSeriesRotate').textContent = seriesRotate;
       document.getElementById('valSeriesSkew').textContent = seriesSkew;
       document.getElementById('valSeriesSpace').textContent = seriesSpace;
       document.getElementById('valGradOp').textContent = gradOpacity.toFixed(2);
 
-      const baseBg = ctx.createLinearGradient(0, 0, 0, 1920);
-      baseBg.addColorStop(0, '#1f2937');
-      baseBg.addColorStop(1, gradColor);
-      ctx.fillStyle = baseBg;
-      ctx.fillRect(0, 0, 1080, 1920);
+      const baseBg = ctx.createLinearGradient(0, 0, 0, ch);
+      baseBg.addColorStop(0, '#1f2937'); baseBg.addColorStop(1, gradColor);
+      ctx.fillStyle = baseBg; ctx.fillRect(0, 0, cw, ch);
 
       if (layers.length === 0) {
         ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.font = 'bold 36px Poppins, sans-serif';
+        ctx.font = `bold ${Math.round(34 * sc)}px Poppins, sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillText('Upload Foto di Panel Kiri', 540, 620);
+        ctx.fillText('Upload Foto di Tab Foto', cw / 2, ch * 0.36);
       } else {
-        layers.forEach(l => drawFeatheredLayer(l));
+        layers.forEach(l => drawFeatheredLayer(l, cw, ch));
       }
 
-      const grad = ctx.createLinearGradient(0, 1920 * 0.42, 0, 1920);
+      const grad = ctx.createLinearGradient(0, ch * 0.42, 0, ch);
       grad.addColorStop(0, hexToRgba(gradColor, 0));
       grad.addColorStop(0.45, hexToRgba(gradColor, gradOpacity * 0.72));
       grad.addColorStop(0.75, hexToRgba(gradColor, gradOpacity));
       grad.addColorStop(1, hexToRgba('#090414', Math.min(1, gradOpacity + 0.05)));
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 1920 * 0.40, 1080, 1920 * 0.60);
+      ctx.fillStyle = grad; ctx.fillRect(0, ch * 0.40, cw, ch * 0.60);
 
-      if (document.getElementById('cityGlow').value === 'yes') {
-        drawCitySilhouette(gradColor, accentColor);
-      }
+      if (cityGlowVal === 'city') drawCitySilhouette(cw, ch, gradColor, accentColor);
+      else if (cityGlowVal === 'bokeh') drawBokeh(cw, ch, accentColor);
+      else if (cityGlowVal === 'rays') drawRays(cw, ch, accentColor);
 
-      ctx.save();
-      ctx.strokeStyle = hexToRgba(accentColor, 0.35);
-      ctx.lineWidth = 4;
-      ctx.strokeRect(18, 18, 1044, 1884);
-      ctx.restore();
+      drawFrame(cw, ch, frameStyle, accentColor);
 
       if (document.getElementById('epShow').value === 'yes') {
         const epText = document.getElementById('epText').value.trim();
-        if (epText) {
-          ctx.save();
-          ctx.font = `italic 900 44px '${epFont}', sans-serif`;
-          const tw = ctx.measureText(epText).width;
-          const bw = tw + 74, bh = 78;
-          ctx.translate(epPosX, epPosY);
-          ctx.transform(1, 0, -0.22, 1, 0, 0);
-          ctx.fillStyle = epBgColor;
-          ctx.strokeStyle = accentColor;
-          ctx.lineWidth = 5;
-          ctx.shadowColor = 'rgba(0,0,0,0.75)';
-          ctx.shadowBlur = 16;
-          ctx.fillRect(0, 0, bw, bh);
-          ctx.strokeRect(0, 0, bw, bh);
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(epText, bw / 2, bh / 2 + 2);
-          ctx.restore();
-        }
+        if (epText) drawBadge(epText, epFont, epStyle, epPosX, epPosY, epBgColor, accentColor, sc);
       }
 
-      const hookX = 540 + hookPosX;
-      const baseY = (blockPosY / 100) * 1920;
+      const hookX = cw / 2 + hookPosX;
+      const baseY = (blockPosY / 100) * ch;
       const hook1 = document.getElementById('hook1').value;
       const hook2 = document.getElementById('hook2').value;
       const hookMain = document.getElementById('hookMain').value;
-      const hookOpts = { curve: hookCurve, rotate: hookRotate, skew: hookSkew, spacing: hookSpace };
+      const hookOpts = { curve: hookCurve, rotate: 0, skew: hookSkew, spacing: hookSpace };
 
       ctx.save();
-      if (hookRotate !== 0) {
-        ctx.translate(hookX, baseY);
-        ctx.rotate((hookRotate * Math.PI) / 180);
-        ctx.translate(-hookX, -baseY);
-      }
-      if (hook1) drawStyledText(hook1, hookX, baseY - hookSize * 2.15, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)', { ...hookOpts, rotate: 0 });
-      if (hook2) drawStyledText(hook2, hookX, baseY - hookSize * 1.25, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)', { ...hookOpts, rotate: 0 });
+      if (hookRotate !== 0) { ctx.translate(hookX, baseY); ctx.rotate((hookRotate * Math.PI) / 180); ctx.translate(-hookX, -baseY); }
+      if (hook1) drawStyledText(hook1, hookX, baseY - hookSize * 2.0, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#fff', '#090414', 12 * sc, 'rgba(0,0,0,0.85)', hookOpts);
+      if (hook2) drawStyledText(hook2, hookX, baseY - hookSize * 1.15, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#fff', '#090414', 12 * sc, 'rgba(0,0,0,0.85)', hookOpts);
       if (hookMain) {
-        const hg = ctx.createLinearGradient(0, baseY - hookSize, 0, baseY + hookSize * 0.6);
-        hg.addColorStop(0, '#fef08a');
-        hg.addColorStop(0.5, accentColor);
-        hg.addColorStop(1, '#ea580c');
-        drawStyledText(hookMain, hookX, baseY, `900 ${Math.round(hookSize * 1.32)}px '${hookFont}', sans-serif`, hg, '#2e0808', 18, hexToRgba('#f59e0b', 0.85), { ...hookOpts, rotate: 0 });
+        const mainFontSize = Math.round(hookSize * 1.28);
+        if (hookBgStyle === 'box' || hookBgStyle === 'bar') {
+          ctx.save(); ctx.font = `900 ${mainFontSize}px '${hookFont}', sans-serif`;
+          const tw = ctx.measureText(hookMain).width, bw = hookBgStyle === 'bar' ? cw : (tw + 80 * sc), bh = mainFontSize + 34 * sc;
+          ctx.fillStyle = accentColor; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 18;
+          ctx.fillRect(hookBgStyle === 'bar' ? 0 : (hookX - bw / 2), baseY - bh / 2, bw, bh); ctx.restore();
+          drawStyledText(hookMain, hookX, baseY, `900 ${mainFontSize}px '${hookFont}', sans-serif`, '#111827', '#111827', 0, null, hookOpts);
+        } else {
+          const hg = ctx.createLinearGradient(0, baseY - hookSize, 0, baseY + hookSize * 0.6);
+          hg.addColorStop(0, '#fef08a'); hg.addColorStop(0.5, accentColor); hg.addColorStop(1, '#ea580c');
+          drawStyledText(hookMain, hookX, baseY, `900 ${mainFontSize}px '${hookFont}', sans-serif`, hg, '#2e0808', 18 * sc, hexToRgba('#f59e0b', 0.85), hookOpts);
+        }
       }
       ctx.restore();
 
-      const sX = 540 + seriesPosX;
-      const sY = seriesPosY;
-      if (document.getElementById('showCrown').value === 'yes') {
-        drawCrown(sX, sY - seriesSize - 16, accentColor);
-      }
+      const sX = cw / 2 + seriesPosX;
+      const sY = (seriesPosYpct / 100) * ch;
+      drawTopIcon(document.getElementById('showCrown').value, sX, sY - seriesSize * 1.15, accentColor, sc);
 
       const seriesTitle = document.getElementById('seriesTitle').value;
       if (seriesTitle) {
         const sg = ctx.createLinearGradient(0, sY - seriesSize / 2, 0, sY + seriesSize / 2);
-        sg.addColorStop(0, '#fffbeb');
-        sg.addColorStop(0.5, accentColor);
-        sg.addColorStop(1, '#b45309');
-        drawStyledText(
-          seriesTitle, sX, sY,
-          `900 ${seriesSize}px '${seriesFont}', serif`,
-          sg, '#1a0a2e', 10, 'rgba(0,0,0,0.95)',
-          { curve: seriesCurve, rotate: seriesRotate, skew: seriesSkew, spacing: seriesSpace }
-        );
+        sg.addColorStop(0, '#fffbeb'); sg.addColorStop(0.5, accentColor); sg.addColorStop(1, '#b45309');
+        drawStyledText(seriesTitle, sX, sY, `900 ${Math.round(seriesSize)}px '${seriesFont}', serif`, sg, '#1a0a2e', 10 * sc, 'rgba(0,0,0,0.95)', { curve: seriesCurve, rotate: seriesRotate, skew: seriesSkew, spacing: seriesSpace });
       }
 
       ctx.save();
-      const lg = ctx.createLinearGradient(sX - 400, 0, sX + 400, 0);
-      lg.addColorStop(0, 'rgba(255,255,255,0)');
-      lg.addColorStop(0.5, accentColor);
-      lg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.strokeStyle = lg;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(sX - 400, sY + seriesSize * 0.68);
-      ctx.lineTo(sX + 400, sY + seriesSize * 0.68);
-      ctx.stroke();
+      const lineHalf = Math.min(cw * 0.37, 400 * sc);
+      const lg = ctx.createLinearGradient(sX - lineHalf, 0, sX + lineHalf, 0);
+      lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, accentColor); lg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = lg; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sX - lineHalf, sY + seriesSize * 0.68); ctx.lineTo(sX + lineHalf, sY + seriesSize * 0.68); ctx.stroke();
       ctx.restore();
 
-      const sub1 = document.getElementById('sub1').value;
-      const sub2 = document.getElementById('sub2').value;
+      const sub1 = document.getElementById('sub1').value, sub2 = document.getElementById('sub2').value;
       if (sub1) {
-        ctx.save();
-        ctx.font = `italic 700 28px '${subFont}', sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#f8fafc';
-        ctx.shadowColor = '#000'; ctx.shadowBlur = 10;
-        ctx.fillText(sub1, sX, sY + seriesSize * 1.18);
-        ctx.restore();
+        ctx.save(); ctx.font = `italic 700 ${Math.round(28 * sc)}px '${subFont}', sans-serif`; ctx.textAlign = 'center';
+        ctx.fillStyle = '#f8fafc'; ctx.shadowColor = '#000'; ctx.shadowBlur = 10; ctx.fillText(sub1, sX, sY + seriesSize * 1.18); ctx.restore();
       }
       if (sub2) {
-        ctx.save();
-        ctx.font = `italic 800 31px '${subFont}', sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = accentColor;
-        ctx.shadowColor = '#000'; ctx.shadowBlur = 12;
-        ctx.fillText(sub2, sX, sY + seriesSize * 1.72);
-        ctx.restore();
+        ctx.save(); ctx.font = `italic 800 ${Math.round(31 * sc)}px '${subFont}', sans-serif`; ctx.textAlign = 'center';
+        ctx.fillStyle = accentColor; ctx.shadowColor = '#000'; ctx.shadowBlur = 12; ctx.fillText(sub2, sX, sY + seriesSize * 1.72); ctx.restore();
       }
     }
 
     function downloadCover() {
       const link = document.createElement('a');
+      const sz = document.getElementById('canvasSizeSelect').value;
       const safe = (document.getElementById('seriesTitle').value || 'cover-drama').replace(/[^a-z0-9]/gi, '_').toLowerCase();
-      link.download = `${safe}_${Date.now()}.png`;
+      link.download = `${safe}_${sz}_${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png', 1.0);
       link.click();
     }
