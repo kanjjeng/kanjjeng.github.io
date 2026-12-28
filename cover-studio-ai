@@ -18,7 +18,7 @@ label{display:grid;gap:5px;color:#c9cadd;font-size:12px;font-weight:650}input,se
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">N</div><div><h1>COVER STUDIO AI</h1><small>Hybrid drama cover creator · Reels 9:16</small></div></div><div class="row" style="flex:0 0 auto"><button id="saveProject">Simpan proyek</button><button id="loadProject">Buka proyek</button></div></header>
+<header><div class="brand"><div class="logo">C</div><div><h1>COVER STUDIO AI</h1><small>Hybrid drama cover creator · Reels 9:16</small></div></div><div class="row" style="flex:0 0 auto"><button id="saveProject">Simpan proyek</button><button id="loadProject">Buka proyek</button></div></header>
 <main class="layout">
 <section class="panel">
 <h2>01 · Cerita & referensi</h2><div class="inside">
