@@ -3,237 +3,317 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pembuat Cover Drama Reels (Pengaturan Per Foto) - kanjjeng.github.io</title>
+  <title>CoverDrama Studio Pro - kanjjeng.github.io</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Montserrat:ital,wght@0,700;0,800;1,800;1,900&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #0f172a; color: #f1f5f9; min-height: 100vh; padding: 16px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+    body { background: #0d1117; color: #e6edf3; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    @media (max-width: 900px) { body { height: auto; overflow: auto; } }
 
+    /* HEADER ALA CANVA */
     .topbar {
-      max-width: 1240px; margin: 0 auto 16px auto;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      background: #1e293b; padding: 12px 18px; border-radius: 14px; border: 1px solid #334155;
+      height: 58px; background: linear-gradient(90deg, #111827 0%, #1e1b4b 50%, #311042 100%);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 18px; flex-shrink: 0;
     }
-    .topbar h1 { font-size: 1.15rem; color: #fbbf24; }
-    .topbar a {
-      background: #334155; color: #f8fafc; text-decoration: none; font-size: 0.85rem;
-      font-weight: 600; padding: 8px 14px; border-radius: 8px;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem; font-weight: 900;
     }
-    .topbar a:hover { background: #475569; }
+    .brand h1 { font-size: 1rem; font-weight: 700; color: #fff; }
+    .brand span { font-size: 0.7rem; background: #f59e0b; color: #000; padding: 2px 7px; border-radius: 99px; font-weight: 800; }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .btn-top {
+      background: rgba(255,255,255,0.1); color: #fff; text-decoration: none; border: 1px solid rgba(255,255,255,0.15);
+      padding: 7px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .btn-top:hover { background: rgba(255,255,255,0.2); }
+    .btn-export {
+      background: linear-gradient(135deg, #10b981, #059669); border: none; color: #fff;
+      padding: 8px 18px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16,185,129,0.35); transition: 0.2s;
+    }
+    .btn-export:hover { filter: brightness(1.1); transform: translateY(-1px); }
 
-    .workspace {
-      max-width: 1240px; margin: 0 auto;
-      display: grid; grid-template-columns: 440px 1fr; gap: 20px; align-items: start;
-    }
-    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+    /* LAYOUT UTAMA */
+    .studio { flex: 1; display: flex; overflow: hidden; }
+    @media (max-width: 900px) { .studio { flex-direction: column; overflow: visible; } }
 
-    .panel {
-      background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px;
-      display: flex; flex-direction: column; gap: 14px;
-      max-height: calc(100vh - 96px); overflow-y: auto;
+    /* RAIL MENU KIRI */
+    .rail {
+      width: 72px; background: #111827; border-right: 1px solid #1f2937;
+      display: flex; flex-direction: column; align-items: center; padding: 12px 0; gap: 8px; flex-shrink: 0;
     }
-    @media (max-width: 960px) { .panel { max-height: none; } }
+    @media (max-width: 900px) { .rail { width: 100%; flex-direction: row; justify-content: center; padding: 8px; border-right: none; border-bottom: 1px solid #1f2937; } }
+    .rail-btn {
+      width: 58px; padding: 9px 4px; border-radius: 10px; background: transparent; border: none;
+      color: #9ca3af; font-size: 0.65rem; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; transition: 0.2s;
+    }
+    .rail-btn .ico { font-size: 1.25rem; }
+    .rail-btn.active, .rail-btn:hover { background: #1f2937; color: #fbbf24; }
 
-    .section-title {
-      font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
-      color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 6px; margin-top: 4px;
+    /* DRAWER PENGATURAN */
+    .drawer {
+      width: 390px; background: #161b22; border-right: 1px solid #21262d;
+      overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-shrink: 0;
     }
+    @media (max-width: 900px) { .drawer { width: 100%; max-height: 55vh; border-right: none; border-bottom: 1px solid #21262d; } }
+    .tab-pane { display: none; flex-direction: column; gap: 13px; }
+    .tab-pane.active { display: flex; }
 
-    label { display: block; font-size: 0.74rem; color: #cbd5e1; margin-bottom: 3px; font-weight: 600; }
-    input[type="text"], select {
-      width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569;
-      border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; outline: none;
+    .sec-label {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+      color: #a78bfa; border-bottom: 1px solid #30363d; padding-bottom: 5px;
     }
-    input[type="text"]:focus, select:focus { border-color: #fbbf24; }
+    label { display: block; font-size: 0.73rem; color: #c9d1d9; margin-bottom: 4px; font-weight: 500; }
+    input[type="text"], select, textarea {
+      width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d;
+      border-radius: 8px; padding: 8px 10px; font-size: 0.84rem; outline: none; transition: 0.2s;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus { border-color: #f59e0b; }
     input[type="file"] {
-      width: 100%; background: #0f172a; color: #cbd5e1; border: 1px dashed #64748b;
-      border-radius: 8px; padding: 10px; font-size: 0.82rem; cursor: pointer;
+      width: 100%; background: #0d1117; color: #9ca3af; border: 1.5px dashed #4b5563;
+      border-radius: 10px; padding: 12px; font-size: 0.8rem; cursor: pointer;
     }
-    input[type="range"] { width: 100%; accent-color: #fbbf24; cursor: pointer; }
-    input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 6px; cursor: pointer; background: transparent; }
+    input[type="range"] { width: 100%; accent-color: #f59e0b; cursor: pointer; }
+    input[type="color"] { width: 100%; height: 34px; border: 1px solid #30363d; border-radius: 6px; cursor: pointer; background: #0d1117; padding: 2px; }
 
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
-    .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .preset-btn {
-      background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px;
-      padding: 8px; font-size: 0.76rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset-card {
+      background: #0d1117; border: 1px solid #30363d; border-radius: 10px; padding: 10px;
+      color: #f3f4f6; font-size: 0.76rem; font-weight: 600; cursor: pointer; text-align: left;
+      transition: 0.2s;
     }
-    .preset-btn:hover, .preset-btn.active { background: #b45309; border-color: #fbbf24; color: #fff; }
+    .preset-card:hover, .preset-card.active { border-color: #f59e0b; background: #1e1b4b; }
+    .preset-card small { display: block; font-size: 0.65rem; color: #9ca3af; font-weight: 400; margin-top: 2px; }
 
-    /* Kartu Pengaturan Terpisah Per Foto */
-    .photo-cards { display: flex; flex-direction: column; gap: 10px; }
-    .photo-card {
-      background: #0f172a; border: 1px solid #334155; border-radius: 12px; overflow: hidden;
-      transition: border-color 0.2s;
-    }
-    .photo-card.active { border-color: #fbbf24; box-shadow: 0 0 0 1px rgba(251,191,36,0.3); }
-    .photo-card-head {
+    /* KARTU FOTO PER ITEM */
+    .photo-cards { display: flex; flex-direction: column; gap: 9px; }
+    .photo-card { background: #0d1117; border: 1px solid #30363d; border-radius: 10px; overflow: hidden; }
+    .photo-card.active { border-color: #f59e0b; box-shadow: 0 0 0 1px rgba(245,158,11,0.3); }
+    .photo-head {
       display: flex; align-items: center; gap: 8px; padding: 8px 10px;
-      background: #162033; cursor: pointer; user-select: none;
+      background: #1c2128; cursor: pointer; user-select: none;
     }
-    .photo-thumb { width: 38px; height: 38px; border-radius: 6px; object-fit: cover; background: #334155; flex-shrink: 0; }
+    .photo-thumb { width: 38px; height: 38px; border-radius: 6px; object-fit: cover; background: #30363d; flex-shrink: 0; }
     .photo-meta { flex: 1; min-width: 0; }
-    .photo-title { font-size: 0.8rem; font-weight: 700; color: #fbbf24; }
-    .photo-name { font-size: 0.7rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .head-actions { display: flex; gap: 3px; }
-    .head-actions button {
-      background: #334155; color: #fff; border: none; border-radius: 5px;
-      padding: 4px 6px; font-size: 0.7rem; cursor: pointer;
+    .photo-title { font-size: 0.78rem; font-weight: 700; color: #fbbf24; }
+    .photo-name { font-size: 0.68rem; color: #8b949e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .head-btns { display: flex; gap: 3px; }
+    .head-btns button {
+      background: #30363d; color: #fff; border: none; border-radius: 5px;
+      padding: 4px 6px; font-size: 0.68rem; cursor: pointer;
     }
-    .head-actions button:hover { background: #475569; }
-    .head-actions button.del { background: #dc2626; }
-    .head-actions button.del:hover { background: #b91c1c; }
+    .head-btns button.del { background: #dc2626; }
+    .photo-body { padding: 11px; display: flex; flex-direction: column; gap: 9px; border-top: 1px solid #21262d; }
+    .photo-body.collapsed { display: none; }
 
-    .photo-card-body {
-      padding: 12px; display: flex; flex-direction: column; gap: 9px;
-      border-top: 1px solid #1e293b;
-    }
-    .photo-card-body.collapsed { display: none; }
-
-    .mini-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mini-btns { display: flex; gap: 5px; flex-wrap: wrap; }
     .btn-mini {
-      flex: 1; min-width: 80px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569;
-      border-radius: 7px; padding: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+      flex: 1; min-width: 70px; background: #1c2128; color: #e6edf3; border: 1px solid #30363d;
+      border-radius: 6px; padding: 6px; font-size: 0.7rem; font-weight: 600; cursor: pointer;
     }
-    .btn-mini:hover { background: #334155; }
-    .btn-mini.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn-mini.active { background: #7c3aed; border-color: #a78bfa; }
 
-    .btn {
-      width: 100%; padding: 11px; border: none; border-radius: 10px; font-size: 0.9rem;
-      font-weight: 700; cursor: pointer; transition: 0.2s;
+    .btn-full {
+      width: 100%; padding: 9px; border: none; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; color: #fff; background: #374151;
     }
-    .btn-auto { background: #0ea5e9; color: #fff; }
-    .btn-auto:hover { background: #0284c7; }
-    .btn-dl { background: #059669; color: #fff; }
-    .btn-dl:hover { background: #047857; }
-    .btn-clear { background: #475569; color: #f8fafc; font-size: 0.76rem; padding: 8px; }
+    .btn-full:hover { background: #4b5563; }
 
-    .preview-box {
-      background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 20px;
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
-      position: sticky; top: 16px;
+    /* KANVAS TENGAH ALA CANVA */
+    .stage {
+      flex: 1; background: #0a0d12;
+      background-image: radial-gradient(#1f2937 1px, transparent 1px);
+      background-size: 20px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; gap: 12px; overflow: auto;
     }
-    .canvas-wrap {
-      width: 100%; max-width: 405px; aspect-ratio: 9 / 16;
-      border-radius: 12px; overflow: hidden; box-shadow: 0 12px 35px rgba(0,0,0,0.55);
+    .canvas-frame {
+      height: calc(100vh - 135px); max-height: 760px; aspect-ratio: 9 / 16;
+      border-radius: 12px; overflow: hidden;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.1);
       background: #000; touch-action: none;
     }
+    @media (max-width: 900px) { .canvas-frame { height: auto; width: 100%; max-width: 390px; } }
     canvas { width: 100%; height: 100%; display: block; cursor: grab; }
     canvas:active { cursor: grabbing; }
-    .hint { font-size: 0.8rem; color: #94a3b8; text-align: center; line-height: 1.45; }
+    .stage-hint { font-size: 0.75rem; color: #8b949e; text-align: center; }
   </style>
 </head>
 <body>
 
+  <!-- TOPBAR -->
   <div class="topbar">
-    <h1>🎬 Pembuat Cover Drama Reels (Pengaturan Per Foto)</h1>
-    <a href="index.html">← Kembali ke Portal</a>
+    <div class="brand">
+      <div class="brand-logo">C</div>
+      <h1>CoverDrama Studio <span>PRO</span></h1>
+    </div>
+    <div class="top-actions">
+      <a href="index.html" class="btn-top">← Portal</a>
+      <button class="btn-export" onclick="downloadCover()">⬇️ Unduh PNG HD</button>
+    </div>
   </div>
 
-  <div class="workspace">
-    <!-- PANEL KONTROL -->
-    <div class="panel">
-      <div class="section-title">1. Upload Banyak Foto (Tanpa Batas)</div>
-      <div>
-        <label>Pilih 1 atau banyak foto sekaligus (bisa tambah terus)</label>
-        <input type="file" id="photoInput" accept="image/*" multiple>
-      </div>
-
-      <div class="presets">
-        <button class="preset-btn" onclick="autoLayout(1)">1️⃣ Penuh (1 Foto)</button>
-        <button class="preset-btn" onclick="autoLayout(2)">2️⃣ Kiri–Kanan (2)</button>
-        <button class="preset-btn" onclick="autoLayout(3)">3️⃣ Atas–Bawah (3)</button>
-        <button class="preset-btn" onclick="autoLayout(4)">4️⃣ Poster Drama (4+)</button>
-      </div>
-
-      <div class="photo-cards" id="photoCards">
-        <div style="font-size:0.78rem; color:#64748b; text-align:center; padding:10px; background:#0f172a; border-radius:10px; border:1px dashed #334155;">
-          Belum ada foto. Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b>
-        </div>
-      </div>
-
-      <button class="btn btn-clear" id="btnClearAll" style="display:none;" onclick="clearAllPhotos()">🗑️ Hapus Semua Foto</button>
-
-      <div class="section-title">2. Gaya Teks &amp; Warna (Seperti Contoh)</div>
-      <div class="presets">
-        <button class="preset-btn active" onclick="applyPreset('gold', this)">👑 Emas Elegan</button>
-        <button class="preset-btn" onclick="applyPreset('warm', this)">🍞 Hangat Script</button>
-        <button class="preset-btn" onclick="applyPreset('dark', this)">🖤 Pewaris Gelap</button>
-        <button class="preset-btn" onclick="applyPreset('maroon', this)">🍷 Ibu Mertua</button>
-      </div>
-      <button class="btn btn-auto" onclick="randomizeStyle()">✨ Acak Gaya Otomatis</button>
-
-      <div class="section-title">3. Edit Teks Manual</div>
-      <div>
-        <label>Tagline Atas (Opsional, kecil di atas)</label>
-        <input type="text" id="topTag" placeholder="Contoh: Kebaikan selalu menemukan jalannya..." value="">
-      </div>
-      <div>
-        <label>Judul Baris 1 (Pendek)</label>
-        <input type="text" id="line1" value="Istri yang">
-      </div>
-      <div>
-        <label>Judul Utama (Besar)</label>
-        <input type="text" id="line2" value="Dibuang">
-      </div>
-      <div class="row2">
-        <div>
-          <label>Label Episode (Opsional)</label>
-          <input type="text" id="episode" value="Episode 1">
-        </div>
-        <div>
-          <label>Ukuran Judul (<span id="valSize">145</span>)</label>
-          <input type="range" id="fontSize" min="70" max="200" step="2" value="145">
-        </div>
-      </div>
-
-      <div class="section-title">4. Font, Warna &amp; Gradasi</div>
-      <div class="row2">
-        <div>
-          <label>Font Judul Utama</label>
-          <select id="mainFont">
-            <option value="'Playfair Display', serif">Playfair (Elegan)</option>
-            <option value="'Great Vibes', cursive">Great Vibes (Sambung)</option>
-            <option value="'Cinzel', serif">Cinzel (Tegas/CEO)</option>
-            <option value="'Poppins', sans-serif">Poppins (Modern)</option>
-          </select>
-        </div>
-        <div>
-          <label>Posisi Teks (<span id="valPos">80</span>%)</label>
-          <input type="range" id="textPosY" min="55" max="90" step="1" value="80">
-        </div>
-      </div>
-      <div class="row2">
-        <div>
-          <label>Warna Judul</label>
-          <input type="color" id="titleColor" value="#facc15">
-        </div>
-        <div>
-          <label>Warna Gradasi Bawah</label>
-          <input type="color" id="gradColor" value="#2b0909">
-        </div>
-      </div>
-      <div>
-        <label>Kepekatan Gradasi Bawah (<span id="valGrad">0.88</span>)</label>
-        <input type="range" id="gradOpacity" min="0.2" max="1" step="0.05" value="0.88">
-      </div>
-
-      <button class="btn btn-dl" onclick="downloadCover()">⬇️ Unduh PNG HD (1080×1920)</button>
+  <div class="studio">
+    <!-- RAIL MENU KIRI -->
+    <div class="rail">
+      <button class="rail-btn active" onclick="switchTab('tab-foto', this)"><span class="ico">🖼️</span>Foto</button>
+      <button class="rail-btn" onclick="switchTab('tab-teks', this)"><span class="ico">✍️</span>Teks</button>
+      <button class="rail-btn" onclick="switchTab('tab-gaya', this)"><span class="ico">🎨</span>Tema</button>
     </div>
 
-    <!-- PREVIEW -->
-    <div class="preview-box">
-      <div class="canvas-wrap">
+    <!-- PANEL PENGATURAN -->
+    <div class="drawer">
+
+      <!-- TAB 1: FOTO & LAYER -->
+      <div class="tab-pane active" id="tab-foto">
+        <div class="sec-label">Upload Banyak Foto (Tanpa Batas)</div>
+        <input type="file" id="photoInput" accept="image/*" multiple>
+
+        <div class="preset-grid">
+          <button class="preset-card" onclick="autoLayout(1)">1️⃣ Penuh<small>1 Foto Utama</small></button>
+          <button class="preset-card" onclick="autoLayout(2)">2️⃣ Kiri–Kanan<small>2 Karakter</small></button>
+          <button class="preset-card" onclick="autoLayout(3)">3️⃣ Segitiga Drama<small>2 Belakang + 1 Depan</small></button>
+          <button class="preset-card" onclick="autoLayout(4)">4️⃣ Poster CEO<small>3+ Belakang + 1 Depan</small></button>
+        </div>
+
+        <div class="sec-label">Pengaturan Masing-Masing Foto</div>
+        <div class="photo-cards" id="photoCards">
+          <div style="font-size:0.76rem; color:#8b949e; text-align:center; padding:12px; background:#0d1117; border-radius:10px; border:1px dashed #30363d;">
+            Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b>
+          </div>
+        </div>
+
+        <button class="btn-full" id="btnClearAll" style="display:none; background:#7f1d1d;" onclick="clearAllPhotos()">🗑️ Hapus Semua Foto</button>
+      </div>
+
+      <!-- TAB 2: TEKS & EPISODE -->
+      <div class="tab-pane" id="tab-teks">
+        <div class="sec-label">Badge Episode (Pojok Kiri Atas)</div>
+        <div class="row2">
+          <div>
+            <label>Teks Episode</label>
+            <input type="text" id="epText" value="EPISODE 11">
+          </div>
+          <div>
+            <label>Tampilkan Badge</label>
+            <select id="epShow">
+              <option value="yes">Ya, Tampilkan</option>
+              <option value="no">Sembunyikan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sec-label">Teks Hook / Konflik (Tengah)</div>
+        <div>
+          <label>Baris Putih 1 (Contoh: DEMI ANAKNYA,)</label>
+          <input type="text" id="hook1" value="DEMI ANAKNYA,">
+        </div>
+        <div>
+          <label>Baris Putih 2 (Contoh: DIA IKUT)</label>
+          <input type="text" id="hook2" value="DIA IKUT">
+        </div>
+        <div>
+          <label>Baris Klimaks Menyala (Contoh: MENGHINAKU!)</label>
+          <input type="text" id="hookMain" value="MENGHINAKU!">
+        </div>
+        <div class="row2">
+          <div>
+            <label>Ukuran Hook (<span id="valHookSize">72</span>)</label>
+            <input type="range" id="hookSize" min="40" max="110" step="2" value="72">
+          </div>
+          <div>
+            <label>Posisi Teks (<span id="valPosY">68</span>%)</label>
+            <input type="range" id="blockPosY" min="45" max="80" step="1" value="68">
+          </div>
+        </div>
+
+        <div class="sec-label">Judul Series &amp; Mahkota Emas (Bawah)</div>
+        <div>
+          <label>Nama Series / Judul Utama</label>
+          <input type="text" id="seriesTitle" value="ARGA MAHARDIKA">
+        </div>
+        <div class="row2">
+          <div>
+            <label>Ukuran Judul (<span id="valSeriesSize">66</span>)</label>
+            <input type="range" id="seriesSize" min="36" max="100" step="2" value="66">
+          </div>
+          <div>
+            <label>Tampilkan Mahkota</label>
+            <select id="showCrown">
+              <option value="yes">Ya, Mahkota Emas</option>
+              <option value="no">Tanpa Mahkota</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Sinopsis Singkat (Baris 1 Putih)</label>
+          <input type="text" id="sub1" value="DIKHIANATI ISTRI DAN DIUSIR KARENA MISKIN,">
+        </div>
+        <div>
+          <label>Sinopsis Klimaks (Baris 2 Emas)</label>
+          <input type="text" id="sub2" value="TERNYATA PEWARIS TUNGGAL BISNIS MILIARDER!">
+        </div>
+      </div>
+
+      <!-- TAB 3: TEMA & WARNA -->
+      <div class="tab-pane" id="tab-gaya">
+        <div class="sec-label">Template Tema Premium</div>
+        <div class="preset-grid">
+          <button class="preset-card active" onclick="applyTheme('royal', this)">👑 Royal Ungu–Emas<small>Gaya Arga Mahardika</small></button>
+          <button class="preset-card" onclick="applyTheme('crimson', this)">🍷 Crimson Merah–Emas<small>Gaya Balas Dendam</small></button>
+          <button class="preset-card" onclick="applyTheme('noir', this)">🖤 CEO Gelap–Emas<small>Gaya Pewaris Misterius</small></button>
+          <button class="preset-card" onclick="applyTheme('sapphire', this)">💎 Biru Mewah<small>Gaya Drakor / Hotel</small></button>
+        </div>
+
+        <div class="sec-label">Kustomisasi Warna &amp; Efek</div>
+        <div class="row2">
+          <div>
+            <label>Warna Gradasi Bawah</label>
+            <input type="color" id="gradColor" value="#3b0764">
+          </div>
+          <div>
+            <label>Warna Aksen Utama</label>
+            <input type="color" id="accentColor" value="#facc15">
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label>Warna Badge Episode</label>
+            <input type="color" id="epBgColor" value="#7e22ce">
+          </div>
+          <div>
+            <label>Efek Kilau Kota Bawah</label>
+            <select id="cityGlow">
+              <option value="yes">Ya, Siluet Kota</option>
+              <option value="no">Gradasi Polos</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Kepekatan Gradasi Bawah (<span id="valGradOp">0.94</span>)</label>
+          <input type="range" id="gradOpacity" min="0.4" max="1" step="0.02" value="0.94">
+        </div>
+      </div>
+
+    </div>
+
+    <!-- KANVAS PREVIEW TENGAH -->
+    <div class="stage">
+      <div class="canvas-frame">
         <canvas id="coverCanvas" width="1080" height="1920"></canvas>
       </div>
-      <div class="hint">
-        Setiap foto punya kotak <b>Pengaturan Foto 1, 2, 3, dst.</b> sendiri.<br>
-        Klik kotak foto untuk memilih lalu <b>seret langsung di preview</b> untuk memindah posisinya.<br>
-        Resolusi hasil: <b>1080 × 1920 px (9:16)</b>.
+      <div class="stage-hint">
+        Seret langsung foto aktif di atas kanvas untuk menggeser posisi • Resolusi ekspor: <b>1080 × 1920 px (9:16 HD)</b>
       </div>
     </div>
   </div>
@@ -249,14 +329,30 @@
     let isDragging = false;
     let dragStartX = 0, dragStartY = 0, origX = 0, origY = 0;
 
-    const presets = {
-      gold: { mainFont: "'Playfair Display', serif", titleColor: "#facc15", gradColor: "#2b0909", gradOpacity: 0.88, fontSize: 145, textPosY: 80, badgeBg: "#fef3c7", badgeText: "#451a03" },
-      warm: { mainFont: "'Great Vibes', cursive", titleColor: "#fde047", gradColor: "#3b1d06", gradOpacity: 0.82, fontSize: 155, textPosY: 81, badgeBg: "#fff7ed", badgeText: "#431407" },
-      dark: { mainFont: "'Cinzel', serif", titleColor: "#fef08a", gradColor: "#09090b", gradOpacity: 0.92, fontSize: 120, textPosY: 80, badgeBg: "#f8fafc", badgeText: "#0f172a" },
-      maroon: { mainFont: "'Great Vibes', cursive", titleColor: "#fde68a", gradColor: "#4c0519", gradOpacity: 0.9, fontSize: 140, textPosY: 79, badgeBg: "#fce7f3", badgeText: "#500724" }
+    const themes = {
+      royal:    { gradColor: '#3b0764', accentColor: '#facc15', epBgColor: '#6b21a8', gradOpacity: 0.94 },
+      crimson:  { gradColor: '#4c0519', accentColor: '#fde047', epBgColor: '#9f1239', gradOpacity: 0.94 },
+      noir:     { gradColor: '#09090b', accentColor: '#fbbf24', epBgColor: '#b45309', gradOpacity: 0.95 },
+      sapphire: { gradColor: '#0c2340', accentColor: '#fde047', epBgColor: '#1d4ed8', gradOpacity: 0.94 }
     };
-    let currentBadgeBg = "#fef3c7";
-    let currentBadgeText = "#451a03";
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(id).classList.add('active');
+    }
+
+    function applyTheme(name, btn) {
+      document.querySelectorAll('#tab-gaya .preset-card').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const t = themes[name];
+      document.getElementById('gradColor').value = t.gradColor;
+      document.getElementById('accentColor').value = t.accentColor;
+      document.getElementById('epBgColor').value = t.epBgColor;
+      document.getElementById('gradOpacity').value = t.gradOpacity;
+      drawCover();
+    }
 
     function hexToRgba(hex, alpha) {
       const r = parseInt(hex.slice(1, 3), 16);
@@ -265,6 +361,7 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
+    // Upload banyak foto
     document.getElementById('photoInput').addEventListener('change', (e) => {
       const files = Array.from(e.target.files);
       if (!files.length) return;
@@ -275,22 +372,11 @@
           const img = new Image();
           img.onload = () => {
             layers.push({
-              name: file.name,
-              img: img,
-              src: ev.target.result,
-              zoom: 0.85,
-              x: 0,
-              y: 0,
-              rotate: 0,
-              opacity: 1,
-              feather: 65,
-              brightness: 100,
-              contrast: 100,
-              saturate: 100,
-              blend: 'source-over',
-              flip: false,
-              hidden: false,
-              open: true // otomatis terbuka saat baru di-upload
+              name: file.name, img, src: ev.target.result,
+              zoom: 0.85, x: 0, y: -120, rotate: 0,
+              opacity: 1, feather: 58,
+              brightness: 102, contrast: 105, saturate: 108,
+              blend: 'source-over', flip: false, hidden: false, open: true
             });
             loaded++;
             if (loaded === files.length) {
@@ -310,30 +396,26 @@
     function autoLayout(mode) {
       if (!layers.length) return;
       if (mode === 1 || layers.length === 1) {
-        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = 0; l.feather = 0; l.opacity = 1; l.rotate = 0; });
+        layers.forEach(l => { l.zoom = 1; l.x = 0; l.y = -80; l.feather = 0; l.rotate = 0; });
       } else if (mode === 2) {
-        if (layers[0]) { layers[0].zoom = 0.85; layers[0].x = -240; layers[0].y = -120; layers[0].feather = 65; }
-        if (layers[1]) { layers[1].zoom = 0.85; layers[1].x = 240; layers[1].y = -120; layers[1].feather = 65; }
+        if (layers[0]) { layers[0].zoom = 0.82; layers[0].x = -240; layers[0].y = -180; layers[0].feather = 60; }
+        if (layers[1]) { layers[1].zoom = 0.82; layers[1].x = 240; layers[1].y = -180; layers[1].feather = 60; }
       } else if (mode === 3) {
-        if (layers[0]) { layers[0].zoom = 0.78; layers[0].x = -260; layers[0].y = -320; layers[0].feather = 70; }
-        if (layers[1]) { layers[1].zoom = 0.78; layers[1].x = 260; layers[1].y = -320; layers[1].feather = 70; }
-        if (layers[2]) { layers[2].zoom = 0.92; layers[2].x = 0; layers[2].y = 180; layers[2].feather = 65; }
+        if (layers[0]) { layers[0].zoom = 0.72; layers[0].x = -270; layers[0].y = -340; layers[0].feather = 65; }
+        if (layers[1]) { layers[1].zoom = 0.72; layers[1].x = 270; layers[1].y = -340; layers[1].feather = 65; }
+        if (layers[2]) { layers[2].zoom = 0.90; layers[2].x = 0; layers[2].y = 40; layers[2].feather = 55; }
       } else {
-        // Tata letak dinamis untuk 4, 5, 6+ foto
         const topCount = layers.length - 1;
         layers.forEach((l, i) => {
           if (i < topCount) {
-            const spread = Math.min(720, Math.max(460, topCount * 180));
+            const spread = Math.min(720, Math.max(460, topCount * 190));
             const step = topCount > 1 ? spread / (topCount - 1) : 0;
             l.x = topCount > 1 ? -spread / 2 + i * step : 0;
-            l.y = -360 - (i % 2) * 40;
-            l.zoom = Math.max(0.55, 0.82 - topCount * 0.04);
-            l.feather = 70;
-          } else {
-            l.x = 0;
-            l.y = 200;
-            l.zoom = 0.94;
+            l.y = -420 - (i % 2) * 35;
+            l.zoom = Math.max(0.55, 0.78 - topCount * 0.04);
             l.feather = 65;
+          } else {
+            l.x = 0; l.y = 60; l.zoom = 0.92; l.feather = 52;
           }
         });
       }
@@ -346,84 +428,45 @@
       const clearBtn = document.getElementById('btnClearAll');
       if (!layers.length) {
         clearBtn.style.display = 'none';
-        container.innerHTML = `<div style="font-size:0.78rem; color:#64748b; text-align:center; padding:10px; background:#0f172a; border-radius:10px; border:1px dashed #334155;">Belum ada foto. Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b></div>`;
+        container.innerHTML = `<div style="font-size:0.76rem; color:#8b949e; text-align:center; padding:12px; background:#0d1117; border-radius:10px; border:1px dashed #30363d;">Upload foto di atas untuk memunculkan <b>Pengaturan Foto 1, 2, 3, dst.</b></div>`;
         return;
       }
       clearBtn.style.display = 'block';
-
       container.innerHTML = layers.map((l, i) => `
-        <div class="photo-card ${i === selectedIndex ? 'active' : ''}" id="card-${i}">
-          <div class="photo-card-head" onclick="toggleCard(${i})">
+        <div class="photo-card ${i === selectedIndex ? 'active' : ''}">
+          <div class="photo-head" onclick="toggleCard(${i})">
             <img class="photo-thumb" src="${l.src}">
             <div class="photo-meta">
-              <div class="photo-title">⚙️ Pengaturan Foto ${i + 1} ${l.hidden ? '(Disembunyikan)' : ''}</div>
+              <div class="photo-title">⚙️ Pengaturan Foto ${i + 1} ${l.hidden ? '(Tersembunyi)' : ''}</div>
               <div class="photo-name">${l.name}</div>
             </div>
-            <div class="head-actions">
-              <button title="Naikkan Layer" onclick="event.stopPropagation(); moveLayer(${i}, 1)">▲</button>
-              <button title="Turunkan Layer" onclick="event.stopPropagation(); moveLayer(${i}, -1)">▼</button>
+            <div class="head-btns">
+              <button title="Naikkan" onclick="event.stopPropagation(); moveLayer(${i}, 1)">▲</button>
+              <button title="Turunkan" onclick="event.stopPropagation(); moveLayer(${i}, -1)">▼</button>
               <button class="del" title="Hapus" onclick="event.stopPropagation(); removeLayer(${i})">✕</button>
             </div>
           </div>
-          <div class="photo-card-body ${l.open ? '' : 'collapsed'}">
+          <div class="photo-body ${l.open ? '' : 'collapsed'}">
             <div class="row2">
-              <div>
-                <label>Zoom (<span id="vz-${i}">${l.zoom.toFixed(2)}</span>x)</label>
-                <input type="range" min="0.2" max="3.0" step="0.02" value="${l.zoom}" oninput="updateProp(${i}, 'zoom', parseFloat(this.value), 'vz-${i}', v => v.toFixed(2))">
-              </div>
-              <div>
-                <label>Putar (<span id="vr-${i}">${l.rotate}</span>°)</label>
-                <input type="range" min="-180" max="180" step="1" value="${l.rotate}" oninput="updateProp(${i}, 'rotate', parseInt(this.value,10), 'vr-${i}')">
-              </div>
+              <div><label>Zoom (<span id="vz-${i}">${l.zoom.toFixed(2)}</span>x)</label><input type="range" min="0.2" max="3" step="0.02" value="${l.zoom}" oninput="updateProp(${i},'zoom',parseFloat(this.value),'vz-${i}',v=>v.toFixed(2))"></div>
+              <div><label>Putar (<span id="vr-${i}">${l.rotate}</span>°)</label><input type="range" min="-180" max="180" step="1" value="${l.rotate}" oninput="updateProp(${i},'rotate',parseInt(this.value,10),'vr-${i}')"></div>
             </div>
             <div class="row2">
-              <div>
-                <label>Kiri–Kanan (<span id="vx-${i}">${Math.round(l.x)}</span>)</label>
-                <input type="range" min="-600" max="600" step="2" value="${l.x}" oninput="updateProp(${i}, 'x', parseInt(this.value,10), 'vx-${i}')">
-              </div>
-              <div>
-                <label>Atas–Bawah (<span id="vy-${i}">${Math.round(l.y)}</span>)</label>
-                <input type="range" min="-1000" max="1000" step="2" value="${l.y}" oninput="updateProp(${i}, 'y', parseInt(this.value,10), 'vy-${i}')">
-              </div>
+              <div><label>Kiri–Kanan (<span id="vx-${i}">${Math.round(l.x)}</span>)</label><input type="range" min="-600" max="600" step="2" value="${l.x}" oninput="updateProp(${i},'x',parseInt(this.value,10),'vx-${i}')"></div>
+              <div><label>Atas–Bawah (<span id="vy-${i}">${Math.round(l.y)}</span>)</label><input type="range" min="-1000" max="1000" step="2" value="${l.y}" oninput="updateProp(${i},'y',parseInt(this.value,10),'vy-${i}')"></div>
             </div>
             <div class="row2">
-              <div>
-                <label>Transparansi (<span id="vo-${i}">${Math.round(l.opacity * 100)}</span>%)</label>
-                <input type="range" min="0.1" max="1" step="0.05" value="${l.opacity}" oninput="updateProp(${i}, 'opacity', parseFloat(this.value), 'vo-${i}', v => Math.round(v*100))">
-              </div>
-              <div>
-                <label>Pudar Tepi (<span id="vf-${i}">${l.feather}</span>%)</label>
-                <input type="range" min="0" max="100" step="2" value="${l.feather}" oninput="updateProp(${i}, 'feather', parseInt(this.value,10), 'vf-${i}')">
-              </div>
+              <div><label>Transparansi (<span id="vo-${i}">${Math.round(l.opacity*100)}</span>%)</label><input type="range" min="0.1" max="1" step="0.05" value="${l.opacity}" oninput="updateProp(${i},'opacity',parseFloat(this.value),'vo-${i}',v=>Math.round(v*100))"></div>
+              <div><label>Pudar Tepi (<span id="vf-${i}">${l.feather}</span>%)</label><input type="range" min="0" max="100" step="2" value="${l.feather}" oninput="updateProp(${i},'feather',parseInt(this.value,10),'vf-${i}')"></div>
             </div>
             <div class="row3">
-              <div>
-                <label>Terang (<span id="vb-${i}">${l.brightness}</span>%)</label>
-                <input type="range" min="40" max="180" step="2" value="${l.brightness}" oninput="updateProp(${i}, 'brightness', parseInt(this.value,10), 'vb-${i}')">
-              </div>
-              <div>
-                <label>Kontras (<span id="vc-${i}">${l.contrast}</span>%)</label>
-                <input type="range" min="40" max="180" step="2" value="${l.contrast}" oninput="updateProp(${i}, 'contrast', parseInt(this.value,10), 'vc-${i}')">
-              </div>
-              <div>
-                <label>Warna (<span id="vs-${i}">${l.saturate}</span>%)</label>
-                <input type="range" min="0" max="200" step="2" value="${l.saturate}" oninput="updateProp(${i}, 'saturate', parseInt(this.value,10), 'vs-${i}')">
-              </div>
-            </div>
-            <div>
-              <label>Mode Blend</label>
-              <select onchange="updateBlend(${i}, this.value)">
-                <option value="source-over" ${l.blend === 'source-over' ? 'selected' : ''}>Normal (Mulus)</option>
-                <option value="screen" ${l.blend === 'screen' ? 'selected' : ''}>Cahaya (Screen)</option>
-                <option value="lighten" ${l.blend === 'lighten' ? 'selected' : ''}>Terang (Lighten)</option>
-                <option value="multiply" ${l.blend === 'multiply' ? 'selected' : ''}>Gelap (Multiply)</option>
-                <option value="overlay" ${l.blend === 'overlay' ? 'selected' : ''}>Overlay Dramatis</option>
-              </select>
+              <div><label>Terang (<span id="vb-${i}">${l.brightness}</span>)</label><input type="range" min="40" max="180" step="2" value="${l.brightness}" oninput="updateProp(${i},'brightness',parseInt(this.value,10),'vb-${i}')"></div>
+              <div><label>Kontras (<span id="vc-${i}">${l.contrast}</span>)</label><input type="range" min="40" max="180" step="2" value="${l.contrast}" oninput="updateProp(${i},'contrast',parseInt(this.value,10),'vc-${i}')"></div>
+              <div><label>Warna (<span id="vs-${i}">${l.saturate}</span>)</label><input type="range" min="0" max="200" step="2" value="${l.saturate}" oninput="updateProp(${i},'saturate',parseInt(this.value,10),'vs-${i}')"></div>
             </div>
             <div class="mini-btns">
               <button class="btn-mini ${l.flip ? 'active' : ''}" onclick="toggleFlip(${i})">↔️ Balik</button>
-              <button class="btn-mini ${l.hidden ? 'active' : ''}" onclick="toggleHide(${i})">👁️ ${l.hidden ? 'Tampilkan' : 'Sembunyikan'}</button>
-              <button class="btn-mini" onclick="duplicateLayer(${i})">📑 Duplikat</button>
+              <button class="btn-mini ${l.hidden ? 'active' : ''}" onclick="toggleHide(${i})">👁️ ${l.hidden ? 'Tampil' : 'Sembunyi'}</button>
               <button class="btn-mini" onclick="resetLayer(${i})">↺ Reset</button>
             </div>
           </div>
@@ -432,174 +475,68 @@
     }
 
     function toggleCard(i) {
-      if (selectedIndex === i) {
-        layers[i].open = !layers[i].open;
-      } else {
-        selectedIndex = i;
-        layers[i].open = true;
-      }
+      if (selectedIndex === i) layers[i].open = !layers[i].open;
+      else { selectedIndex = i; layers[i].open = true; }
       renderPhotoCards();
     }
-
     function updateProp(i, key, val, labelId, fmt) {
-      if (!layers[i]) return;
-      selectedIndex = i;
-      layers[i][key] = val;
-      const el = document.getElementById(labelId);
-      if (el) el.textContent = fmt ? fmt(val) : val;
+      selectedIndex = i; layers[i][key] = val;
+      const el = document.getElementById(labelId); if (el) el.textContent = fmt ? fmt(val) : val;
       drawCover();
     }
-
-    function updateBlend(i, val) {
-      if (!layers[i]) return;
-      selectedIndex = i;
-      layers[i].blend = val;
-      drawCover();
-    }
-
     function moveLayer(i, dir) {
-      const target = i + dir;
-      if (target < 0 || target >= layers.length) return;
-      [layers[i], layers[target]] = [layers[target], layers[i]];
-      selectedIndex = target;
-      renderPhotoCards();
-      drawCover();
+      const t = i + dir; if (t < 0 || t >= layers.length) return;
+      [layers[i], layers[t]] = [layers[t], layers[i]]; selectedIndex = t;
+      renderPhotoCards(); drawCover();
     }
-
     function removeLayer(i) {
-      layers.splice(i, 1);
-      selectedIndex = layers.length ? Math.min(i, layers.length - 1) : -1;
-      renderPhotoCards();
-      drawCover();
+      layers.splice(i, 1); selectedIndex = layers.length ? Math.min(i, layers.length - 1) : -1;
+      renderPhotoCards(); drawCover();
     }
-
-    function duplicateLayer(i) {
-      const copy = { ...layers[i], x: layers[i].x + 30, y: layers[i].y + 30, open: true };
-      layers.push(copy);
-      selectedIndex = layers.length - 1;
-      renderPhotoCards();
-      drawCover();
-    }
-
-    function toggleFlip(i) {
-      layers[i].flip = !layers[i].flip;
-      selectedIndex = i;
-      renderPhotoCards();
-      drawCover();
-    }
-
-    function toggleHide(i) {
-      layers[i].hidden = !layers[i].hidden;
-      selectedIndex = i;
-      renderPhotoCards();
-      drawCover();
-    }
-
+    function toggleFlip(i) { layers[i].flip = !layers[i].flip; renderPhotoCards(); drawCover(); }
+    function toggleHide(i) { layers[i].hidden = !layers[i].hidden; renderPhotoCards(); drawCover(); }
     function resetLayer(i) {
-      const l = layers[i];
-      l.zoom = 1; l.x = 0; l.y = 0; l.rotate = 0;
-      l.opacity = 1; l.feather = 65;
-      l.brightness = 100; l.contrast = 100; l.saturate = 100;
-      l.blend = 'source-over'; l.flip = false; l.hidden = false;
-      selectedIndex = i;
-      renderPhotoCards();
-      drawCover();
+      Object.assign(layers[i], { zoom: 1, x: 0, y: 0, rotate: 0, opacity: 1, feather: 58, brightness: 102, contrast: 105, saturate: 108, flip: false, hidden: false });
+      renderPhotoCards(); drawCover();
     }
+    function clearAllPhotos() { layers = []; selectedIndex = -1; renderPhotoCards(); drawCover(); }
 
-    function clearAllPhotos() {
-      layers = [];
-      selectedIndex = -1;
-      renderPhotoCards();
-      drawCover();
+    // Drag langsung foto aktif di kanvas
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: ((cx - r.left) / r.width) * canvas.width, y: ((cy - r.top) / r.height) * canvas.height };
     }
-
-    // Drag langsung foto aktif di atas preview
-    function getPointerPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: ((clientX - rect.left) / rect.width) * canvas.width,
-        y: ((clientY - rect.top) / rect.height) * canvas.height
-      };
-    }
-
-    function startDrag(e) {
+    canvas.addEventListener('mousedown', e => {
       if (selectedIndex < 0 || !layers[selectedIndex]) return;
-      isDragging = true;
-      const p = getPointerPos(e);
-      dragStartX = p.x;
-      dragStartY = p.y;
-      origX = layers[selectedIndex].x;
-      origY = layers[selectedIndex].y;
-    }
-
-    function moveDrag(e) {
-      if (!isDragging || selectedIndex < 0 || !layers[selectedIndex]) return;
-      e.preventDefault();
-      const p = getPointerPos(e);
+      isDragging = true; const p = getPos(e); dragStartX = p.x; dragStartY = p.y;
+      origX = layers[selectedIndex].x; origY = layers[selectedIndex].y;
+    });
+    window.addEventListener('mousemove', e => {
+      if (!isDragging || selectedIndex < 0) return;
+      const p = getPos(e);
       layers[selectedIndex].x = Math.max(-600, Math.min(600, Math.round(origX + (p.x - dragStartX))));
       layers[selectedIndex].y = Math.max(-1000, Math.min(1000, Math.round(origY + (p.y - dragStartY))));
-      const vx = document.getElementById(`vx-${selectedIndex}`);
-      const vy = document.getElementById(`vy-${selectedIndex}`);
-      if (vx) vx.textContent = layers[selectedIndex].x;
-      if (vy) vy.textContent = layers[selectedIndex].y;
       drawCover();
-    }
-
-    function endDrag() {
-      if (isDragging) {
-        isDragging = false;
-        renderPhotoCards();
-      }
-    }
-
-    canvas.addEventListener('mousedown', startDrag);
-    window.addEventListener('mousemove', moveDrag);
-    window.addEventListener('mouseup', endDrag);
-    canvas.addEventListener('touchstart', startDrag, { passive: false });
-    window.addEventListener('touchmove', moveDrag, { passive: false });
-    window.addEventListener('touchend', endDrag);
-
-    function applyPreset(name, btn) {
-      document.querySelectorAll('.presets .preset-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      const p = presets[name];
-      document.getElementById('mainFont').value = p.mainFont;
-      document.getElementById('titleColor').value = p.titleColor;
-      document.getElementById('gradColor').value = p.gradColor;
-      document.getElementById('gradOpacity').value = p.gradOpacity;
-      document.getElementById('fontSize').value = p.fontSize;
-      document.getElementById('textPosY').value = p.textPosY;
-      currentBadgeBg = p.badgeBg;
-      currentBadgeText = p.badgeText;
-      drawCover();
-    }
-
-    function randomizeStyle() {
-      const keys = Object.keys(presets);
-      applyPreset(keys[Math.floor(Math.random() * keys.length)], null);
-    }
-
-    ['topTag', 'line1', 'line2', 'episode', 'fontSize', 'mainFont', 'textPosY', 'titleColor', 'gradColor', 'gradOpacity'].forEach(id => {
-      document.getElementById(id).addEventListener('input', drawCover);
     });
+    window.addEventListener('mouseup', () => { if (isDragging) { isDragging = false; renderPhotoCards(); } });
+    canvas.addEventListener('touchstart', e => {
+      if (selectedIndex < 0 || !layers[selectedIndex]) return;
+      isDragging = true; const p = getPos(e); dragStartX = p.x; dragStartY = p.y;
+      origX = layers[selectedIndex].x; origY = layers[selectedIndex].y;
+    }, { passive: false });
+    window.addEventListener('touchmove', e => {
+      if (!isDragging || selectedIndex < 0) return; e.preventDefault();
+      const p = getPos(e);
+      layers[selectedIndex].x = Math.max(-600, Math.min(600, Math.round(origX + (p.x - dragStartX))));
+      layers[selectedIndex].y = Math.max(-1000, Math.min(1000, Math.round(origY + (p.y - dragStartY))));
+      drawCover();
+    }, { passive: false });
+    window.addEventListener('touchend', () => { if (isDragging) { isDragging = false; renderPhotoCards(); } });
 
-    function drawPlaceholderBg() {
-      const g = ctx.createLinearGradient(0, 0, 1080, 1920);
-      g.addColorStop(0, '#334155');
-      g.addColorStop(0.5, '#1e293b');
-      g.addColorStop(1, '#0f172a');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 1080, 1920);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.28)';
-      ctx.font = 'bold 40px Poppins, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('Upload Banyak Foto', 540, 820);
-      ctx.font = '26px Poppins, sans-serif';
-      ctx.fillText('Otomatis muncul Pengaturan Foto 1, 2, 3, dst.', 540, 875);
-    }
+    ['epText','epShow','hook1','hook2','hookMain','hookSize','blockPosY','seriesTitle','seriesSize','showCrown','sub1','sub2','gradColor','accentColor','epBgColor','cityGlow','gradOpacity']
+      .forEach(id => document.getElementById(id).addEventListener('input', drawCover));
 
     function drawFeatheredLayer(l) {
       if (l.hidden) return;
@@ -607,176 +544,262 @@
       const imgRatio = l.img.width / l.img.height;
       const canvasRatio = cw / ch;
       let drawW, drawH;
-      if (imgRatio > canvasRatio) {
-        drawH = ch * l.zoom;
-        drawW = drawH * imgRatio;
-      } else {
-        drawW = cw * l.zoom;
-        drawH = drawW / imgRatio;
-      }
-
-      const w = Math.max(1, Math.round(drawW));
-      const h = Math.max(1, Math.round(drawH));
-      tempCanvas.width = w;
-      tempCanvas.height = h;
+      if (imgRatio > canvasRatio) { drawH = ch * l.zoom; drawW = drawH * imgRatio; }
+      else { drawW = cw * l.zoom; drawH = drawW / imgRatio; }
+      const w = Math.max(1, Math.round(drawW)), h = Math.max(1, Math.round(drawH));
+      tempCanvas.width = w; tempCanvas.height = h;
       tempCtx.clearRect(0, 0, w, h);
       tempCtx.save();
       tempCtx.filter = `brightness(${l.brightness}%) contrast(${l.contrast}%) saturate(${l.saturate}%)`;
-      if (l.flip) {
-        tempCtx.translate(w, 0);
-        tempCtx.scale(-1, 1);
-      }
+      if (l.flip) { tempCtx.translate(w, 0); tempCtx.scale(-1, 1); }
       tempCtx.drawImage(l.img, 0, 0, w, h);
       tempCtx.restore();
 
       if (l.feather > 0) {
-        const cx = w / 2, cy = h / 2;
-        const maxR = Math.min(cx, cy);
+        const cx = w / 2, cy = h / 2, maxR = Math.min(cx, cy);
         const innerR = Math.max(0, maxR * (1 - l.feather / 100));
         tempCtx.save();
         tempCtx.globalCompositeOperation = 'destination-in';
-        const grad = tempCtx.createRadialGradient(cx, cy, innerR, cx, cy, maxR);
-        grad.addColorStop(0, 'rgba(0,0,0,1)');
-        grad.addColorStop(0.75, 'rgba(0,0,0,0.85)');
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        tempCtx.fillStyle = grad;
+        const g = tempCtx.createRadialGradient(cx, cy, innerR, cx, cy, maxR);
+        g.addColorStop(0, 'rgba(0,0,0,1)');
+        g.addColorStop(0.75, 'rgba(0,0,0,0.85)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        tempCtx.fillStyle = g;
         tempCtx.fillRect(0, 0, w, h);
         tempCtx.restore();
       }
-
-      const centerX = cw / 2 + l.x;
-      const centerY = ch / 2 + l.y;
       ctx.save();
       ctx.globalAlpha = l.opacity;
       ctx.globalCompositeOperation = l.blend;
-      ctx.translate(centerX, centerY);
+      ctx.translate(cw / 2 + l.x, ch / 2 + l.y);
       ctx.rotate((l.rotate * Math.PI) / 180);
       ctx.drawImage(tempCanvas, -w / 2, -h / 2);
       ctx.restore();
     }
 
+    function drawCitySilhouette(gradColor, accentColor) {
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      const buildings = [
+        [20,160,70],[100,240,85],[195,190,65],[270,310,95],[375,210,75],
+        [460,280,100],[570,180,70],[650,330,105],[765,220,80],[855,260,90],[955,190,105]
+      ];
+      buildings.forEach(([x, h, w]) => {
+        const y = 1920 - h - 180;
+        const bg = ctx.createLinearGradient(0, y, 0, 1920);
+        bg.addColorStop(0, accentColor);
+        bg.addColorStop(1, gradColor);
+        ctx.fillStyle = bg;
+        ctx.fillRect(x, y, w, h + 180);
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        for (let wy = y + 18; wy < 1850; wy += 28) {
+          for (let wx = x + 10; wx < x + w - 12; wx += 18) {
+            if ((wx + wy) % 3 !== 0) ctx.fillRect(wx, wy, 7, 12);
+          }
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawCrown(cx, cy, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(-48, 18);
+      ctx.lineTo(-56, -16);
+      ctx.lineTo(-22, 2);
+      ctx.lineTo(0, -32);
+      ctx.lineTo(22, 2);
+      ctx.lineTo(56, -16);
+      ctx.lineTo(48, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(-44, 24, 88, 7);
+      ctx.restore();
+    }
+
+    function drawSkewedText(text, x, y, font, fill, stroke, strokeW, glowColor) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.transform(1, 0, -0.14, 1, 0, 0); // Efek italic miring dramatis
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      if (glowColor) { ctx.shadowColor = glowColor; ctx.shadowBlur = 24; }
+      ctx.lineWidth = strokeW;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = stroke;
+      ctx.strokeText(text, 0, 0);
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = fill;
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+    }
+
     function drawCover() {
-      const topTag = document.getElementById('topTag').value.trim();
-      const line1 = document.getElementById('line1').value;
-      const line2 = document.getElementById('line2').value;
-      const episode = document.getElementById('episode').value.trim();
-      const fontSize = parseInt(document.getElementById('fontSize').value, 10);
-      const mainFont = document.getElementById('mainFont').value;
-      const posYPercent = parseInt(document.getElementById('textPosY').value, 10);
-      const titleColor = document.getElementById('titleColor').value;
       const gradColor = document.getElementById('gradColor').value;
+      const accentColor = document.getElementById('accentColor').value;
+      const epBgColor = document.getElementById('epBgColor').value;
       const gradOpacity = parseFloat(document.getElementById('gradOpacity').value);
+      const hookSize = parseInt(document.getElementById('hookSize').value, 10);
+      const blockPosY = parseInt(document.getElementById('blockPosY').value, 10);
+      const seriesSize = parseInt(document.getElementById('seriesSize').value, 10);
 
-      document.getElementById('valSize').textContent = fontSize;
-      document.getElementById('valPos').textContent = posYPercent;
-      document.getElementById('valGrad').textContent = gradOpacity.toFixed(2);
+      document.getElementById('valHookSize').textContent = hookSize;
+      document.getElementById('valPosY').textContent = blockPosY;
+      document.getElementById('valSeriesSize').textContent = seriesSize;
+      document.getElementById('valGradOp').textContent = gradOpacity.toFixed(2);
 
-      ctx.clearRect(0, 0, 1080, 1920);
-      ctx.fillStyle = gradColor;
+      // Latar dasar
+      const baseBg = ctx.createLinearGradient(0, 0, 0, 1920);
+      baseBg.addColorStop(0, '#1f2937');
+      baseBg.addColorStop(1, gradColor);
+      ctx.fillStyle = baseBg;
       ctx.fillRect(0, 0, 1080, 1920);
 
+      // 1. Foto-foto
       if (layers.length === 0) {
-        drawPlaceholderBg();
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.font = 'bold 36px Poppins, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Upload Foto di Panel Kiri', 540, 620);
       } else {
-        layers.forEach((l) => drawFeatheredLayer(l));
+        layers.forEach(l => drawFeatheredLayer(l));
       }
 
-      const grad = ctx.createLinearGradient(0, 1920 * 0.45, 0, 1920);
+      // 2. Gradasi Bawah Mewah + Siluet Kota
+      const grad = ctx.createLinearGradient(0, 1920 * 0.42, 0, 1920);
       grad.addColorStop(0, hexToRgba(gradColor, 0));
-      grad.addColorStop(0.58, hexToRgba(gradColor, gradOpacity * 0.72));
-      grad.addColorStop(1, hexToRgba(gradColor, gradOpacity));
+      grad.addColorStop(0.45, hexToRgba(gradColor, gradOpacity * 0.72));
+      grad.addColorStop(0.75, hexToRgba(gradColor, gradOpacity));
+      grad.addColorStop(1, hexToRgba('#090414', Math.min(1, gradOpacity + 0.05)));
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 1920 * 0.45, 1080, 1920 * 0.55);
+      ctx.fillRect(0, 1920 * 0.40, 1080, 1920 * 0.60);
 
-      if (topTag) {
-        ctx.save();
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#0f172a';
-        ctx.shadowColor = 'rgba(255,255,255,0.9)';
-        ctx.shadowBlur = 12;
-        ctx.font = "italic 600 36px 'Playfair Display', serif";
-        ctx.fillText(topTag, 56, 110);
-        ctx.restore();
+      if (document.getElementById('cityGlow').value === 'yes') {
+        drawCitySilhouette(gradColor, accentColor);
       }
 
-      const baseY = (posYPercent / 100) * 1920;
+      // 3. Garis bingkai tipis elegan
+      ctx.save();
+      ctx.strokeStyle = hexToRgba(accentColor, 0.35);
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, 1044, 1884);
+      ctx.restore();
 
-      if (line1) {
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.font = `italic 600 ${Math.round(fontSize * 0.46)}px 'Playfair Display', serif`;
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-        ctx.shadowColor = 'rgba(0,0,0,0.9)';
-        ctx.shadowBlur = 18;
-        ctx.strokeText(line1, 540, baseY - fontSize * 0.88);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(line1, 540, baseY - fontSize * 0.88);
-        ctx.restore();
+      // 4. Badge EPISODE Miring di Pojok Kiri Atas
+      if (document.getElementById('epShow').value === 'yes') {
+        const epText = document.getElementById('epText').value.trim();
+        if (epText) {
+          ctx.save();
+          ctx.font = "italic 900 44px 'Montserrat', sans-serif";
+          const tw = ctx.measureText(epText).width;
+          const bw = tw + 74, bh = 78;
+          ctx.translate(48, 52);
+          ctx.transform(1, 0, -0.22, 1, 0, 0);
+          ctx.fillStyle = epBgColor;
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 5;
+          ctx.shadowColor = 'rgba(0,0,0,0.75)';
+          ctx.shadowBlur = 16;
+          ctx.fillRect(0, 0, bw, bh);
+          ctx.strokeRect(0, 0, bw, bh);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(epText, bw / 2, bh / 2 + 2);
+          ctx.restore();
+        }
       }
 
-      if (line2) {
-        ctx.save();
-        ctx.textAlign = 'center';
-        const weight = mainFont.includes('Great Vibes') ? '400' : '800';
-        const style = mainFont.includes('Playfair') ? 'italic' : 'normal';
-        ctx.font = `${style} ${weight} ${fontSize}px ${mainFont}`;
+      // 5. Blok Teks Hook (Konflik)
+      const baseY = (blockPosY / 100) * 1920;
+      const hook1 = document.getElementById('hook1').value;
+      const hook2 = document.getElementById('hook2').value;
+      const hookMain = document.getElementById('hookMain').value;
 
-        ctx.lineWidth = 14;
-        ctx.strokeStyle = 'rgba(0,0,0,0.9)';
-        ctx.shadowColor = 'rgba(0,0,0,0.95)';
-        ctx.shadowBlur = 24;
-        ctx.shadowOffsetY = 6;
-        ctx.strokeText(line2, 540, baseY);
+      if (hook1) drawSkewedText(hook1, 540, baseY - hookSize * 2.15, `900 ${Math.round(hookSize * 0.72)}px 'Montserrat', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)');
+      if (hook2) drawSkewedText(hook2, 540, baseY - hookSize * 1.25, `900 ${Math.round(hookSize * 0.72)}px 'Montserrat', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)');
 
-        const tg = ctx.createLinearGradient(0, baseY - fontSize, 0, baseY + 20);
-        tg.addColorStop(0, '#fff7d6');
-        tg.addColorStop(0.5, titleColor);
-        tg.addColorStop(1, '#d97706');
-        ctx.fillStyle = tg;
-        ctx.fillText(line2, 540, baseY);
-        ctx.restore();
+      if (hookMain) {
+        const hg = ctx.createLinearGradient(0, baseY - hookSize, 0, baseY + hookSize * 0.6);
+        hg.addColorStop(0, '#fef08a');
+        hg.addColorStop(0.5, accentColor);
+        hg.addColorStop(1, '#ea580c');
+        drawSkewedText(hookMain, 540, baseY, `900 ${Math.round(hookSize * 1.32)}px 'Montserrat', sans-serif`, hg, '#2e0808', 18, hexToRgba('#f59e0b', 0.85));
       }
 
-      if (episode) {
+      // 6. Mahkota + Judul Series (Emas Serif Mewah)
+      const seriesY = Math.min(1680, baseY + 235);
+      if (document.getElementById('showCrown').value === 'yes') {
+        drawCrown(540, seriesY - seriesSize - 16, accentColor);
+      }
+
+      const seriesTitle = document.getElementById('seriesTitle').value;
+      if (seriesTitle) {
         ctx.save();
-        const epY = baseY + 95;
-        ctx.font = "italic 700 44px 'Playfair Display', serif";
-        const textW = ctx.measureText(episode).width;
-        const padX = 48;
-        const boxW = textW + padX * 2;
-        const boxH = 68;
-        const boxX = (1080 - boxW) / 2;
-
-        ctx.strokeStyle = titleColor;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(140, epY);
-        ctx.lineTo(boxX - 24, epY);
-        ctx.moveTo(boxX + boxW + 24, epY);
-        ctx.lineTo(940, epY);
-        ctx.stroke();
-
-        ctx.fillStyle = currentBadgeBg;
-        ctx.shadowColor = 'rgba(0,0,0,0.6)';
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        ctx.roundRect(boxX, epY - boxH / 2, boxW, boxH, 34);
-        ctx.fill();
-
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = currentBadgeText;
+        ctx.font = `900 ${seriesSize}px 'Cinzel', serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(episode, 540, epY + 2);
+        ctx.shadowColor = 'rgba(0,0,0,0.95)';
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#1a0a2e';
+        ctx.strokeText(seriesTitle, 540, seriesY);
+        const sg = ctx.createLinearGradient(0, seriesY - seriesSize / 2, 0, seriesY + seriesSize / 2);
+        sg.addColorStop(0, '#fffbeb');
+        sg.addColorStop(0.5, accentColor);
+        sg.addColorStop(1, '#b45309');
+        ctx.fillStyle = sg;
+        ctx.fillText(seriesTitle, 540, seriesY);
+        ctx.restore();
+      }
+
+      // Garis emas pemisah bawah judul
+      ctx.save();
+      const lg = ctx.createLinearGradient(140, 0, 940, 0);
+      lg.addColorStop(0, 'rgba(255,255,255,0)');
+      lg.addColorStop(0.5, accentColor);
+      lg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(140, seriesY + seriesSize * 0.68);
+      ctx.lineTo(940, seriesY + seriesSize * 0.68);
+      ctx.stroke();
+      ctx.restore();
+
+      // 7. Sinopsis Pendek 2 Baris
+      const sub1 = document.getElementById('sub1').value;
+      const sub2 = document.getElementById('sub2').value;
+      if (sub1) {
+        ctx.save();
+        ctx.font = "italic 700 28px 'Montserrat', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#f8fafc';
+        ctx.shadowColor = '#000'; ctx.shadowBlur = 10;
+        ctx.fillText(sub1, 540, seriesY + seriesSize * 1.18);
+        ctx.restore();
+      }
+      if (sub2) {
+        ctx.save();
+        ctx.font = "italic 800 31px 'Montserrat', sans-serif";
+        ctx.textAlign = 'center';
+        ctx.fillStyle = accentColor;
+        ctx.shadowColor = '#000'; ctx.shadowBlur = 12;
+        ctx.fillText(sub2, 540, seriesY + seriesSize * 1.72);
         ctx.restore();
       }
     }
 
     function downloadCover() {
       const link = document.createElement('a');
-      const safeName = (document.getElementById('line2').value || 'cover-drama').replace(/[^a-z0-9]/gi, '_').toLowerCase();
-      link.download = `${safeName}.png`;
+      const safe = (document.getElementById('seriesTitle').value || 'cover-drama').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      link.download = `${safe}_${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png', 1.0);
       link.click();
     }
