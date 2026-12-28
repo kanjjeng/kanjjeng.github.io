@@ -69,6 +69,13 @@
       font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
       color: #a78bfa; border-bottom: 1px solid #30363d; padding-bottom: 5px;
     }
+    .shape-box {
+      background: #0d1117; border: 1px solid #30363d; border-radius: 10px;
+      padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .shape-box-title {
+      font-size: 0.68rem; font-weight: 700; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.5px;
+    }
     label { display: block; font-size: 0.73rem; color: #c9d1d9; margin-bottom: 4px; font-weight: 500; }
     input[type="text"], select, textarea {
       width: 100%; background: #0d1117; color: #fff; border: 1px solid #30363d;
@@ -210,7 +217,7 @@
         <button class="btn-full" id="btnClearAll" style="display:none; background:#7f1d1d;" onclick="clearAllPhotos()">🗑️ Hapus Semua Foto</button>
       </div>
 
-      <!-- TAB 2: TEKS, PILIHAN MODEL FONT & GESER POSISI -->
+      <!-- TAB 2: TEKS, PILIHAN MODEL FONT, BENTUK & GESER POSISI -->
       <div class="tab-pane" id="tab-teks">
         <div class="sec-label">Badge Episode (Pojok Kiri Atas)</div>
         <div class="row2">
@@ -273,6 +280,31 @@
           <input type="range" id="blockPosY" min="15" max="90" step="1" value="68">
         </div>
 
+        <!-- Pengaturan Bentuk Teks Hook -->
+        <div class="shape-box">
+          <div class="shape-box-title">✨ Bentuk &amp; Gaya Teks Hook</div>
+          <div class="row2">
+            <div>
+              <label>Lengkung (<span id="valHookCurve">0</span>%)</label>
+              <input type="range" id="hookCurve" min="-100" max="100" step="2" value="0">
+            </div>
+            <div>
+              <label>Putar / Melintang (<span id="valHookRotate">0</span>°)</label>
+              <input type="range" id="hookRotate" min="-90" max="90" step="1" value="0">
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label>Miring Huruf (<span id="valHookSkew">-14</span>°)</label>
+              <input type="range" id="hookSkew" min="-40" max="40" step="1" value="-14">
+            </div>
+            <div>
+              <label>Jarak Huruf (<span id="valHookSpace">0</span>px)</label>
+              <input type="range" id="hookSpace" min="-4" max="20" step="1" value="0">
+            </div>
+          </div>
+        </div>
+
         <div class="sec-label">Judul Series, Mahkota &amp; Sinopsis</div>
         <div>
           <label>Model Font Judul Utama</label>
@@ -305,6 +337,32 @@
             <input type="range" id="seriesPosY" min="250" max="1760" step="4" value="1540">
           </div>
         </div>
+
+        <!-- Pengaturan Bentuk Judul Series -->
+        <div class="shape-box">
+          <div class="shape-box-title">✨ Bentuk &amp; Gaya Judul Utama</div>
+          <div class="row2">
+            <div>
+              <label>Lengkung (<span id="valSeriesCurve">0</span>%)</label>
+              <input type="range" id="seriesCurve" min="-100" max="100" step="2" value="0">
+            </div>
+            <div>
+              <label>Putar / Melintang (<span id="valSeriesRotate">0</span>°)</label>
+              <input type="range" id="seriesRotate" min="-90" max="90" step="1" value="0">
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label>Miring Huruf (<span id="valSeriesSkew">0</span>°)</label>
+              <input type="range" id="seriesSkew" min="-40" max="40" step="1" value="0">
+            </div>
+            <div>
+              <label>Jarak Huruf (<span id="valSeriesSpace">0</span>px)</label>
+              <input type="range" id="seriesSpace" min="-4" max="20" step="1" value="0">
+            </div>
+          </div>
+        </div>
+
         <div>
           <label>Model Font Sinopsis</label>
           <select id="subFont" class="font-select"></select>
@@ -317,7 +375,7 @@
           <label>Sinopsis Klimaks (Baris 2 Emas)</label>
           <input type="text" id="sub2" value="TERNYATA PEWARIS TUNGGAL BISNIS MILIARDER!">
         </div>
-        <button class="btn-full" onclick="resetTextPos()">↺ Reset Posisi Semua Tulisan</button>
+        <button class="btn-full" onclick="resetTextPos()">↺ Reset Posisi &amp; Bentuk Semua Tulisan</button>
       </div>
 
       <!-- TAB 3: TEMA & WARNA -->
@@ -429,7 +487,6 @@
     let isDragging = false;
     let dragStartX = 0, dragStartY = 0, origX = 0, origY = 0;
 
-    // Inisialisasi AI MediaPipe Selfie Segmentation
     let selfieSeg = null;
     let activeCutCallback = null;
 
@@ -575,8 +632,16 @@
       document.getElementById('epPosY').value = 52;
       document.getElementById('hookPosX').value = 0;
       document.getElementById('blockPosY').value = 68;
+      document.getElementById('hookCurve').value = 0;
+      document.getElementById('hookRotate').value = 0;
+      document.getElementById('hookSkew').value = -14;
+      document.getElementById('hookSpace').value = 0;
       document.getElementById('seriesPosX').value = 0;
       document.getElementById('seriesPosY').value = 1540;
+      document.getElementById('seriesCurve').value = 0;
+      document.getElementById('seriesRotate').value = 0;
+      document.getElementById('seriesSkew').value = 0;
+      document.getElementById('seriesSpace').value = 0;
       drawCover();
     }
 
@@ -789,8 +854,14 @@
     }, { passive: false });
     window.addEventListener('touchend', () => { if (isDragging) { isDragging = false; renderPhotoCards(); } });
 
-    ['epText','epShow','epPosX','epPosY','hook1','hook2','hookMain','hookSize','hookPosX','blockPosY','seriesTitle','seriesSize','showCrown','seriesPosX','seriesPosY','sub1','sub2','gradColor','accentColor','epBgColor','cityGlow','gradOpacity']
-      .forEach(id => document.getElementById(id).addEventListener('input', drawCover));
+    [
+      'epText','epShow','epPosX','epPosY',
+      'hook1','hook2','hookMain','hookSize','hookPosX','blockPosY',
+      'hookCurve','hookRotate','hookSkew','hookSpace',
+      'seriesTitle','seriesSize','showCrown','seriesPosX','seriesPosY',
+      'seriesCurve','seriesRotate','seriesSkew','seriesSpace',
+      'sub1','sub2','gradColor','accentColor','epBgColor','cityGlow','gradOpacity'
+    ].forEach(id => document.getElementById(id).addEventListener('input', drawCover));
 
     function drawFeatheredLayer(l) {
       if (l.hidden) return;
@@ -875,21 +946,66 @@
       ctx.restore();
     }
 
-    function drawSkewedText(text, x, y, font, fill, stroke, strokeW, glowColor) {
+    // Fungsi Gambar Teks Fleksibel: Lurus, Melengkung, Melintang/Putar, Miring & Jarak Huruf
+    function drawStyledText(text, x, y, font, fill, stroke, strokeW, glowColor, opts = {}) {
+      if (!text) return;
+      const curve = opts.curve || 0;      // -100 s/d 100
+      const rotateDeg = opts.rotate || 0; // -90 s/d 90
+      const skewDeg = opts.skew || 0;     // -40 s/d 40
+      const spacing = opts.spacing || 0;  // px
+      const skewFactor = Math.tan((skewDeg * Math.PI) / 180);
+
       ctx.save();
       ctx.translate(x, y);
-      ctx.transform(1, 0, -0.14, 1, 0, 0);
+      if (rotateDeg !== 0) ctx.rotate((rotateDeg * Math.PI) / 180);
       ctx.font = font;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      if (glowColor) { ctx.shadowColor = glowColor; ctx.shadowBlur = 24; }
       ctx.lineWidth = strokeW;
       ctx.lineJoin = 'round';
       ctx.strokeStyle = stroke;
-      ctx.strokeText(text, 0, 0);
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = fill;
-      ctx.fillText(text, 0, 0);
+
+      const chars = Array.from(text);
+      const widths = chars.map(c => ctx.measureText(c).width);
+      const totalWidth = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
+
+      if (curve === 0 && spacing === 0) {
+        ctx.transform(1, 0, skewFactor, 1, 0, 0);
+        if (glowColor) { ctx.shadowColor = glowColor; ctx.shadowBlur = 24; }
+        ctx.strokeText(text, 0, 0);
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = fill;
+        ctx.fillText(text, 0, 0);
+      } else {
+        let curX = -totalWidth / 2;
+        const maxAngle = (curve / 100) * Math.PI * 0.72; // Sudut total lengkungan
+        const radius = curve !== 0 ? (totalWidth / Math.max(0.01, Math.abs(maxAngle))) : 0;
+
+        chars.forEach((ch, i) => {
+          const cw = widths[i];
+          const centerX = curX + cw / 2;
+          ctx.save();
+          if (curve === 0) {
+            ctx.translate(centerX, 0);
+          } else {
+            const ratio = totalWidth > 0 ? (centerX / (totalWidth / 2)) : 0;
+            const angle = ratio * (maxAngle / 2);
+            const dir = curve > 0 ? 1 : -1;
+            const px = Math.sin(angle) * radius;
+            const py = dir * (radius - Math.cos(angle) * radius);
+            ctx.translate(px, py);
+            ctx.rotate(angle * dir);
+          }
+          if (skewFactor !== 0) ctx.transform(1, 0, skewFactor, 1, 0, 0);
+          if (glowColor) { ctx.shadowColor = glowColor; ctx.shadowBlur = 24; }
+          ctx.strokeText(ch, 0, 0);
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = fill;
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
+          curX += cw + spacing;
+        });
+      }
       ctx.restore();
     }
 
@@ -909,18 +1025,35 @@
       const hookSize = parseInt(document.getElementById('hookSize').value, 10);
       const hookPosX = parseInt(document.getElementById('hookPosX').value, 10);
       const blockPosY = parseInt(document.getElementById('blockPosY').value, 10);
+      const hookCurve = parseInt(document.getElementById('hookCurve').value, 10);
+      const hookRotate = parseInt(document.getElementById('hookRotate').value, 10);
+      const hookSkew = parseInt(document.getElementById('hookSkew').value, 10);
+      const hookSpace = parseInt(document.getElementById('hookSpace').value, 10);
+
       const seriesSize = parseInt(document.getElementById('seriesSize').value, 10);
       const seriesPosX = parseInt(document.getElementById('seriesPosX').value, 10);
       const seriesPosY = parseInt(document.getElementById('seriesPosY').value, 10);
+      const seriesCurve = parseInt(document.getElementById('seriesCurve').value, 10);
+      const seriesRotate = parseInt(document.getElementById('seriesRotate').value, 10);
+      const seriesSkew = parseInt(document.getElementById('seriesSkew').value, 10);
+      const seriesSpace = parseInt(document.getElementById('seriesSpace').value, 10);
 
       document.getElementById('valEpX').textContent = epPosX;
       document.getElementById('valEpY').textContent = epPosY;
       document.getElementById('valHookSize').textContent = hookSize;
       document.getElementById('valHookX').textContent = hookPosX;
       document.getElementById('valPosY').textContent = blockPosY;
+      document.getElementById('valHookCurve').textContent = hookCurve;
+      document.getElementById('valHookRotate').textContent = hookRotate;
+      document.getElementById('valHookSkew').textContent = hookSkew;
+      document.getElementById('valHookSpace').textContent = hookSpace;
       document.getElementById('valSeriesSize').textContent = seriesSize;
       document.getElementById('valSeriesX').textContent = seriesPosX;
       document.getElementById('valSeriesY').textContent = seriesPosY;
+      document.getElementById('valSeriesCurve').textContent = seriesCurve;
+      document.getElementById('valSeriesRotate').textContent = seriesRotate;
+      document.getElementById('valSeriesSkew').textContent = seriesSkew;
+      document.getElementById('valSeriesSpace').textContent = seriesSpace;
       document.getElementById('valGradOp').textContent = gradOpacity.toFixed(2);
 
       const baseBg = ctx.createLinearGradient(0, 0, 0, 1920);
@@ -986,17 +1119,24 @@
       const hook1 = document.getElementById('hook1').value;
       const hook2 = document.getElementById('hook2').value;
       const hookMain = document.getElementById('hookMain').value;
+      const hookOpts = { curve: hookCurve, rotate: hookRotate, skew: hookSkew, spacing: hookSpace };
 
-      if (hook1) drawSkewedText(hook1, hookX, baseY - hookSize * 2.15, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)');
-      if (hook2) drawSkewedText(hook2, hookX, baseY - hookSize * 1.25, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)');
-
+      ctx.save();
+      if (hookRotate !== 0) {
+        ctx.translate(hookX, baseY);
+        ctx.rotate((hookRotate * Math.PI) / 180);
+        ctx.translate(-hookX, -baseY);
+      }
+      if (hook1) drawStyledText(hook1, hookX, baseY - hookSize * 2.15, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)', { ...hookOpts, rotate: 0 });
+      if (hook2) drawStyledText(hook2, hookX, baseY - hookSize * 1.25, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#ffffff', '#090414', 12, 'rgba(0,0,0,0.85)', { ...hookOpts, rotate: 0 });
       if (hookMain) {
         const hg = ctx.createLinearGradient(0, baseY - hookSize, 0, baseY + hookSize * 0.6);
         hg.addColorStop(0, '#fef08a');
         hg.addColorStop(0.5, accentColor);
         hg.addColorStop(1, '#ea580c');
-        drawSkewedText(hookMain, hookX, baseY, `900 ${Math.round(hookSize * 1.32)}px '${hookFont}', sans-serif`, hg, '#2e0808', 18, hexToRgba('#f59e0b', 0.85));
+        drawStyledText(hookMain, hookX, baseY, `900 ${Math.round(hookSize * 1.32)}px '${hookFont}', sans-serif`, hg, '#2e0808', 18, hexToRgba('#f59e0b', 0.85), { ...hookOpts, rotate: 0 });
       }
+      ctx.restore();
 
       const sX = 540 + seriesPosX;
       const sY = seriesPosY;
@@ -1006,22 +1146,16 @@
 
       const seriesTitle = document.getElementById('seriesTitle').value;
       if (seriesTitle) {
-        ctx.save();
-        ctx.font = `900 ${seriesSize}px '${seriesFont}', serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0,0,0,0.95)';
-        ctx.shadowBlur = 18;
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = '#1a0a2e';
-        ctx.strokeText(seriesTitle, sX, sY);
         const sg = ctx.createLinearGradient(0, sY - seriesSize / 2, 0, sY + seriesSize / 2);
         sg.addColorStop(0, '#fffbeb');
         sg.addColorStop(0.5, accentColor);
         sg.addColorStop(1, '#b45309');
-        ctx.fillStyle = sg;
-        ctx.fillText(seriesTitle, sX, sY);
-        ctx.restore();
+        drawStyledText(
+          seriesTitle, sX, sY,
+          `900 ${seriesSize}px '${seriesFont}', serif`,
+          sg, '#1a0a2e', 10, 'rgba(0,0,0,0.95)',
+          { curve: seriesCurve, rotate: seriesRotate, skew: seriesSkew, spacing: seriesSpace }
+        );
       }
 
       ctx.save();
