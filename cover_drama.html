@@ -336,6 +336,10 @@
             <div><label>Miring (<span id="valHookSkew">-14</span>°)</label><input type="range" id="hookSkew" min="-40" max="40" step="1" value="-14"></div>
             <div><label>Jarak (<span id="valHookSpace">0</span>px)</label><input type="range" id="hookSpace" min="-4" max="20" step="1" value="0"></div>
           </div>
+          <div>
+            <label>Meruncing / Perspektif 3D (<span id="valHookTaper">0</span>%)</label>
+            <input type="range" id="hookTaper" min="-70" max="70" step="2" value="0">
+          </div>
         </div>
 
         <div class="sec-label">Judul Series, Ikon &amp; Sinopsis</div>
@@ -366,6 +370,10 @@
           <div class="row2">
             <div><label>Miring (<span id="valSeriesSkew">0</span>°)</label><input type="range" id="seriesSkew" min="-40" max="40" step="1" value="0"></div>
             <div><label>Jarak (<span id="valSeriesSpace">0</span>px)</label><input type="range" id="seriesSpace" min="-4" max="20" step="1" value="0"></div>
+          </div>
+          <div>
+            <label>Meruncing / Perspektif 3D (<span id="valSeriesTaper">0</span>%)</label>
+            <input type="range" id="seriesTaper" min="-70" max="70" step="2" value="0">
           </div>
         </div>
         <div><label>Font Sinopsis</label><select id="subFont" class="font-select"></select></div>
@@ -708,9 +716,11 @@
       document.getElementById('hookPosX').value = 0; document.getElementById('blockPosY').value = 68;
       document.getElementById('hookCurve').value = 0; document.getElementById('hookRotate').value = 0;
       document.getElementById('hookSkew').value = -14; document.getElementById('hookSpace').value = 0;
+      document.getElementById('hookTaper').value = 0;
       document.getElementById('seriesPosX').value = 0; document.getElementById('seriesPosY').value = 80;
       document.getElementById('seriesCurve').value = 0; document.getElementById('seriesRotate').value = 0;
       document.getElementById('seriesSkew').value = 0; document.getElementById('seriesSpace').value = 0;
+      document.getElementById('seriesTaper').value = 0;
       drawCover();
     }
 
@@ -852,9 +862,9 @@
     [
       'epText','epShow','epStyle','epPosX','epPosY',
       'hook1','hook2','hookMain','hookBgStyle','hookSize','hookPosX','blockPosY',
-      'hookCurve','hookRotate','hookSkew','hookSpace',
+      'hookCurve','hookRotate','hookSkew','hookSpace','hookTaper',
       'seriesTitle','seriesSize','showCrown','seriesPosX','seriesPosY',
-      'seriesCurve','seriesRotate','seriesSkew','seriesSpace',
+      'seriesCurve','seriesRotate','seriesSkew','seriesSpace','seriesTaper',
       'sub1','sub2','gradColor','accentColor','epBgColor','cityGlow','frameStyle','gradOpacity'
     ].forEach(id => document.getElementById(id).addEventListener('input', drawCover));
 
@@ -982,18 +992,108 @@
 
     function drawStyledText(text, x, y, font, fill, stroke, strokeW, glowColor, opts = {}) {
       if (!text) return;
-      const curve = opts.curve || 0, rotateDeg = opts.rotate || 0, skewDeg = opts.skew || 0, spacing = opts.spacing || 0;
+      const curve = opts.curve || 0;
+      const rotateDeg = opts.rotate || 0;
+      const skewDeg = opts.skew || 0;
+      const spacing = opts.spacing || 0;
+      const taper = opts.taper || 0; // -70 s/d 70 (efek trapesium meruncing 3D)
       const skewFactor = Math.tan((skewDeg * Math.PI) / 180);
-      ctx.save(); ctx.translate(x, y);
+
+      // Jika taper aktif, render ke kanvas sementara lalu iris per strip agar membentuk trapesium meruncing
+      if (taper !== 0 && curve === 0) {
+        const pad = Math.max(40, strokeW * 2);
+        const tmp = document.createElement('canvas');
+        const tctx = tmp.getContext('2d');
+        tctx.font = font;
+        const chars = Array.from(text);
+        const widths = chars.map(c => tctx.measureText(c).width);
+        const textW = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
+        const fontSizeMatch = font.match(/(\d+)px/);
+        const fontSize = fontSizeMatch ? parseInt(fontSizeMatch[1], 10) : 70;
+        const textH = fontSize * 1.6;
+
+        tmp.width = Math.max(10, Math.ceil(textW + pad * 2));
+        tmp.height = Math.max(10, Math.ceil(textH + pad * 2));
+
+        tctx.save();
+        tctx.translate(tmp.width / 2, tmp.height / 2);
+        tctx.font = font;
+        tctx.textAlign = 'center';
+        tctx.textBaseline = 'middle';
+        tctx.lineWidth = strokeW;
+        tctx.lineJoin = 'round';
+        tctx.strokeStyle = stroke;
+        tctx.transform(1, 0, skewFactor, 1, 0, 0);
+
+        if (spacing === 0) {
+          if (glowColor) { tctx.shadowColor = glowColor; tctx.shadowBlur = 20; }
+          if (strokeW > 0) tctx.strokeText(text, 0, 0);
+          tctx.shadowBlur = 8;
+          tctx.fillStyle = fill;
+          tctx.fillText(text, 0, 0);
+        } else {
+          let curX = -textW / 2;
+          chars.forEach((ch, i) => {
+            const cw = widths[i];
+            if (glowColor) { tctx.shadowColor = glowColor; tctx.shadowBlur = 20; }
+            if (strokeW > 0) tctx.strokeText(ch, curX + cw / 2, 0);
+            tctx.shadowBlur = 8;
+            tctx.fillStyle = fill;
+            tctx.fillText(ch, curX + cw / 2, 0);
+            curX += cw + spacing;
+          });
+        }
+        tctx.restore();
+
+        // Gambar ulang ke kanvas utama dalam irisan vertikal (membentuk trapesium meruncing)
+        ctx.save();
+        ctx.translate(x, y);
+        if (rotateDeg !== 0) ctx.rotate((rotateDeg * Math.PI) / 180);
+
+        const w = tmp.width;
+        const h = tmp.height;
+        const ratio = taper / 100; // + meruncing ke kanan, - meruncing ke kiri
+        const slices = Math.min(w, 160);
+        const sw = w / slices;
+
+        for (let i = 0; i < slices; i++) {
+          const t = i / (slices - 1); // 0 (kiri) -> 1 (kanan)
+          const scaleY = ratio > 0
+            ? Math.max(0.2, 1 - t * Math.abs(ratio))
+            : Math.max(0.2, (1 - Math.abs(ratio)) + t * Math.abs(ratio));
+          const dh = h * scaleY;
+          ctx.drawImage(
+            tmp,
+            i * sw, 0, sw + 0.8, h,
+            -w / 2 + i * sw, -dh / 2, sw + 0.8, dh
+          );
+        }
+        ctx.restore();
+        return;
+      }
+
+      // Render normal / melengkung jika taper = 0
+      ctx.save();
+      ctx.translate(x, y);
       if (rotateDeg !== 0) ctx.rotate((rotateDeg * Math.PI) / 180);
-      ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = strokeW; ctx.lineJoin = 'round'; ctx.strokeStyle = stroke;
-      const chars = Array.from(text), widths = chars.map(c => ctx.measureText(c).width);
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = strokeW;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = stroke;
+
+      const chars = Array.from(text);
+      const widths = chars.map(c => ctx.measureText(c).width);
       const totalWidth = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
+
       if (curve === 0 && spacing === 0) {
         ctx.transform(1, 0, skewFactor, 1, 0, 0);
         if (glowColor) { ctx.shadowColor = glowColor; ctx.shadowBlur = 24; }
         if (strokeW > 0) ctx.strokeText(text, 0, 0);
-        ctx.shadowBlur = 10; ctx.fillStyle = fill; ctx.fillText(text, 0, 0);
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = fill;
+        ctx.fillText(text, 0, 0);
       } else {
         let curX = -totalWidth / 2;
         const maxAngle = (curve / 100) * Math.PI * 0.72;
@@ -1003,13 +1103,19 @@
           ctx.save();
           if (curve === 0) ctx.translate(centerX, 0);
           else {
-            const ratio = totalWidth > 0 ? (centerX / (totalWidth / 2)) : 0, angle = ratio * (maxAngle / 2), dir = curve > 0 ? 1 : -1;
-            ctx.translate(Math.sin(angle) * radius, dir * (radius - Math.cos(angle) * radius)); ctx.rotate(angle * dir);
+            const ratio = totalWidth > 0 ? (centerX / (totalWidth / 2)) : 0;
+            const angle = ratio * (maxAngle / 2);
+            const dir = curve > 0 ? 1 : -1;
+            ctx.translate(Math.sin(angle) * radius, dir * (radius - Math.cos(angle) * radius));
+            ctx.rotate(angle * dir);
           }
           if (skewFactor !== 0) ctx.transform(1, 0, skewFactor, 1, 0, 0);
           if (glowColor) { ctx.shadowColor = glowColor; ctx.shadowBlur = 24; }
           if (strokeW > 0) ctx.strokeText(ch, 0, 0);
-          ctx.shadowBlur = 10; ctx.fillStyle = fill; ctx.fillText(ch, 0, 0); ctx.restore();
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = fill;
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
           curX += cw + spacing;
         });
       }
@@ -1043,6 +1149,7 @@
       const hookRotate = parseInt(document.getElementById('hookRotate').value, 10);
       const hookSkew = parseInt(document.getElementById('hookSkew').value, 10);
       const hookSpace = parseInt(document.getElementById('hookSpace').value, 10);
+      const hookTaper = parseInt(document.getElementById('hookTaper').value, 10);
 
       const seriesSize = parseInt(document.getElementById('seriesSize').value, 10) * sc;
       const seriesPosX = parseInt(document.getElementById('seriesPosX').value, 10) * (cw / 1080);
@@ -1051,6 +1158,7 @@
       const seriesRotate = parseInt(document.getElementById('seriesRotate').value, 10);
       const seriesSkew = parseInt(document.getElementById('seriesSkew').value, 10);
       const seriesSpace = parseInt(document.getElementById('seriesSpace').value, 10);
+      const seriesTaper = parseInt(document.getElementById('seriesTaper').value, 10);
 
       document.getElementById('valEpX').textContent = document.getElementById('epPosX').value;
       document.getElementById('valEpY').textContent = document.getElementById('epPosY').value;
@@ -1061,6 +1169,7 @@
       document.getElementById('valHookRotate').textContent = hookRotate;
       document.getElementById('valHookSkew').textContent = hookSkew;
       document.getElementById('valHookSpace').textContent = hookSpace;
+      document.getElementById('valHookTaper').textContent = hookTaper;
       document.getElementById('valSeriesSize').textContent = document.getElementById('seriesSize').value;
       document.getElementById('valSeriesX').textContent = document.getElementById('seriesPosX').value;
       document.getElementById('valSeriesY').textContent = seriesPosYpct;
@@ -1068,6 +1177,7 @@
       document.getElementById('valSeriesRotate').textContent = seriesRotate;
       document.getElementById('valSeriesSkew').textContent = seriesSkew;
       document.getElementById('valSeriesSpace').textContent = seriesSpace;
+      document.getElementById('valSeriesTaper').textContent = seriesTaper;
       document.getElementById('valGradOp').textContent = gradOpacity.toFixed(2);
 
       const baseBg = ctx.createLinearGradient(0, 0, 0, ch);
@@ -1106,12 +1216,12 @@
       const hook1 = document.getElementById('hook1').value;
       const hook2 = document.getElementById('hook2').value;
       const hookMain = document.getElementById('hookMain').value;
-      const hookOpts = { curve: hookCurve, rotate: 0, skew: hookSkew, spacing: hookSpace };
+      const hookOpts = { curve: hookCurve, rotate: 0, skew: hookSkew, spacing: hookSpace, taper: hookTaper };
 
       ctx.save();
       if (hookRotate !== 0) { ctx.translate(hookX, baseY); ctx.rotate((hookRotate * Math.PI) / 180); ctx.translate(-hookX, -baseY); }
-      if (hook1) drawStyledText(hook1, hookX, baseY - hookSize * 2.0, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#fff', '#090414', 12 * sc, 'rgba(0,0,0,0.85)', hookOpts);
-      if (hook2) drawStyledText(hook2, hookX, baseY - hookSize * 1.15, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#fff', '#090414', 12 * sc, 'rgba(0,0,0,0.85)', hookOpts);
+      if (hook1) drawStyledText(hook1, hookX, baseY - hookSize * 2.0, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#fff', '#090414', 12 * sc, 'rgba(0,0,0,0.85)', { ...hookOpts, taper: 0 });
+      if (hook2) drawStyledText(hook2, hookX, baseY - hookSize * 1.15, `900 ${Math.round(hookSize * 0.72)}px '${hookFont}', sans-serif`, '#fff', '#090414', 12 * sc, 'rgba(0,0,0,0.85)', { ...hookOpts, taper: 0 });
       if (hookMain) {
         const mainFontSize = Math.round(hookSize * 1.28);
         if (hookBgStyle === 'box' || hookBgStyle === 'bar') {
@@ -1136,7 +1246,7 @@
       if (seriesTitle) {
         const sg = ctx.createLinearGradient(0, sY - seriesSize / 2, 0, sY + seriesSize / 2);
         sg.addColorStop(0, '#fffbeb'); sg.addColorStop(0.5, accentColor); sg.addColorStop(1, '#b45309');
-        drawStyledText(seriesTitle, sX, sY, `900 ${Math.round(seriesSize)}px '${seriesFont}', serif`, sg, '#1a0a2e', 10 * sc, 'rgba(0,0,0,0.95)', { curve: seriesCurve, rotate: seriesRotate, skew: seriesSkew, spacing: seriesSpace });
+        drawStyledText(seriesTitle, sX, sY, `900 ${Math.round(seriesSize)}px '${seriesFont}', serif`, sg, '#1a0a2e', 10 * sc, 'rgba(0,0,0,0.95)', { curve: seriesCurve, rotate: seriesRotate, skew: seriesSkew, spacing: seriesSpace, taper: seriesTaper });
       }
 
       ctx.save();
